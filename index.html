@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="무료 Gemini API 키로 브라우저에서 바로 쓰는 나만의 AI 채팅 사이트">
+  <meta name="description" content="키 없이 바로 대화하는 무료 내장 AI와 무료 Gemini API 키를 함께 쓰는 나만의 AI 채팅 사이트">
   <title>마이 AI</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -136,9 +136,56 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: calc(12px + var(--safe-top)) 12px 10px 18px;
+      padding: calc(12px + var(--safe-top)) 12px 6px 18px;
       background: var(--bg);
       flex: 0 0 auto;
+    }
+
+    /* Mode status bar */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      padding: 0 18px 8px;
+      flex: 0 0 auto;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: background 0.12s ease;
+    }
+
+    .mode-badge:hover {
+      background: var(--hover);
+    }
+
+    .mode-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex: 0 0 auto;
+    }
+
+    .mode-badge.gemini .mode-dot {
+      background: var(--success);
+    }
+
+    .mode-badge-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .brand {
@@ -1143,7 +1190,11 @@
     /* Desktop */
     @media (min-width: 640px) {
       .topbar {
-        padding: 16px 16px 12px 24px;
+        padding: 16px 16px 6px 24px;
+      }
+
+      .mode-bar {
+        padding: 0 24px 8px;
       }
 
       .chat-bar {
@@ -1211,6 +1262,13 @@
       </div>
     </header>
 
+    <div class="mode-bar">
+      <button type="button" class="mode-badge" id="modeBadge" title="응답 모드 설정 열기">
+        <span class="mode-dot" aria-hidden="true"></span>
+        <span class="mode-badge-text" id="modeBadgeText">내장 AI 모드</span>
+      </button>
+    </div>
+
     <div class="chat-bar" id="chatBar" hidden>
       <span class="chat-title" id="chatTitle">새 대화</span>
       <div class="chat-tools">
@@ -1231,7 +1289,7 @@
           <button type="button" class="chip" data-suggest="파이썬으로 리스트 중복을 제거하는 가장 간단한 방법 알려 줘">파이썬 중복 제거 방법</button>
           <button type="button" class="chip" data-suggest="주식이 뭐야? 초등학생도 이해할 수 있게 설명해 줘">초등학생도 이해되게 설명</button>
         </div>
-        <p class="empty-note" id="emptyNote">무료 Gemini API 키만 연결하면 바로 쓸 수 있어요.</p>
+        <p class="empty-note" id="emptyNote">키 없이 내장 AI와 바로 대화해요. “배워: 질문 => 답변”으로 가르칠 수도 있어요.</p>
       </div>
       <div class="messages" id="messageList" hidden></div>
     </main>
@@ -1245,7 +1303,7 @@
       </div>
       <button type="button" class="key-hint" id="keyHint" title="설정 열기">
         <span class="key-dot" aria-hidden="true"></span>
-        <span class="key-hint-text" id="keyHintText">API 키를 연결하면 대화할 수 있어요</span>
+        <span class="key-hint-text" id="keyHintText">내장 AI 모드 · 키 없이 바로 대화해요</span>
         <span class="key-hint-action" id="keyHintAction">키 연결</span>
       </button>
     </footer>
@@ -1277,12 +1335,17 @@
       <textarea class="textarea" id="personaInput" rows="4" maxlength="2000" placeholder="AI가 어떤 성격과 말투로 답할지 자유롭게 적어 주세요." aria-label="성격과 말투"></textarea>
       <p class="hint">프리셋을 누르면 말투가 자동으로 채워져요. 마음대로 고쳐도 돼요.</p>
 
+      <p class="sec-title">응답 모드</p>
+      <div class="chips" id="modeChips" role="group" aria-label="응답 모드 선택"></div>
+      <p class="hint" id="modeHint">키를 연결하면 Gemini, 없으면 내장 AI가 답해요.</p>
+      <p class="hint">내장 AI는 키 없이 무료로 동작해요. 채팅으로 “배워: 질문 => 답변”이라고 보내면 직접 가르칠 수 있고, “내 이름은 OO야”처럼 말하면 기억해요.</p>
+
       <p class="sec-title">모델</p>
       <select class="input select" id="modelSelect" aria-label="모델 선택"></select>
       <input class="input" id="customModelInput" type="text" maxlength="80" placeholder="모델 이름 직접 입력 (예: gemini-helium)" autocomplete="off" spellcheck="false" hidden>
       <p class="hint">2026년 12월 기준 무료 티어에서 쓸 수 있는 Gemini 모델만 넣었어요. 새 모델이 나오면 직접 입력해도 돼요.</p>
 
-      <p class="sec-title">Gemini API 키</p>
+      <p class="sec-title">Gemini API 키 (선택)</p>
       <div class="guide">
         <div class="guide-title">무료 키, 1분이면 발급돼요</div>
         <ol class="guide-steps">
@@ -1330,18 +1393,6 @@
     </section>
   </div>
 
-  <!-- API 키 안내 다이얼로그 -->
-  <div class="overlay dialog-overlay" id="keyOverlay" hidden>
-    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="keyDialogTitle" aria-describedby="keyDialogBody">
-      <h2 class="dialog-title" id="keyDialogTitle">먼저 무료 Gemini API 키를 연결해 주세요</h2>
-      <p class="dialog-body" id="keyDialogBody">이 사이트는 방문자가 발급받은 키로 Google Gemini를 내 브라우저에서 직접 호출해요. Google AI Studio에서 1분이면 무료 키를 만들 수 있고, 키는 이 브라우저에만 저장돼요.</p>
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-soft" id="keyDialogLater">나중에</button>
-        <button type="button" class="btn btn-primary" id="keyDialogOpen">API 키 설정 열기</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 확인 다이얼로그 -->
   <div class="overlay dialog-overlay" id="confirmOverlay" hidden>
     <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
@@ -1363,9 +1414,16 @@
       var API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
       var CONFIG_KEY = 'myai_config_v1';
       var CHATS_KEY = 'myai_chats_v1';
+      var MEMORY_KEY = 'myai_memory_v1';
       var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
       var MAX_SESSIONS = 30;
       var MAX_MESSAGES = 240;
+
+      var MODE_OPTIONS = [
+        { id: 'auto', name: '자동', hint: '키를 연결하면 Gemini, 없으면 내장 AI가 답해요.' },
+        { id: 'builtin', name: '내장 AI', hint: '내장 AI가 키 없이 무료로 바로 답해요.' },
+        { id: 'gemini', name: 'Gemini API', hint: '무료 Gemini API 키가 있어야 동작해요. 키가 없으면 내장 AI로 답해요.' }
+      ];
 
       var PRESETS = [
         {
@@ -1407,6 +1465,7 @@
         aiTagline: '내 말투로 길들인 개인 AI',
         personaId: 'assistant',
         personaPrompt: PRESETS[0].prompt,
+        responseMode: 'auto',
         model: DEFAULT_MODEL,
         customModel: '',
         apiKey: ''
@@ -1419,6 +1478,8 @@
       var newChatBtn = document.getElementById('newChatBtn');
       var sessionsBtn = document.getElementById('sessionsBtn');
       var settingsBtn = document.getElementById('settingsBtn');
+      var modeBadge = document.getElementById('modeBadge');
+      var modeBadgeText = document.getElementById('modeBadgeText');
       var chatBar = document.getElementById('chatBar');
       var chatTitle = document.getElementById('chatTitle');
       var copyChatBtn = document.getElementById('copyChatBtn');
@@ -1439,12 +1500,13 @@
       var keyHintAction = document.getElementById('keyHintAction');
       var settingsOverlay = document.getElementById('settingsOverlay');
       var sessionsOverlay = document.getElementById('sessionsOverlay');
-      var keyOverlay = document.getElementById('keyOverlay');
       var confirmOverlay = document.getElementById('confirmOverlay');
       var aiNameInput = document.getElementById('aiNameInput');
       var aiTaglineInput = document.getElementById('aiTaglineInput');
       var presetChips = document.getElementById('presetChips');
       var personaInput = document.getElementById('personaInput');
+      var modeChips = document.getElementById('modeChips');
+      var modeHint = document.getElementById('modeHint');
       var modelSelect = document.getElementById('modelSelect');
       var customModelInput = document.getElementById('customModelInput');
       var apiKeyInput = document.getElementById('apiKeyInput');
@@ -1456,15 +1518,13 @@
       var saveSettingsBtn = document.getElementById('saveSettingsBtn');
       var sessionList = document.getElementById('sessionList');
       var newChatFromListBtn = document.getElementById('newChatFromListBtn');
-      var keyDialogLater = document.getElementById('keyDialogLater');
-      var keyDialogOpen = document.getElementById('keyDialogOpen');
       var confirmTitle = document.getElementById('confirmTitle');
       var confirmBody = document.getElementById('confirmBody');
       var confirmOk = document.getElementById('confirmOk');
       var confirmCancel = document.getElementById('confirmCancel');
       var toastEl = document.getElementById('toast');
 
-      var overlays = [settingsOverlay, sessionsOverlay, keyOverlay, confirmOverlay];
+      var overlays = [settingsOverlay, sessionsOverlay, confirmOverlay];
 
       /* ---------- State ---------- */
       var cfg = null;
@@ -1472,8 +1532,10 @@
       var pending = false;
       var pendingSessionId = '';
       var settingsPersonaId = '';
+      var settingsMode = 'auto';
       var confirmCb = null;
       var toastTimer = null;
+      var memory = null;
 
       /* ---------- Small helpers ---------- */
       function pad2(n) {
@@ -1631,6 +1693,7 @@
           aiTagline: cleanStr(c.aiTagline, DEFAULT_CONFIG.aiTagline, 60),
           personaId: cleanStr(c.personaId, '', 30),
           personaPrompt: cleanStr(c.personaPrompt, '', 2000),
+          responseMode: validMode(cleanStr(c.responseMode, 'auto', 10)),
           model: cleanStr(c.model, DEFAULT_MODEL, 80),
           customModel: cleanStr(c.customModel, '', 80),
           apiKey: cleanStr(c.apiKey, '', 200)
@@ -1752,8 +1815,18 @@
       }
 
       /* ---------- Config helpers ---------- */
+      function validMode(m) {
+        return m === 'auto' || m === 'builtin' || m === 'gemini' ? m : 'auto';
+      }
+
       function hasKey() {
         return !!(cfg && cfg.apiKey && cfg.apiKey.length > 10);
+      }
+
+      function effectiveMode() {
+        var m = validMode(cfg && cfg.responseMode);
+        if (m === 'builtin') return 'builtin';
+        return hasKey() ? 'gemini' : 'builtin';
       }
 
       function activeModel() {
@@ -1795,6 +1868,1445 @@
           contents: buildContents(messages),
           systemInstruction: { parts: [{ text: buildSystemPrompt() }] }
         };
+      }
+
+      /* ---------- Built-in AI engine (no key needed) ---------- */
+      var MEMORY_LIMIT_LIKES = 30;
+      var MEMORY_LIMIT_FACTS = 40;
+      var MEMORY_LIMIT_TAUGHT = 60;
+      var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+      var TEACH_RE = /^(?:배워|배워\s*줘|배워\s*봐|외워|외워\s*줘|가르쳐|가르쳐\s*줘|가르켜|등록해|등록\s*해)\s*[:：]?\s*([\s\S]{1,120}?)\s*(?:=>|->|→|⇒|=)\s*([\s\S]{1,600})$/;
+
+      function emptyMemory() {
+        return {
+          name: '',
+          likes: [],
+          facts: [],
+          taught: [],
+          turn: 0,
+          lastQuiz: null,
+          todo: null,
+          counters: { fb: 0, joke: 0, quiz: 0, tip: 0, cheer: 0, menu: 0 }
+        };
+      }
+
+      function cleanStrList(v, maxItems, maxLen) {
+        var out = [];
+        if (Object.prototype.toString.call(v) !== '[object Array]') return out;
+        for (var i = 0; i < v.length && out.length < maxItems; i++) {
+          if (typeof v[i] !== 'string') continue;
+          var s = cleanStr(v[i], '', maxLen);
+          if (s && out.indexOf(s) < 0) out.push(s);
+        }
+        return out;
+      }
+
+      function loadMemory() {
+        var raw = null;
+        try {
+          raw = window.localStorage.getItem(MEMORY_KEY);
+        } catch (e) {
+          raw = null;
+        }
+        var d = {};
+        if (raw) {
+          try {
+            var p = JSON.parse(raw);
+            if (p && typeof p === 'object') d = p;
+          } catch (e2) {
+            d = {};
+          }
+        }
+        var m = emptyMemory();
+        m.name = cleanStr(d.name, '', 30);
+        m.likes = cleanStrList(d.likes, MEMORY_LIMIT_LIKES, 60);
+        m.facts = cleanStrList(d.facts, MEMORY_LIMIT_FACTS, 120);
+        m.turn = typeof d.turn === 'number' && isFinite(d.turn) ? Math.abs(Math.floor(d.turn)) % 100000 : 0;
+        if (Object.prototype.toString.call(d.taught) === '[object Array]') {
+          for (var i = 0; i < d.taught.length && m.taught.length < MEMORY_LIMIT_TAUGHT; i++) {
+            var it = d.taught[i];
+            if (!it || typeof it !== 'object') continue;
+            var q = cleanStr(it.q, '', 120);
+            var a = cleanStr(it.a, '', 600);
+            if (q && a) m.taught.push({ q: q, a: a });
+          }
+        }
+        if (d.lastQuiz && typeof d.lastQuiz === 'object') {
+          var qq = cleanStr(d.lastQuiz.q, '', 200);
+          var qa = cleanStr(d.lastQuiz.a, '', 120);
+          if (qq && qa) m.lastQuiz = { q: qq, a: qa };
+        }
+        if (Object.prototype.toString.call(d.todo) === '[object Array]') {
+          var td = cleanStrList(d.todo, 12, 80);
+          if (td.length) m.todo = td;
+        }
+        if (d.counters && typeof d.counters === 'object') {
+          var keys = ['fb', 'joke', 'quiz', 'tip', 'cheer', 'menu'];
+          for (var k = 0; k < keys.length; k++) {
+            var cv = d.counters[keys[k]];
+            if (typeof cv === 'number' && isFinite(cv)) m.counters[keys[k]] = Math.abs(Math.floor(cv)) % 10000;
+          }
+        }
+        memory = m;
+      }
+
+      function saveMemory() {
+        try {
+          window.localStorage.setItem(MEMORY_KEY, JSON.stringify(memory));
+        } catch (e) {
+          /* storage full or blocked: keep memory in this tab only */
+        }
+      }
+
+      function nextCounter(key) {
+        var v = memory.counters[key] || 0;
+        memory.counters[key] = (v + 1) % 10000;
+        return v;
+      }
+
+      function nm() {
+        return (cfg && (cfg.aiName || '').trim()) || '마이 AI';
+      }
+
+      function toneId() {
+        var id = cfg && cfg.personaId;
+        if (getPreset(id)) return id;
+        var p = ((cfg && cfg.personaPrompt) || '') + ' ' + ((cfg && cfg.aiName) || '');
+        if (/튜터|코딩|공부|차분|선생/.test(p)) return 'study';
+        if (/텐션|유쾌|신나|하이|흥분|재밌/.test(p)) return 'hype';
+        if (/친구|반말|다정|편하게/.test(p)) return 'friend';
+        return 'assistant';
+      }
+
+      function say(a, f, h, s) {
+        var id = toneId();
+        if (id === 'friend') return f;
+        if (id === 'hype') return h;
+        if (id === 'study') return s;
+        return a;
+      }
+
+      function hasAny(text, list) {
+        for (var i = 0; i < list.length; i++) {
+          if (text.indexOf(list[i]) >= 0) return true;
+        }
+        return false;
+      }
+
+      function normKey(s) {
+        return String(s || '').toLowerCase().replace(/\s+/g, ' ').replace(/[\?？.!。~]+$/g, '').trim();
+      }
+
+      function compactText(s) {
+        return String(s || '').toLowerCase().replace(/\s+/g, '');
+      }
+
+      function pushUnique(arr, val, max) {
+        if (!val) return false;
+        if (arr.indexOf(val) >= 0) return false;
+        arr.push(val);
+        while (arr.length > max) arr.shift();
+        return true;
+      }
+
+      function memorySummaryLines() {
+        var parts = [];
+        if (memory.name) parts.push('이름: ' + memory.name);
+        if (memory.likes.length) parts.push('좋아하는 것: ' + memory.likes.join(', '));
+        for (var i = 0; i < memory.facts.length; i++) parts.push(memory.facts[i]);
+        if (memory.taught.length) parts.push('가르쳐 준 답변: ' + memory.taught.length + '개');
+        return parts;
+      }
+
+      function saveTaught(q, a) {
+        var key = normKey(q);
+        var cq = cleanStr(q, '', 120);
+        var ca = cleanStr(a, '', 600);
+        for (var i = 0; i < memory.taught.length; i++) {
+          if (normKey(memory.taught[i].q) === key) {
+            memory.taught[i] = { q: cq, a: ca };
+            return 'updated';
+          }
+        }
+        memory.taught.push({ q: cq, a: ca });
+        while (memory.taught.length > MEMORY_LIMIT_TAUGHT) memory.taught.shift();
+        return 'added';
+      }
+
+      function findTaught(text) {
+        var key = normKey(text);
+        if (!key) return null;
+        for (var i = memory.taught.length - 1; i >= 0; i--) {
+          if (normKey(memory.taught[i].q) === key) return memory.taught[i];
+        }
+        return null;
+      }
+
+      /* ---------- Number formatting & safe calculator ---------- */
+      function fmtNum(n) {
+        if (!isFinite(n)) return '값 없음';
+        var r = Math.round(n * 1e10) / 1e10;
+        var neg = r < 0;
+        r = Math.abs(r);
+        var str = String(r);
+        if (str.indexOf('e') >= 0) return (neg ? '-' : '') + str;
+        var parts = str.split('.');
+        var ip = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return (neg ? '-' : '') + ip + (parts[1] ? '.' + parts[1] : '');
+      }
+
+      function evalArith(src) {
+        var s = src.replace(/\s+/g, '');
+        if (!s.length) throw new Error('empty');
+        var i = 0;
+        function peek() {
+          return s.charAt(i);
+        }
+        function readNum() {
+          var st = i;
+          while (i < s.length && /[0-9.]/.test(s.charAt(i))) i++;
+          if (st === i) throw new Error('number');
+          var v = parseFloat(s.slice(st, i));
+          if (!isFinite(v)) throw new Error('number');
+          return v;
+        }
+        function parseFactor() {
+          var c = peek();
+          if (c === '+') {
+            i++;
+            return parseFactor();
+          }
+          if (c === '-') {
+            i++;
+            return -parseFactor();
+          }
+          if (c === '(') {
+            i++;
+            var v0 = parseExpr();
+            if (peek() !== ')') throw new Error('paren');
+            i++;
+            return v0;
+          }
+          return readNum();
+        }
+        function parsePower() {
+          var v = parseFactor();
+          if (peek() === '^') {
+            i++;
+            var r = parsePower();
+            return Math.pow(v, r);
+          }
+          return v;
+        }
+        function parseTerm() {
+          var v = parsePower();
+          while (peek() === '*' || peek() === '/') {
+            var op = peek();
+            i++;
+            var r = parsePower();
+            if (op === '*') v = v * r;
+            else if (r === 0) throw new Error('zero');
+            else v = v / r;
+          }
+          return v;
+        }
+        function parseExpr() {
+          var v = parseTerm();
+          while (peek() === '+' || peek() === '-') {
+            var op = peek();
+            i++;
+            var r = parseTerm();
+            v = op === '+' ? v + r : v - r;
+          }
+          return v;
+        }
+        var val = parseExpr();
+        if (i !== s.length) throw new Error('trail');
+        return val;
+      }
+
+      function normalizeOps(s) {
+        return s
+          .replace(/곱하기/g, '*')
+          .replace(/더하기/g, '+')
+          .replace(/빼기/g, '-')
+          .replace(/나누기/g, '/')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/(\d)\s*[xX]\s*(\d)/g, '$1*$2');
+      }
+
+      function dispExpr(run) {
+        return run.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' - ').replace(/\(/g, '( ').replace(/\)/g, ' )').replace(/\s+/g, ' ').trim();
+      }
+
+      function parseCalc(text) {
+        var s = String(text || '').replace(/,/g, ' ');
+        s = s.replace(/\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}/g, ' ');
+        s = s.replace(/\d{1,2}\s*:\s*\d{2}/g, ' ');
+        s = normalizeOps(s);
+
+        var pm = /(-?\d+(?:\.\d+)?)\s*(?:의|에서|에)\s*(\d+(?:\.\d+)?)\s*%/.exec(s);
+        if (pm) {
+          var base = parseFloat(pm[1]);
+          var pct = parseFloat(pm[2]);
+          var amount = Math.round(base * pct) / 100;
+          var isDiscount = /할인|세일|빼|off|깎/i.test(text);
+          return { kind: isDiscount ? 'discount' : 'percent', base: base, pct: pct, amount: amount, after: base - amount };
+        }
+
+        var hasIntent = /얼마|계산|결과|구해|몇|알려|=/.test(text);
+        var re = /[0-9.+\-*\/^()\s]+/g;
+        var m;
+        while ((m = re.exec(s)) !== null) {
+          var run = m[0].trim();
+          while (run.length && /[+\-*\/^.(]/.test(run.charAt(run.length - 1))) run = run.slice(0, -1);
+          if (!/\d/.test(run) || !/[+\-*\/^]/.test(run)) continue;
+          if (!hasIntent) {
+            var rest = s.slice(0, m.index) + s.slice(m.index + m[0].length);
+            if (/[가-힣A-Za-z]/.test(rest)) continue;
+          }
+          try {
+            var v = evalArith(run);
+            if (isFinite(v)) return { kind: 'calc', expr: run, value: v };
+          } catch (e) {
+            if (e && e.message === 'zero') return { kind: 'zero', expr: run };
+          }
+        }
+        return null;
+      }
+
+      /* ---------- Built-in AI content tables ---------- */
+      var MENU_SETS = {
+        breakfast: ['토스트', '우유와 시리얼', '샌드위치', '계란후라이 밥', '죽', '요거트 볼'],
+        lunch: ['김치찌개', '비빔밥', '제육볶음', '돈카츠', '라멘', '쌀국수', '초밥', '파스타', '버거 세트', '짜장면'],
+        dinner: ['삼겹살', '불고기', '김치찌개', '국밥', '마라탕', '치킨', '피자', '부대찌개', '냉면', '회'],
+        snack: ['떡볶이', '김밥', '핫도그', '붕어빵', '아이스크림', '과일 컵', '요거트', '빵', '치킨', '컵라면']
+      };
+
+      var STUDY_TIPS = [
+        '25분 집중하고 5분 쉬는 뽀모도로 방식으로 시작해 보세요. 타이머만 켜 놓으면 시작하기가 훨씬 쉬워져요.',
+        '공부를 시작하기 전에 휴대폰을 뒤집어 두거나 다른 방에 두세요. 알림 한 번이 집중을 10분은 날려 버려요.',
+        '오늘 할 분량을 아주 작게 쪼개 보세요. “1단원 첫 페이지 읽기”처럼 2분이면 끝나는 일로 시작하면 자연스럽게 이어져요.',
+        '물 한 잔 마시고 책상 위에는 필요한 것만 남겨 두세요. 눈에 들어오는 물건이 적을수록 집중이 오래가요.',
+        '졸릴 땐 억지로 버티기보다 5분 일어나서 스트레칭해 보세요. 다시 앉았을 때 집중력이 더 올라가요.',
+        '시험 공부라면 배운 내용을 책을 덮고 스스로 한 번 말해 보세요. 머릿속에서 꺼내는 연습이 기억을 오래 남겨요.'
+      ];
+
+      var CHEERS = [
+        '지금까지 버텨 온 것만으로도 충분히 대단해요. 오늘 한 걸음만 더 가 보면 돼요!',
+        '잘 안 풀릴 땐 잠깐 쉬어 가도 괜찮아요. 생각보다 더 괜찮은 사람이에요.',
+        '한 번 실수했다고 다 끝나는 건 아니에요. 다시 시작하면 그게 실력이에요!',
+        '힘들 때는 스스로에게 “잘하고 있어” 한마디 해 주세요. 제가 대신 외쳐 드릴게요. 잘하고 있어요!'
+      ];
+
+      var JOKES = [
+        '세상에서 가장 뜨거운 과일은? **천도복숭아**!',
+        '소가 웃으면? **우하하하**!',
+        '왕이 넘어지면? **킹콩**!',
+        '고등어를 한 마리만 먹으면? **고등 어**!',
+        '땅이 웃으면? **허허허**!',
+        '개미가 땅을 뚫으면? **개미굴**!',
+        '바나나가 웃으면? **바나나킥**!',
+        '가장 조용한 도시는? **잠실**!'
+      ];
+
+      var QUIZZES = [
+        { q: '세상에서 가장 빠른 동물은?', a: '치타' },
+        { q: '모든 사람이 잠자기 전에 하는 행동은?', a: '눈 감기' },
+        { q: '1년은 몇 초일까요? (윤년 빼고!)', a: '31536000' },
+        { q: '세상에서 가장 큰 동물은?', a: '대왕고래' },
+        { q: '12월 25일은 무슨 날일까요?', a: '크리스마스' },
+        { q: '빨간색과 파란색을 섞으면 무슨 색이 될까요?', a: '보라' }
+      ];
+
+      var EXPLAIN_KB = [
+        { keys: ['주식'], text: '주식은 회사의 작은 조각(지분)을 사서 그 회사의 주인이 되는 거예요. 회사가 잘 되면 주식 값이 오르고, 이익을 나눠 받을 수도 있어요(배당). 다만 회사가 어려워지면 값이 내려가거나 0에 가까워질 수 있어서, 여유 있는 돈을 여러 곳에 나눠 투자하는 게 좋아요.\n\n초등학생 식으로 말하면: 친구랑 문방구를 같이 하는데 내가 1,000원을 내고 문방구의 1%를 내 것으로 갖는 거예요. 문방구 장사가 잘되면 내 1%도 더 비싸지는 거죠!' },
+        { keys: ['etf'], text: 'ETF는 “바구니에 담긴 주식 묶음”이에요. 여러 회사 주식을 한 바구니에 담아 놓은 거래 종목이라, 하나만 사도 여러 회사에 나눠 투자하는 효과가 있어요.' },
+        { keys: ['인플레이션'], text: '인플레이션은 같은 돈으로 살 수 있는 물건이 줄어드는 현상이에요. 예전에 1,000원이던 도시락이 1,200원이 되면 돈의 가치가 그만큼 떨어진 거예요.' },
+        { keys: ['금리'], text: '금리는 돈을 빌리거나 맡길 때 붙는 이자 비율이에요. 금리가 오르면 빌린 돈의 이자가 비싸지고, 예금 이자는 커져요.' },
+        { keys: ['비트코인'], text: '비트코인은 중앙은행이나 회사 없이 컴퓨터 네트워크로 거래를 기록하는 디지털 화폐예요. 값 변동이 아주 크고 잃어버릴 위험도 있어요.' },
+        { keys: ['블록체인'], text: '블록체인은 거래 기록을 여러 컴퓨터에 똑같이 나눠 저장해 둔 장부예요. 한 곳이 마음대로 고치기 어려워서 “위조가 힘든 기록장”이라고 생각하면 돼요.' },
+        { keys: ['알고리즘'], text: '알고리즘은 문제를 풀기 위한 단계별 방법이에요. 라면 끓이는 순서도 넓게 보면 알고리즘이에요: 물 끓이기 → 면 넣기 → 3분 기다리기 → 스프 넣기.' },
+        { keys: ['데이터베이스'], text: '데이터베이스는 자료를 차곡차곡 저장해 필요할 때 빠르게 찾아 쓰는 창고예요. 엑셀 표를 아주 크고 안전하게 관리하는 상자라고 생각하면 돼요.' },
+        { keys: ['클라우드'], text: '클라우드는 내 컴퓨터가 아닌 인터넷 너머의 서버에 파일이나 프로그램을 맡겨 두고 필요할 때 꺼내 쓰는 방식이에요. 사진 백업, 문서 공유가 대표적이에요.' },
+        { keys: ['서버'], text: '서버는 요청을 받아 데이터나 페이지를 보내 주는 컴퓨터예요. 가게의 주방처럼 주문(요청)이 들어오면 음식(응답)을 만들어 보내는 역할이에요.' },
+        { keys: ['api'], text: 'API는 프로그램끼리 대화하는 정해진 창구예요. “이 주소로 이런 형식으로 물어보면 이런 형식으로 답해 줄게”라고 미리 약속해 둔 것이라고 생각하면 돼요.' },
+        { keys: ['인공지능', 'ai'], text: '인공지능(AI)은 사람이 하던 판단·분류·생성 같은 일을 컴퓨터가 하도록 만든 기술이에요. 데이터에서 규칙을 배워 다음 행동을 고르는 게 핵심이에요. 참고로 지금 이 사이트는 키 없이 도는 내장 AI 모드이고, 진짜 Gemini는 설정에서 무료 키를 연결하면 쓸 수 있어요.' },
+        { keys: ['머신러닝'], text: '머신러닝은 정답을 하나하나 알려 주는 대신, 많은 예시를 보여 주고 규칙을 스스로 찾게 하는 방법이에요. 사진을 많이 보여 주면 고양이와 개를 구분하게 되는 식이에요.' },
+        { keys: ['llm', '대형 언어 모델'], text: 'LLM(대형 언어 모델)은 엄청나게 많은 글을 읽고 다음에 올 단어를 예측하는 방식으로 배운 AI예요. 참고로 지금 이 사이트는 키 없이 도는 내장 AI 모드이고, 진짜 Gemini는 설정에서 무료 키를 연결하면 쓸 수 있어요.' },
+        { keys: ['인터넷'], text: '인터넷은 전 세계 컴퓨터가 연결되어 정보와 파일을 주고받는 거대한 망이에요. 택배처럼 “보내고 받는” 길이 이어져 있다고 생각하면 돼요.' }
+      ];
+
+      var FALLBACKS = {
+        assistant: [
+          '그 부분은 제 내장 지식 밖이에요. 아는 범위에서 도와드릴 수 있는 건 인사, 계산, 날짜·시간, 메뉴 추천, 간단한 공부·코딩이에요.',
+          '그건 제가 확실히 답할 수 없는 질문이에요. 질문을 조금 더 구체적으로 바꿔 주시겠어요?',
+          '잘 모르겠어요. 더 깊고 자유로운 답변이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요. 키 없이도 지금처럼 대화는 계속 돼요.',
+          '그 주제는 제가 답하기 어려워요. 대신 계산이나 일정 정리, 메뉴 추천 같은 건 자신 있어요.',
+          '음, 그건 모르는 내용이에요. 핵심 단어를 바꿔서 다시 물어봐 주시겠어요?',
+          '그 질문에는 답을 드리기 어려워요. 설정에서 Gemini 키를 연결하면 훨씬 폭넓게 답할 수 있어요.'
+        ],
+        friend: [
+          '음 그건 나도 잘 모르겠어 ㅎㅎ 계산이나 메뉴 추천, 간단한 코딩은 도와줄 수 있어!',
+          '그건 좀 어려운 질문이야! 다른 말로 다시 물어봐 줄래?',
+          '몰라몰라 ㅠㅠ 더 깊게 얘기하고 싶으면 설정에서 무료 Gemini 키를 연결해 봐!',
+          '그 주제는 내 지식 밖이야. 대신 심심할 때 수다 떠는 건 잘하지 ㅋㅋ',
+          '흠, 그건 나도 확실히 모르겠어. 핵심만 다시 말해 줄래?',
+          '그건 잘 모르겠어! Gemini 키 연결하면 이런 질문도 척척 대답해 줄 거야.'
+        ],
+        hype: [
+          '앗!! 그건 내 내장 지식 밖이야! 계산·메뉴 추천·간단 코딩은 자신 있는데 말이지!',
+          '으윽, 그 질문은 나도 막혔어! 다른 각도로 한 번 더 던져 줘!',
+          '내장 AI 모드의 한계!! 더 깊은 답이 필요하면 설정에서 무료 Gemini 키를 딱 연결해 봐!',
+          '그 주제는 나도 잘 몰라 ㅋㅋ 대신 오늘 뭐 먹을지 고민이면 내가 해결해 줄게!',
+          '두둥, 그건 나도 모르겠다! 핵심 단어만 바꿔서 다시 외쳐 줘!',
+          '그건 패스!! Gemini 키 연결하면 그런 어려운 질문도 번쩍번쩍 답해 줄 거야!'
+        ],
+        study: [
+          '그 내용은 제 내장 지식에 없어요. 제가 돕는 건 계산, 날짜·시간, 공부·코딩 기초예요.',
+          '그 질문은 제가 답하기 어려워요. 질문을 조금 더 구체적으로 나눠서 물어봐 주세요.',
+          '아직 그 부분은 제가 알지 못해요. 더 깊은 설명이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요.',
+          '그 주제는 제 설명 범위 밖이에요. 핵심 개념을 바꿔서 다시 질문해 주시겠어요?',
+          '그건 제가 모르는 내용이에요. 관련된 기본 개념부터 하나씩 짚어 볼까요? 어떤 부분이 궁금한가요?',
+          '제가 답할 수 없는 질문이에요. Gemini API 키를 연결하면 예제나 풀이도 더 자세히 받을 수 있어요.'
+        ]
+      };
+
+      var CODE_DEDUPE_PY = '가장 간단한 방법은 `dict.fromkeys`예요. 순서를 지키면서 중복을 없애 줍니다.\n\n```python\nitems = ["사과", "바나나", "사과", "포도"]\nunique = list(dict.fromkeys(items))\nprint(unique)  # ["사과", "바나나", "포도"]\n```\n\n순서가 상관없다면 `list(set(items))`도 짧아요. 다만 `set`은 순서를 보장하지 않아요.';
+
+      var CODE_HTML_BASE = 'HTML 페이지의 기본 뼈대는 이렇게 생겼어요.\n\n```html\n<!doctype html>\n<html lang="ko">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>내 페이지</title>\n</head>\n<body>\n  <h1>안녕, 세상!</h1>\n  <p>여기에 내용을적어요.</p>\n</body>\n</html>\n```\n\n`<head>`에는 문서 정보, `<body>`에는 눈에 보이는 내용이 들어갑니다.';
+
+      var CODE_BUTTON = '버튼을 누르면 실행되는 예제입니다.\n\n```html\n<button id="btn">눌러 보기</button>\n<p id="out"></p>\n\n<script>\n  const btn = document.getElementById("btn");\n  const out = document.getElementById("out");\n  let count = 0;\n  btn.addEventListener("click", () => {\n    count++;\n    out.textContent = count + "번 눌렀어요";\n  });\n<\/script>\n```';
+
+      var CODE_JS_LOOP = 'JavaScript에서 배열을 반복하는 기본 예제입니다.\n\n```js\nconst fruits = ["사과", "바나나", "포도"];\n\nfor (const fruit of fruits) {\n  console.log(fruit);\n}\n```\n\n인덱스도 필요하면 `fruits.forEach((fruit, i) => console.log(i, fruit))`를 썼어요.';
+
+      var CODE_PY_LOOP = 'Python 반복분의 기본 예제입니다.\n\n```python\nfor i in range(1, 6):\n    print(i)  # 1, 2, 3, 4, 5\n```\n\n리스트를 돌 때는 `for fruit in fruits:`처럼 쓰면 됩니다.';
+
+      var CODE_JS_FUNC = 'JavaScript 함수는 이렇게 만듭니다.\n\n```js\nfunction add(a, b) {\n  return a + b;\n}\n\nconsole.log(add(3, 5)); // 8\n```\n\n짧게 쓸 때는 `const add = (a, b) => a + b;`도 자주 씁니다.';
+
+      var CODE_PY_FUNC = 'Python 함수는 이렇게 만듭니다.\n\n```python\ndef add(a, b):\n    return a + b\n\nprint(add(3, 5))  # 8\n```\n\n들여쓰기 4칸이 함수 본문을 구분하는 기준이에요.';
+
+      var CODE_DEBUG = '오류가 났을 때는 이 순서로 확인해 보세요.\n1. 오류 메시지의 **마지막 줄**을 먼저 읽기 (어떤 종류의 문제인지 나와 있어요)\n2. 오류에 나온 **줄 번호**로 가서 괄호·따옴표가 짝이 맞는지 보기\n3. 오류 직전에 바꿨던 코드를 되돌려 보기\n\n코드를 붙여넣어 주시면 더 구체적으로 볼 수 있고, 긴 코드는 Gemini 키를 연결하면 훨씬 정확하게 도와줘요.';
+
+      /* ---------- Built-in AI router helpers ---------- */
+      function cleanNameValue(v) {
+        var s = String(v || '').trim().replace(/[\?？.!~]+$/g, '').trim();
+        s = s.replace(/\s*(?:이라고|라고)\s*(?:해|해요|한다|합니다|불러|불러줘|불러\s*줘)?\s*$/g, '').trim();
+        s = s.replace(/\s*(?:이야|야|이에요|예요|입니다|임)\s*$/g, '').trim();
+        return s.slice(0, 30).trim();
+      }
+
+      function specialDayNote(mo, d) {
+        if (mo === 12 && d === 25) return '오늘은 크리스마스예요! 🎄';
+        if (mo === 12 && d === 31) return '오늘은 한 해의 마지막 날이에요!';
+        if (mo === 1 && d === 1) return '오늘은 새해 첫날이에요!';
+        return '';
+      }
+
+      function timeText(now) {
+        var h = now.getHours();
+        var period = h < 12 ? '오전' : '오후';
+        var h12 = h % 12 || 12;
+        return period + ' ' + h12 + '시 ' + pad2(now.getMinutes()) + '분';
+      }
+
+      function tryDateTime(text, compact) {
+        var asksTime = /지금\s*몇\s*시|몇\s*시(?:야|인지|인가|예요|입니까|지)|현재\s*시간|지금\s*시간|시간\s*알려|몇\s*시\s*쯤/.test(text);
+        var asksDate = /날짜|며칠(?:이야|이에요|인가|인지|이지|일까)?|무슨\s*요일|몇\s*요일|무슨\s*날|오늘\s*몇\s*일|오늘이\s*(?:무슨|몇)|today|what\s*day/i.test(text);
+        if (!asksTime && !asksDate) return null;
+        var now = new Date();
+        var dayWord = '오늘은 ';
+        if (/내일/.test(text)) {
+          now.setDate(now.getDate() + 1);
+          dayWord = '내일은 ';
+        } else if (/어제/.test(text)) {
+          now.setDate(now.getDate() - 1);
+          dayWord = '어제는 ';
+        }
+        var w = WEEKDAYS[now.getDay()];
+        var y = now.getFullYear();
+        var mo = now.getMonth() + 1;
+        var d = now.getDate();
+        var note = specialDayNote(mo, d);
+        var dateStr = y + '년 ' + mo + '월 ' + d + '일 ' + w + '요일';
+        var tStr = timeText(now);
+        var tail = note ? ' ' + note : '';
+        if (asksTime && asksDate) {
+          return say(
+            '지금은 ' + dateStr + ', ' + tStr + '이에요.' + tail,
+            '지금은 ' + dateStr + '이고 시각은 ' + tStr + '이야!' + tail,
+            '현재 시각!! ' + dateStr + ', ' + tStr + '!!' + tail,
+            '지금은 ' + dateStr + ', ' + tStr + '이에요.' + tail
+          );
+        }
+        if (asksTime) {
+          return say(
+            '지금은 ' + tStr + '이에요.',
+            '지금 ' + tStr + '이야 ㅎㅎ',
+            '지금 시각은 ' + tStr + '!!',
+            '지금은 ' + tStr + '이에요.'
+          );
+        }
+        return say(
+          dayWord + dateStr + '이에요.' + tail,
+          dayWord + dateStr + '이야!' + tail,
+          '두구두구!! ' + dayWord + dateStr + '!!' + tail,
+          dayWord + dateStr + '이에요.' + tail
+        );
+      }
+
+      function isGreeting(compact) {
+        if (compact.length > 24) return false;
+        var re = /^(안녕하세요|안녕하십니까|안녕하심니까|안녕|하이|헬로우|헬로|hello|hi|ㅎㅇ|반가워요|반가워|반갑습니다|반갑|굿모닝|좋은아침|좋은밤|좋은저녁|좋은하루)/;
+        if (!re.test(compact)) return false;
+        var rest = compact.replace(/(안녕하세요|안녕하십니까|안녕하심니까|안녕|하이|헬로우|헬로|hello|hi|ㅎㅇ|반가워요|반가워|반갑습니다|반갑|굿모닝|좋은아침|좋은밤|좋은저녁|좋은하루)/g, '').replace(/[!.~ㅋㅎ\?？,요]/g, '');
+        return rest.length <= 2;
+      }
+
+      function capabilityReply() {
+        return say(
+          '지금 내장 AI 모드로 할 수 있는 것들이에요.\n- 인사·대화, 기분·고민 들어주기\n- 사칙연산·할인 계산 (“123*45 얼마야”)\n- 오늘 날짜·요일·시간 확인\n- 점심·저녁·간식 메뉴 추천, 공부·집중 팁\n- 코딩 기초 도움, 간단한 상식 설명\n- “내 이름은 OO야”, “OO 기억해줘” 같은 기억하기\n- “배워: 질문 => 답변”으로 직접 가르치기\n\n더 자유로운 답변이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요.',
+          '내가 지금 해 줄 수 있는 거! 인사·수다, 기분 들어주기, 계산(“123*45 얼마야”), 날짜·요일·시간, 메뉴 추천·공부 팁, 코딩 기초, 상식 설명, 기억하기(“내 이름은 OO야”), 그리고 “배워: 질문 => 답변”으로 나 가르치기까지 ㅎㅎ 더 똑똑한 답이 필요하면 설정에서 무료 Gemini 키 연결해 봐!',
+          '내장 AI 모드 풀가동 목록!!\n- 계산: “123*45 얼마야”\n- 날짜·요일·시간\n- 메뉴 추천·공부 팁\n- 코딩 기초·상식 설명\n- 기억하기: “내 이름은 OO야”\n- 직접 가르치기: “배워: 질문 => 답변”\n더 깊은 질문은 설정에서 무료 Gemini 키로!!',
+          '내장 AI 모드에서 도와드릴 수 있는 것들입니다. 인사와 대화, 계산(예: “123*45 얼마야”), 날짜·요일·시간, 메뉴 추천, 공부·집중 팁, 코딩 기초, 간단한 상식 설명, 이름·좋아하는 것 기억하기, “배워: 질문 => 답변”으로 가르치기예요. 더 깊은 설명은 설정에서 무료 Gemini API 키를 연결하면 받을 수 있어요.'
+        );
+      }
+
+      function tryIdentity(text, low, compact) {
+        var name = nm();
+        var tag = (cfg.aiTagline || '').trim();
+        if (hasAny(low, ['gemini', '챗지피티', '챗gpt', 'chatgpt', 'gpt', '제미나이', '제미니'])) {
+          return say(
+            '아니요, 저는 Google Gemini가 아니라 키 없이 도는 **내장 AI 모드**예요. Gemini는 설정에서 무료 Gemini API 키를 연결하면 진짜로 쓸 수 있어요.',
+            '아니야 ㅋㅋ 나는 Gemini가 아니라 키 없이 돌아가는 **내장 AI 모드**야! 진짜 Gemini는 설정에서 무료 키 연결하면 만날 수 있어!',
+            '아뇨!! 나는 Gemini가 아니라 **내장 AI 모드**!! 진짜 Gemini는 설정에서 무료 키 연결하면 소환된다!!',
+            '아니요, 저는 Google Gemini가 아니라 키 없이 동작하는 **내장 AI 모드**예요. Gemini는 설정에서 무료 Gemini API 키를 연결하면 쓸 수 있어요.'
+          );
+        }
+        var asksName = compact.indexOf('이름') >= 0 && hasAny(compact, ['너', '네', '뭐', '뭔', '누구', '성함']);
+        if (asksName) {
+          return say(
+            '제 이름은 **' + name + '**이에요.' + (tag ? ' 한 줄 소개는 “' + tag + '”예요.' : ''),
+            '내 이름은 **' + name + '**이야!' + (tag ? ' “' + tag + '”라고도 하지 ㅎㅎ' : ''),
+            '내 이름은 **' + name + '**!!' + (tag ? ' “' + tag + '”가 내 캐치프레이즈다!!' : ''),
+            '제 이름은 **' + name + '**이에요.' + (tag ? ' 소개는 “' + tag + '”예요.' : '')
+          );
+        }
+        if (hasAny(compact, ['너누구', '넌누구', '너는누구', '누구시', '정체', '누가만들', '누구만들', '제작자', '개발자'])) {
+          return say(
+            '저는 키 없이 도는 **내장 AI 모드**예요. 이름은 **' + name + '**, 인사·계산·날짜·메뉴 추천·간단한 코딩·기억하기를 도와드려요. 더 자유로운 답변은 설정에서 무료 Gemini API 키를 연결하면 받을 수 있어요.',
+            '나는 키 없이 돌아가는 **내장 AI 모드**야! 이름은 **' + name + '**이고, 수다·계산·메뉴 추천·간단 코딩·기억하기 다 돼! 더 똑똑한 애가 필요하면 설정에서 무료 Gemini 키 연결해 봐!',
+            '나는 키 없이도 빙글빙글 도는 **내장 AI 모드**!! 이름은 **' + name + '**!! 계산, 메뉴 추천, 간단 코딩, 기억하기까지 가능!! 더 깊은 답은 설정에서 무료 Gemini 키로!!',
+            '저는 키 없이 동작하는 **내장 AI 모드**예요. 이름은 **' + name + '**이고, 계산·날짜·메뉴 추천·코딩 기초를 도와요. 더 깊은 설명은 설정에서 무료 Gemini API 키를 연결해 받을 수 있어요.'
+          );
+        }
+        if (hasAny(compact, ['너ai', 'ai야', '인공지능이야', '진짜ai', '너사람', '사람이야'])) {
+          return say(
+            '네, 저는 이 사이트 안에서 돌아가는 **내장 AI 모드**예요. 사람이 아니고, 키 없이도 동작해요.',
+            '난 사람이 아니라 키 없이 돌아가는 **내장 AI 모드**야 ㅎㅎ',
+            '나는 사람 아님!! 키 없이 돌아가는 **내장 AI 모드**!!',
+            '저는 이 사이트에서 동작하는 **내장 AI 모드**예요. 사람이 아니에요.'
+          );
+        }
+        return null;
+      }
+
+      function tryFeelings(compact, text) {
+        if (hasAny(compact, ['피곤', '졸려', '졸리', '잠이안와', '지쳤', '지친', '녹초', '잠와'])) {
+          return say(
+            '많이 피곤하시겠어요. 5분이라도 눈을 감고 쉬어 보세요. 따뜻한 물 한 잔도 도움이 돼요.',
+            '많이 피곤했구나 ㅠㅠ 잠깐이라도 누워서 쉬어! 따뜻한 물도 한 잔 마시고 ㅎㅎ',
+            '피곤 탈출 타임!! 지금 바로 5분 스트레칭하고 물 한 잔 마셔!! 그래도 졸리면 잠깐 낮잠!!',
+            '피곤할 땐 짧게라도 쉬는 게 좋아요. 5분 눈 감고 쉬고, 따뜻한 물 한 잔 마셔 보세요.'
+          );
+        }
+        if (hasAny(compact, ['배고', '출출', '배가고', '굶었'])) {
+          return say(
+            '배고프시겠어요. “점심 뭐 먹지?”, “간식 추천해 줘”라고 말해 주시면 메뉴를 추천해 드릴게요.',
+            '배고파 ㅠㅠ 뭐 먹을지 나한테 물어봐! “점심 뭐 먹지?” 하면 추천해 줄게!',
+            '배고픔 감지!! “점심 뭐 먹지?”라고 외치면 내가 메뉴 추천 폭격을 날려 줄게!!',
+            '배가 고프면 집중도 잘 안 돼요. “점심 뭐 먹지?”처럼 물어보시면 메뉴를 추천해 드릴게요.'
+          );
+        }
+        if (hasAny(compact, ['심심', '할게없', '할거없', '따분', '노잼'])) {
+          return say(
+            '심심하시면 저랑 대화해요. “아재개그 하나 해 줘”, “퀴즈 내 줘”, “점심 뭐 먹지?” 같은 것도 재미있어요.',
+            '심심해? ㅎㅎ 그럼 나랑 놀자! “아재개그 해 줘” 또는 “퀴즈 내 줘” 해 봐!',
+            '심심하다고?! 출동!! “아재개그” 외치면 폭소 보장!! “퀴즈”도 있어!!',
+            '심심할 땐 “퀴즈 내 줘”, “아재개그 해 줘”라고 말해 보세요. 가볍게 머리를 풀 수 있어요.'
+          );
+        }
+        if (hasAny(compact, ['행복', '기분좋', '기분이좋', '신나', '기뻐', '설레', '기분최고'])) {
+          return say(
+            '기분이 좋으시다니 저도 좋아요. 오늘 좋은 일 한 가지를 메모해 두면 나중에 떠올리기 좋아요.',
+            '오 기분 좋아?! 나도 신나 ㅎㅎ 오늘 좋은 일 하나 나한테도 알려 줘!',
+            '기분 최고라니!! 텐션 같이 올려 보자!! 🎉 오늘 좋은 일 뭐였어?!',
+            '기분이 좋다는 소식 반가워요. 그 기분이 오래가도록 오늘 좋은 일을 한 줄 적어 두는 것도 추천해요.'
+          );
+        }
+        if (hasAny(compact, ['우울', '슬퍼', '슬프', '힘들', '힘드', '화나', '짜증', '스트레스', '외로', '불안', '걱정', '속상', '멘탈', '눈물', '서운', '포기하고싶', '고민'])) {
+          var cheer = CHEERS[nextCounter('cheer') % CHEERS.length];
+          return say(
+            '그 마음 충분히 이해해요. ' + cheer + ' 무슨 일이 있었는지 편하게 말해 주셔도 돼요.',
+            '많이 힘들었겠다 ㅠㅠ ' + cheer + ' 무슨 일 있었는지 나한테 말해도 돼!',
+            '잠깐만! 그런 표정은 안 돼!! ' + cheer + ' 무슨 일인지 나한테 다 털어놔!!',
+            '그럴 수 있어요. ' + cheer + ' 지금 느끼는 감정을 한 문장으로 적어 보면 정리가 조금 쉬워져요.'
+          );
+        }
+        return null;
+      }
+
+      function isFoodAsk(compact) {
+        var meal = ['점심', '저녁', '아침', '간식', '야식', '메뉴', '뭐먹', '무슨음식', '배달', '먹을까', '먹을거', '레시피', '반찬', '먹고싶'];
+        if (!hasAny(compact, meal)) return false;
+        return hasAny(compact, ['뭐', '추천', '먹', '메뉴', '어때', '할까', '고민', '뭐지', '알려', '싫어', '고르', '찾아']) || compact.length <= 4;
+      }
+
+      function menuReply(text, turn) {
+        var h = new Date().getHours();
+        var key = h < 10 ? 'breakfast' : (h < 15 ? 'lunch' : (h < 18 ? 'snack' : 'dinner'));
+        if (/간식|디저트|출출/.test(text)) key = 'snack';
+        else if (/야식/.test(text)) key = 'dinner';
+        else if (/아침/.test(text)) key = 'breakfast';
+        else if (/점심/.test(text)) key = 'lunch';
+        else if (/저녁/.test(text)) key = 'dinner';
+        var list = MENU_SETS[key];
+        var idx = nextCounter('menu');
+        var a = list[idx % list.length];
+        var b = list[(idx + 1) % list.length];
+        var c = list[(idx + 2) % list.length];
+        var label = key === 'breakfast' ? '아침' : (key === 'lunch' ? '점심' : (key === 'snack' ? '간식' : '저녁'));
+        return say(
+          label + ' 메뉴 추천은 **' + a + '**입니다. 다른 후보로는 ' + b + ', ' + c + '도 좋아요.',
+          label + '으로는 **' + a + '** 어때? ' + b + '나 ' + c + '도 맛있어 ㅎㅎ',
+          label + ' 메뉴 고민 끝!! 오늘의 추천은 **' + a + '**!! 다른 후보는 ' + b + ', ' + c + '!!',
+          label + ' 메뉴를 세 가지로 추려 봤어요. 1순위는 **' + a + '**, 대안은 ' + b + ', ' + c + '예요.'
+        );
+      }
+
+      function tryPolish(text) {
+        if (!hasAny(text, ['다듬', '고쳐', '교정', '첨삭', '맞춤법', '자연스럽게', '매끄럽게'])) return null;
+        var content = text;
+        var ci = Math.max(content.lastIndexOf(':'), content.lastIndexOf('：'));
+        if (ci >= 0) {
+          content = content.slice(ci + 1);
+        } else {
+          content = content.replace(/^(?:이|이거|다음|아래)?\s*(?:문장|글|말)?\s*(?:좀|조금)?\s*(?:더)?\s*(?:자연스럽게|매끄럽게|예쁘게|깔끔하게|잘)?\s*(?:다듬어|고쳐|교정해|수정해|첨삭해)\s*(?:줘|봐|주세요)?\s*/g, '');
+        }
+        content = content.trim();
+        if (!content) {
+          return say(
+            '다듬을 문장을 “이 문장 다듬어 줘: 문장”처럼 보내 주세요.',
+            '문장을 “이 문장 다듬어 줘: 문장”처럼 보내 주면 다듬어 줄게!',
+            '다듬을 문장을 “이 문장 다듬어 줘: 문장”처럼 던져 줘!!',
+            '다듬을 문장을 “이 문장 다듬어 줘: 문장” 형식으로 보내 주세요.'
+          );
+        }
+        var polished = content;
+        var fixes = [
+          [/합니다만/g, '하지만'], [/입니다만/g, '이지만'], [/되요/g, '돼요'],
+          [/몇일/g, '며칠'], [/왠만/g, '웬만'], [/어의없/g, '어이없'], [/금새/g, '금세'],
+          [/역활/g, '역할'], [/오랫만/g, '오랜만'], [/설겆이/g, '설거지'], [/안되(?=요|서|면|는데|고|는)/g, '안 되']
+        ];
+        for (var i = 0; i < fixes.length; i++) polished = polished.replace(fixes[i][0], fixes[i][1]);
+        polished = polished.replace(/\s{2,}/g, ' ').trim();
+        if (polished && !/[.!?~]$/.test(polished)) polished += '.';
+        var same = polished.replace(/[.]$/, '') === content.replace(/[.]$/, '');
+        if (same) {
+          return say(
+            '이미 자연스러운 문장이에요. 그대로 써도 좋아요.',
+            '이미 깔끔한데? ㅎㅎ 그대로 써도 돼!',
+            '이미 완벽한 문장인데?! 그대로 가자!!',
+            '이미 자연스러운 문장이에요. 그대로 사용해도 괜찮아요.'
+          );
+        }
+        return say(
+          '다듬어 봤어요: “' + polished + '”\n\n더 세밀한 첨삭이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요.',
+          '이렇게 다듬으면 자연스러워! “' + polished + '”',
+          '다듬기 완료!! “' + polished + '” 이거 완전 좋다!!',
+          '다듬은 문장이에요: “' + polished + '”\n\n더 자세한 첨삭은 Gemini API 키를 연결하면 받을 수 있어요.'
+        );
+      }
+
+      function tryCoding(low, compact) {
+        var codeWords = ['코드', '코딩', '파이썬', 'python', 'html', 'javascript', '자바스크립트', 'css', 'java', 'typescript', 'react', 'node', 'sql', 'git', '깃', '함수', '반복문', '배열', '리스트', '딕셔너리', '에러', '오류', '버그', '프로그래밍', '개발', '터미널', '변수', '클래스'];
+        if (!hasAny(compact, codeWords)) return null;
+        if (/알고리즘/.test(compact) && !/코드|코딩|파이썬|python|javascript|자바스크립트|배열|리스트/.test(compact)) return null;
+        var isPy = /파이썬|python/.test(compact);
+        var lead;
+        var body;
+        if (hasAny(compact, ['중복']) && hasAny(compact, ['제거', '없애', '없에', 'unique', '걸러', '빼'])) {
+          lead = say('리스트 중복 제거는 이렇게 하면 됩니다.', '이렇게 하면 돼! ㅎㅎ', '오케이!! 중복 제거 한 방에 끝내자!!', '리스트 중복 제거 예제예요.');
+          body = CODE_DEDUPE_PY;
+        } else if (compact.indexOf('버튼') >= 0 && hasAny(compact, ['html', '자바스크립트', 'javascript', 'js', '클릭', '만들'])) {
+          lead = say('버튼 클릭 예제입니다.', '버튼 예제 알려 줄게!', '버튼 클릭 예제!! 바로 써먹어!!', '버튼 클릭 이벤트 예제예요.');
+          body = CODE_BUTTON;
+        } else if (compact.indexOf('html') >= 0 && hasAny(compact, ['기본', '구조', '템플릿', '시작', '페이지', '뼈대', '만들'])) {
+          lead = say('HTML 기본 구조입니다.', 'HTML 뼈대는 이렇게 되어 있어!', 'HTML 기본 뼈대!! 이걸로 시작하면 돼!!', 'HTML 문서의 기본 구조예요.');
+          body = CODE_HTML_BASE;
+        } else if (hasAny(compact, ['반복문', 'for문', 'for문', 'while', '루프']) || (compact.indexOf('for') >= 0 && hasAny(compact, ['배열', '리스트', '반복', '돌'])) ) {
+          lead = say(isPy ? 'Python 반복문 예제입니다.' : '자바스크립트 반복문 예제입니다.', isPy ? '파이썬 반복문은 이렇게 써!' : '자바스크립트 반복문 이렇게 써!', '반복문 등장!!', isPy ? 'Python 반복문 예제예요.' : 'JavaScript 반복문 예제예요.');
+          body = isPy ? CODE_PY_LOOP : CODE_JS_LOOP;
+        } else if (hasAny(compact, ['함수', 'function', 'def'])) {
+          lead = say(isPy ? 'Python 함수 예제입니다.' : '자바스크립트 함수 예제입니다.', isPy ? '파이썬 함수는 이렇게! ㅎㅎ' : '함수는 이렇게 만들어!', '함수 제작 타임!!', isPy ? 'Python 함수 예제예요.' : 'JavaScript 함수 예제예요.');
+          body = isPy ? CODE_PY_FUNC : CODE_JS_FUNC;
+        } else if (hasAny(compact, ['에러', '오류', '버그', '안돼', '안되', '터미널'])) {
+          lead = say('오류 확인은 이 순서로 해 보세요.', '오류 났어? 이렇게 확인해 봐!', '오류 해결 타임!! 이 순서대로 가자!!', '오류를 확인하는 순서예요.');
+          body = CODE_DEBUG;
+        } else {
+          return say(
+            '코딩 질문이군요. 지금은 내장 AI 모드라 기초 예제 위주로 도와드릴 수 있어요. “HTML 기본 구조”, “자바스크립트 반복문”, “파이썬 함수”, “파이썬 리스트 중복 제거”처럼 물어보세요. 긴 코드나 오류 해결은 설정에서 무료 Gemini API 키를 연결하면 훨씬 정확하게 도와드릴 수 있어요.',
+            '코딩 질문이네! 나는 지금 기초 예제만 보여 줄 수 있어 ㅎㅎ “HTML 기본 구조”, “자바스크립트 반복문”, “파이썬 함수”처럼 물어봐! 긴 코드는 설정에서 무료 Gemini 키 연결하면 더 잘 도와줄 거야!',
+            '코딩 질문 등장!! 내장 AI 모드는 기초 예제 담당!! “HTML 기본 구조”, “자바스크립트 반복문”, “파이썬 함수” 이렇게 던져 줘!! 긴 코드는 Gemini 키 연결이 최강!!',
+            '코딩 질문이군요. 내장 AI 모드에서는 “HTML 기본 구조”, “자바스크립트 반복문”, “파이썬 함수”, “파이썬 리스트 중복 제거” 같은 기초 예제를 드릴 수 있어요. 긴 코드나 오류 해결은 Gemini API 키를 연결하면 더 정확하게 도와줄 수 있어요.'
+          );
+        }
+        return lead + '\n\n' + body;
+      }
+
+      function tryExplain(low, compact, text) {
+        var hasQ = /뭐|무엇|뜻|의미|설명|알려|이해|란|쉽게|초등|알고\s*싶|뭐야|뭐지|\.\.\.|\?|？/.test(text) || compact.length <= 4;
+        if (!hasQ) return null;
+        for (var i = 0; i < EXPLAIN_KB.length; i++) {
+          var entry = EXPLAIN_KB[i];
+          var hit = false;
+          for (var k = 0; k < entry.keys.length; k++) {
+            var key = entry.keys[k];
+            if (/^[a-z]+$/.test(key)) {
+              if (new RegExp('\\b' + key + '\\b').test(low)) { hit = true; break; }
+            } else if (compact.indexOf(key) >= 0) {
+              hit = true;
+              break;
+            }
+          }
+          if (hit) {
+            return say(
+              entry.text,
+              '오 그거 궁금했지? ㅎㅎ ' + entry.text + ' 이제 이해됐어?',
+              '궁금증 해결 타임!! ' + entry.text + ' 어때, 이해 완료?!',
+              entry.text + '\n\n핵심 개념부터 잡고 예시에 적용해 보세요.'
+            );
+          }
+        }
+        return null;
+      }
+
+      function numberedList(items) {
+        var out = [];
+        for (var i = 0; i < items.length; i++) out.push((i + 1) + '. ' + items[i]);
+        return out.join('\n');
+      }
+
+      function tryQuizAnswer(text, compact) {
+        if (!memory.lastQuiz) return null;
+        if (compact.indexOf('정답') >= 0 && compact.length <= 8) {
+          var qz = memory.lastQuiz;
+          return say('정답은 **' + qz.a + '**입니다!', '정답은 **' + qz.a + '**야! 맞혔을까? ㅎㅎ', '정답 공개!! **' + qz.a + '**!!', '정답은 **' + qz.a + '**예요.');
+        }
+        var guess = compactText(text);
+        var ans = compactText(memory.lastQuiz.a);
+        if (guess && ans && guess.length <= 20 && (guess === ans || guess.indexOf(ans) >= 0)) {
+          var qz2 = memory.lastQuiz;
+          memory.lastQuiz = null;
+          return say('정답이에요! **' + qz2.a + '**, 잘 맞히셨네요.', '딩동댕! **' + qz2.a + '** 정답이야!! ㅎㅎ', '정답!! **' + qz2.a + '**!! 완벽해!!', '맞혔어요. 정답은 **' + qz2.a + '**예요.');
+        }
+        return null;
+      }
+
+      function tryJokeQuiz(text, compact, turn) {
+        var isQuizAsk = hasAny(compact, ['퀴즈', '수수께끼', '문제내']);
+        var isJokeAsk = hasAny(compact, ['농담', '개그', '아재', '웃긴거', '웃겨', '웃고싶', '재밌는거', '재미있는거']);
+        if (isQuizAsk) {
+          var qi = nextCounter('quiz') % QUIZZES.length;
+          var q = QUIZZES[qi];
+          memory.lastQuiz = { q: q.q, a: q.a };
+          return say(
+            '퀴즈 하나 낼게요. ' + q.q + '\n모르겠으면 ‘정답’이라고 보내 보세요.',
+            '퀴즈! ' + q.q + ' 정답 알면 바로 말해 봐 ㅎㅎ',
+            '두구두구 퀴즈 타임!! ' + q.q + ' 정답은 뭐게?!',
+            '퀴즈예요. ' + q.q + ' 정답을 모르면 ‘정답’이라고 보내 주세요.'
+          );
+        }
+        if (isJokeAsk) {
+          var ji = nextCounter('joke') % JOKES.length;
+          var joke = JOKES[ji];
+          return say(
+            '아재개그 하나 갑니다. ' + joke,
+            'ㅋㅋ 하나 알려 줄게! ' + joke,
+            '웃음 폭탄 투하!! ' + joke + ' ㅋㅋㅋ',
+            '가볍게 웃고 가요. ' + joke
+          );
+        }
+        return null;
+      }
+
+      function trySeason(compact) {
+        if (hasAny(compact, ['크리스마스', '메리', '산타', '성탄'])) {
+          var now = new Date();
+          var isXmas = now.getMonth() === 11 && now.getDate() === 25;
+          if (isXmas) {
+            return say(
+              '메리 크리스마스! 🎄 오늘은 크리스마스예요. 따뜻하고 즐거운 하루 보내세요.',
+              '메리 크리스마스!! 🎄 오늘 크리스마스잖아! 맛있는 거 먹고 즐겁게 보내~',
+              '메리 크리스마스!! 🎄🎅 산타 왔다!! 오늘 행복 가득한 하루 보내자!!',
+              '메리 크리스마스예요! 🎄 연말 잘 마무리하고 따뜻한 하루 보내세요.'
+            );
+          }
+          return say(
+            '크리스마스 시즌이네요! 🎄 즐거운 마음으로 보내세요.',
+            '크리스마스 분위기 좋다 ㅎㅎ 🎄 즐겁게 보내!',
+            '크리스마스 모드 ON!! 🎄🎅 신난다!!',
+            '크리스마스 시즌이에요. 🎄 따뜻하게 보내세요.'
+          );
+        }
+        if (hasAny(compact, ['연말', '한해마지막', '올해마지막', '송년', '새해', '2027', '내년'])) {
+          return say(
+            '올 한 해 정말 수고 많으셨어요. 남은 날도 따뜻하게 마무리하시고 새해에는 좋은 일만 가득하길 바래요.',
+            '올해 수고 많았어! ㅎㅎ 남은 연말도 즐겁게 보내고 새해 복 많이 받아!',
+            '올 한 해 완전 수고했어!! 🎉 연말 마무리 불태우고 새해에도 신나게 가자!!',
+            '한 해를 잘 마무리하셨어요. 남은 기간은 가볍게 정리하고 새해를 계획해 보세요.'
+          );
+        }
+        return null;
+      }
+
+      function tryTodo(text, compact) {
+        if (hasAny(compact, ['할일뭐였', '할일기억', '투두뭐', '할일알려', '할일보여', '할일목록보여'])) {
+          if (memory.todo && memory.todo.length) {
+            var saved = numberedList(memory.todo);
+            return say(
+              '정리해 둔 할 일이에요:\n' + saved,
+              '아까 정리한 할 일 이거야! ㅎㅎ\n' + saved,
+              '할 일 목록 재생!!\n' + saved,
+              '저장된 할 일 목록이에요.\n' + saved
+            );
+          }
+          return say(
+            '아직 저장된 할 일 목록이 없어요. “할 일 정리: 숙제, 운동, 방 청소”처럼 보내 보세요.',
+            '저장된 할 일이 없어! “할 일 정리: 숙제, 운동, 방 청소”처럼 보내 봐 ㅎㅎ',
+            '할 일 저장소 비었음!! “할 일 정리: 숙제, 운동”처럼 보내!!',
+            '아직 저장된 할 일 목록이 없어요. “할 일 정리: 숙제, 운동, 방 청소” 형식으로 보내 주세요.'
+          );
+        }
+        if (!hasAny(compact, ['할일', '투두', 'todo', '체크리스트', '일정정리'])) return null;
+        if (!hasAny(compact, ['정리', '목록', '만들', '짜', '알려', '세가지', '세개', '3가지', '3개', '보여', '뭐', '해줘'])) return null;
+        var rest = text;
+        var ci = Math.max(rest.lastIndexOf(':'), rest.lastIndexOf('：'));
+        if (ci >= 0) {
+          rest = rest.slice(ci + 1);
+        } else {
+          rest = rest.replace(/^(?:오늘|지금|내|좀)?\s*(?:할\s*일|할일|투두|todo|체크리스트|일정)\s*(?:좀|세\s*가지로|세\s*개로|3\s*가지로|3\s*개로)?\s*(?:정리해\s*(?:줘|주세요)?|정리|알려\s*줘|만들어\s*줘|짜\s*줘|목록|보여\s*줘)?\s*/i, '');
+        }
+        rest = rest.replace(/^(?:오늘|지금|좀|내)\s+/, '').replace(/^(?:할\s*일|할일|투두|todo|체크리스트|일정)\s*/, '').trim();
+        var items = [];
+        if (rest) {
+          var parts = rest.split(/\s*(?:,|，|、|·|;|；|\n|그리고|이랑|및)\s*/);
+          for (var i = 0; i < parts.length; i++) {
+            var it = parts[i].trim();
+            if (!it) continue;
+            if (/^(?:정리해|줘|주세요|세\s*가지로|세\s*개로|3\s*가지로|3\s*개로|해\s*줘|세개|세가지|해)$/.test(it)) continue;
+            if (it.length > 60) it = it.slice(0, 60);
+            items.push(it);
+          }
+        }
+        if (!items.length) {
+          return say(
+            '좋아요, 오늘 할 일을 세 가지로 정리해 드릴게요. “할 일 정리: 숙제, 운동 30분, 방 청소”처럼 ,로 이어 보내 주세요. 보통 ① 꼭 해야 하는 일 ② 10분이면 끝나는 일 ③ 여유 있을 때 할 일 순서로 놓으면 좋아요.',
+            '좋아! 할 일 세 가지로 정리해 줄게. “할 일 정리: 숙제, 운동, 방 정리”처럼 보내 주면 딱 정리해 줄게 ㅎㅎ',
+            '오케이!! 할 일 정리 들어간다!! “할 일 정리: 숙제, 운동, 방 청소”처럼 항목만 쭉 적어서 보내!!',
+            '할 일을 세 가지로 정리해 드릴게요. “할 일 정리: 숙제, 운동 30분, 방 청소”처럼 콤마로 항목을 보내 주시면 우선순위 순서로 정리해 드려요.'
+          );
+        }
+        if (items.length > 8) items = items.slice(0, 8);
+        memory.todo = items.slice(0, 12);
+        var lines = numberedList(memory.todo);
+        return say(
+          '오늘 할 일을 이렇게 정리해 봤어요:\n' + lines + '\n\n가장 중요한 것 하나만 먼저 끝내 보세요.',
+          '오늘 할 일 정리 완료! ㅎㅎ\n' + lines + '\n제일 쉬운 것부터 시작하면 돼!',
+          '짜잔!! 오늘의 할 일 목록!!\n' + lines + '\n1번부터 바로 출발!!',
+          '정리했어요.\n' + lines + '\n\n먼저 가장 중요한 항목을 작은 단위로 쪼개서 시작해 보세요.'
+        );
+      }
+
+      function tryMemoryIntent(text, low, compact) {
+        var hasQue = /[\?？]\s*$/.test(text);
+        var core = text;
+        var hadRememberAsk = false;
+        var memSuffix = /^(.*?)\s*(?:을|를)?\s*(?:꼭\s*)?(?:기억해\s*(?:줘|주세요|둬|놔|줄래)?|외워\s*(?:줘|둬)?)[.!~]*$/.exec(text);
+        if (memSuffix && memSuffix[1] && memSuffix[1].trim()) {
+          core = memSuffix[1].trim();
+          hadRememberAsk = true;
+        }
+        var coreCompact = compactText(core);
+
+        var nameSaveM = /^(?:내|제|나의|저의)\s*이름은?\s*(.+)$/.exec(core);
+        if (nameSaveM && !hasQue && !hasAny(coreCompact, ['뭐', '뭔', '누구', '알아', '알려', '말해'])) {
+          var nmv = cleanNameValue(nameSaveM[1]);
+          if (nmv) {
+            memory.name = nmv;
+            return say(
+              '기억해 둘게요. ' + nmv + ' 님, 반가워요!',
+              '오 ' + nmv + ' 님이구나! 이름 기억해 둘게 ㅎㅎ 반가워!',
+              nmv + '!! 이름 등록 완료!! 반가워!! 🎉',
+              '네, ' + nmv + ' 님이라고 기억해 둘게요. 반갑습니다.'
+            );
+          }
+        }
+        var callM = /^(.{1,20}?)\s*(?:이라고|라고)\s*(?:불러\s*줘|불러\s*주세요|불러|해\s*줘)$/.exec(core);
+        if (callM) {
+          var cn = cleanNameValue(callM[1]);
+          if (cn) {
+            memory.name = cn;
+            return say(
+              '앞으로 ' + cn + ' 님이라고 부를게요. 기억해 둘게요!',
+              '오케이, 앞으로 ' + cn + '이라고 부를게! ㅎㅎ',
+              cn + '!! 콜!! 앞으로 그렇게 불러 줄게!!',
+              '앞으로 ' + cn + ' 님이라고 부를게요. 이름을 기억해 둘게요.'
+            );
+          }
+        }
+
+        if ((compact.indexOf('내이름') >= 0 || compact.indexOf('제이름') >= 0 || compact.indexOf('나의이름') >= 0) &&
+            (hasQue || hasAny(compact, ['뭐', '뭔', '기억', '알아', '누구', '말해', '알려']))) {
+          if (memory.name) {
+            return say(
+              '기억하고 있어요. 이름은 **' + memory.name + '**이시죠.',
+              '당연히 기억하지! 네 이름은 **' + memory.name + '**이야 ㅎㅎ',
+              '기억 완벽하게 하고 있어!! 이름은 **' + memory.name + '**!!',
+              '네, 기억해요. 이름은 **' + memory.name + '**예요.'
+            );
+          }
+          return say(
+            '아직 이름은 못 들었어요. “내 이름은 OO야”라고 알려 주시겠어요?',
+            '이름 아직 안 알려줬어! “내 이름은 OO야”라고 말해 봐 ㅎㅎ',
+            '이름 정보 없음!! “내 이름은 OO야”라고 외쳐 줘!!',
+            '아직 이름을 저장하지 않았어요. “내 이름은 OO야”처럼 알려 주세요.'
+          );
+        }
+
+        var likesAsk = compact.indexOf('좋아하는거') >= 0 || compact.indexOf('좋아하는것') >= 0;
+        if (likesAsk && hasAny(compact, ['기억', '알아', '뭐', '뭔', '있어', '알려'])) {
+          if (memory.likes.length) {
+            return say(
+              '네, 기억하고 있어요. 좋아하는 것은 ' + memory.likes.join(', ') + '이에요.',
+              '당연히 기억하지! 네가 좋아하는 거는 ' + memory.likes.join(', ') + '이야 ㅎㅎ',
+              '기억 완벽!! 좋아하는 것: ' + memory.likes.join(', ') + '!!',
+              '네, 저장돼 있어요. 좋아하는 것: ' + memory.likes.join(', ')
+            );
+          }
+          return say(
+            '아직 좋아하는 걸 못 들었어요. “나 OO 좋아해”라고 알려 주세요.',
+            '좋아하는 거 아직 안 알려줬어! “나 OO 좋아해”라고 말해 봐 ㅎㅎ',
+            '좋아하는 저장 없음!! “나 OO 좋아해”라고 외쳐!!',
+            '아직 저장된 좋아하는 것이 없어요. “나 OO 좋아해”라고 말해 주세요.'
+          );
+        }
+        var likeQ = /좋아해/.test(text) && hasQue;
+        if (likeQ) {
+          var foundLike = '';
+          for (var li = 0; li < memory.likes.length; li++) {
+            if (text.indexOf(memory.likes[li]) >= 0) foundLike = memory.likes[li];
+          }
+          if (foundLike) {
+            return say(
+              '네, 기억하고 있어요. ' + foundLike + '을 좋아하시죠.',
+              '당연히 기억하지! ' + foundLike + ' 좋아하는 거 ㅎㅎ',
+              '기억 완벽!! ' + foundLike + ' 좋아한다는 거 잊은 적 없어!!',
+              '네, ' + foundLike + '을 좋아한다고 기억해요.'
+            );
+          }
+          var lq = /(?:나|나는|난|내가|저는|전|제가)?\s*(.{1,30}?)\s*(?:을|를)?\s*좋아해/.exec(text);
+          var what = lq ? lq[1].trim() : '';
+          if (what && what.length <= 20 && !/^(?:나|너|제|내)$/.test(what)) {
+            return say(
+              '“' + what + '”은 아직 못 들었어요. “나 ' + what + ' 좋아해”라고 알려 주시면 기억할게요.',
+              '음, ' + what + ' 좋아하는지는 나한테 알려 준 적 없는데? “나 ' + what + ' 좋아해”라고 말해 줘 ㅎㅎ',
+              what + ' 좋아해?! 나는 아직 못 들었어!! “나 ' + what + ' 좋아해”라고 외쳐 줘!!',
+              '“' + what + '”을 좋아하는지는 아직 저장돼 있지 않아요. “나 ' + what + ' 좋아해”라고 말해 주세요.'
+            );
+          }
+        }
+
+        var corePlain = core.replace(/[.!~ㅋㅎ\s]+$/, '').trim();
+        var likeM = /^(?:나는|난|나|나도|저는|전|제가|내가)\s+(.{1,30}?)\s*(?:을|를)?\s*좋아(?:해요|합니다|한다|해|한대|하구)$/.exec(corePlain);
+        if (likeM) {
+          var lv = likeM[1].replace(/[.!~]+$/, '').trim();
+          if (lv) {
+            var isNew = pushUnique(memory.likes, lv, MEMORY_LIMIT_LIKES);
+            return say(
+              (isNew ? '기억해 둘게요. ' : '이미 기억하고 있어요. ') + lv + '을 좋아하시는군요.',
+              (isNew ? '오케이! ' : '그거 이미 알고 있어 ㅎㅎ ') + lv + ' 좋아하는 거 기억해 둘게!',
+              (isNew ? '등록!! ' : '이미 등록돼 있어!! ') + lv + ' 좋아한다!! 기억 완료!!',
+              (isNew ? '저장했어요. ' : '이미 저장돼 있어요. ') + lv + '을 좋아한다고 기억할게요.'
+            );
+          }
+        }
+
+        var pre1 = /^(?:이거|이것|다음|내용)?\s*(?:꼭\s*)?기억해\s*(?:줘|주세요|둬|놔)?\s*[:：]\s*(.+)$/.exec(text);
+        var pre2 = /^기억해\s*(?:줘|주세요)\s+(.+)$/.exec(text);
+        var pre = pre1 || pre2;
+        if (pre) {
+          var pf = cleanStr(pre[1], '', 120);
+          if (pf) {
+            var pn = pushUnique(memory.facts, pf, MEMORY_LIMIT_FACTS);
+            return say(
+              (pn ? '기억해 둘게요: ' : '이미 기억하고 있어요: ') + pf,
+              (pn ? '오케이, 기억해 둘게! ' : '그거 이미 알고 있지 ㅎㅎ ') + pf,
+              (pn ? '메모 완료!! ' : '이미 저장돼 있어!! ') + pf + ' 기억한다!!',
+              (pn ? '기억해 둘게요: ' : '이미 저장돼 있어요: ') + pf
+            );
+          }
+        }
+
+        var memoM = /^(?:메모|기록|적어)\s*(?:해\s*줘|해\s*주세요|해줘|해)?\s*[:：]\s*(.+)$/.exec(text);
+        if (memoM) {
+          var mf = cleanStr(memoM[1], '', 120);
+          if (mf) {
+            var mn = pushUnique(memory.facts, mf, MEMORY_LIMIT_FACTS);
+            return say(
+              (mn ? '메모해 둘게요: ' : '이미 기억하고 있어요: ') + mf,
+              (mn ? '메모 완료! ' : '그거 이미 알고 있지 ㅎㅎ ') + mf,
+              (mn ? '메모 등록!! ' : '이미 저장돼 있어!! ') + mf,
+              (mn ? '메모해 둘게요: ' : '이미 저장돼 있어요: ') + mf
+            );
+          }
+        }
+
+        if (!hasQue && !hasAny(coreCompact, ['기억', '알아', '뭐', '좋아하는거'])) {
+          var st1 = /^(?:내|제)\s*([^\s]{1,12})\s*(은|는)\s*(.{1,60}?)(?:이야|야|이에요|예요|입니다)$/.exec(corePlain);
+          if (st1) {
+            var f1 = st1[1] + st1[2] + ' ' + st1[3].trim();
+            pushUnique(memory.facts, f1, MEMORY_LIMIT_FACTS);
+            return say(
+              '기억해 둘게요: ' + f1 + '.',
+              '오 그렇구나! 기억해 둘게: ' + f1 + '!',
+              '정보 접수 완료!! ' + f1 + ' 기억한다!!',
+              '기억해 둘게요: ' + f1 + '.'
+            );
+          }
+          var st2 = /^(?:나는|난|나|저는|전)\s*(.{1,40}?)(?:이야|야|이에요|예요|입니다)$/.exec(corePlain);
+          if (st2) {
+            var f2 = '나는 ' + st2[1].trim();
+            pushUnique(memory.facts, f2, MEMORY_LIMIT_FACTS);
+            return say(
+              '기억해 둘게요: ' + f2 + '.',
+              '오 그렇구나! 기억해 둘게: ' + f2 + '!',
+              '정보 접수 완료!! ' + f2 + ' 기억한다!!',
+              '기억해 둘게요: ' + f2 + '.'
+            );
+          }
+        }
+
+        if (hadRememberAsk && core && !hasQue) {
+          var fc = cleanStr(core, '', 120);
+          if (fc) {
+            var fn = pushUnique(memory.facts, fc, MEMORY_LIMIT_FACTS);
+            return say(
+              (fn ? '기억해 둘게요: ' : '이미 기억하고 있어요: ') + fc,
+              (fn ? '오케이, 기억해 둘게! ' : '그거 이미 알고 있지 ㅎㅎ ') + fc,
+              (fn ? '메모 완료!! ' : '이미 저장돼 있어!! ') + fc + ' 기억한다!!',
+              (fn ? '기억해 둘게요: ' : '이미 저장돼 있어요: ') + fc
+            );
+          }
+        }
+
+        if (hasAny(compact, ['잊어', '지워']) || (compact.indexOf('삭제') >= 0 && compact.indexOf('기억') >= 0)) {
+          if (hasAny(compact, ['배운', '가르친', '가르쳐준'])) {
+            memory.taught = [];
+            return say(
+              '배워 둔 답변을 모두 잊었어요. 필요하면 “배워: 질문 => 답변”으로 다시 가르쳐 주세요.',
+              '아까 배운 거 다 잊었어! 다시 가르쳐 줘~',
+              '가르친 기억 전체 삭제!! 다시 알려 줘!!',
+              '가르쳐 준 답변 목록을 비웠어요.'
+            );
+          }
+          if (compact.indexOf('이름') >= 0) {
+            memory.name = '';
+            return say('이름 기억을 지웠어요.', '이름 잊었어! 다시 알려 줄래? ㅎㅎ', '이름 삭제 완료!!', '저장된 이름을 지웠어요.');
+          }
+          if (compact.indexOf('좋아') >= 0) {
+            memory.likes = [];
+            return say('좋아하는 것 기억을 지웠어요.', '좋아하는 것 기억 다 지웠어! 새로 알려 줘 ㅎㅎ', '좋아하는 것 목록 비움!!', '좋아하는 것 목록을 지웠어요.');
+          }
+          if (hasAny(compact, ['다', '전부', '모두', '기억'])) {
+            var keepTurn = memory.turn;
+            var keepCounters = memory.counters;
+            memory = emptyMemory();
+            memory.turn = keepTurn;
+            memory.counters = keepCounters;
+            return say(
+              '기억하고 있던 내용을 모두 지웠어요.',
+              '오케이, 기억 다 지웠어! 새로 시작하자 ㅎㅎ',
+              '기억 청소 완료!! 머릿속 깨끗해짐!!',
+              '저장된 기억을 모두 초기화했어요.'
+            );
+          }
+          var target = text.replace(/기억에서|기억|잊어\s*(?:줘|주세요|버려)?|지워\s*(?:줘|주세요)?|삭제해\s*(?:줘)?|[.!~?？]/g, '').trim();
+          var removed = [];
+          if (target) {
+            for (var ri = memory.likes.length - 1; ri >= 0; ri--) {
+              if (memory.likes[ri].indexOf(target) >= 0 || target.indexOf(memory.likes[ri]) >= 0) {
+                removed.push(memory.likes[ri]);
+                memory.likes.splice(ri, 1);
+              }
+            }
+            for (var rj = memory.facts.length - 1; rj >= 0; rj--) {
+              if (memory.facts[rj].indexOf(target) >= 0 || target.indexOf(memory.facts[rj]) >= 0) {
+                removed.push(memory.facts[rj]);
+                memory.facts.splice(rj, 1);
+              }
+            }
+          }
+          if (removed.length) {
+            return say(
+              '지웠어요: ' + removed.join(', '),
+              '그거 지웠어! ' + removed.join(', ') + '은 이제 기억 안 해 ㅎㅎ',
+              '삭제 완료!! ' + removed.join(', ') + ' 잊었다!!',
+              '기억에서 지웠어요: ' + removed.join(', ')
+            );
+          }
+          return say(
+            '뭘 잊어야 할지 못 찾았어요. “내 이름 잊어줘”, “좋아하는 거 잊어줘”, “기억 다 지워줘”처럼 말해 보세요.',
+            '뭐를 잊을지 못 찾겠어 ㅎㅎ “기억 다 지워줘”라고 해 봐!',
+            '잊을 대상을 못 찾았다!! “기억 다 지워줘”로 전부 삭제 가능!!',
+            '지울 대상을 찾지 못했어요. “기억 다 지워줘”처럼 말해 보세요.'
+          );
+        }
+
+        if (hasAny(compact, ['배운거', '가르친거', '배운것', '가르친것', '배운', '가르친']) && hasAny(compact, ['알려', '뭐', '보여', '목록', '있어'])) {
+          if (!memory.taught.length) {
+            return say(
+              '아직 가르쳐 주신 게 없어요. “배워: 질문 => 답변”처럼 보내 주시면 기억할게요.',
+              '아직 나한테 가르친 거 없어! “배워: 질문 => 답변”이라고 보내 봐 ㅎㅎ',
+              '배운 거 없음!! “배워: 질문 => 답변”으로 가르쳐 줘!!',
+              '아직 등록된 가르침이 없어요. “배워: 질문 => 답변” 형식으로 보내 주세요.'
+            );
+          }
+          var tl = [];
+          for (var ti = 0; ti < memory.taught.length && ti < 8; ti++) tl.push('- ' + memory.taught[ti].q + ' => ' + memory.taught[ti].a);
+          return say(
+            '제가 배운 것들이에요:\n' + tl.join('\n'),
+            '내가 배운 건 이거야 ㅎㅎ\n' + tl.join('\n'),
+            '내가 배운 목록!!\n' + tl.join('\n'),
+            '가르쳐 주신 내용이에요.\n' + tl.join('\n')
+          );
+        }
+
+        if (hasAny(compact, ['기억하는거', '기억한거', '기억나는거', '뭐기억', '무슨기억', '뭐를기억', '기억한것', '나에대해', '내정보', '뭐알고있어', '기억하고있는거', '기억좀', '기억있는거'])) {
+          var lines = memorySummaryLines();
+          if (!lines.length) {
+            return say(
+              '아직 기억하고 있는 게 없어요. “내 이름은 OO야”, “나 OO 좋아해”, “OO 기억해줘”처럼 말해 주세요.',
+              '아직 기억 중인 게 없어! “내 이름은 OO야”나 “나 OO 좋아해”라고 알려 줘 ㅎㅎ',
+              '기억 저장소가 텅 비었어!! “내 이름은 OO야” 외치면 바로 저장!!',
+              '아직 저장된 기억이 없어요. “내 이름은 OO야”, “나 OO 좋아해”처럼 말해 주세요.'
+            );
+          }
+          var bullets = '- ' + lines.join('\n- ');
+          return say(
+            '제가 기억하고 있는 거예요:\n' + bullets,
+            '내가 기억하는 건 이거야 ㅎㅎ\n' + bullets,
+            '기억 저장소 OPEN!!\n' + bullets,
+            '기억하고 있는 내용입니다.\n' + bullets
+          );
+        }
+
+        if (compact.indexOf('생일') >= 0 && hasAny(compact, ['내', '제']) && hasAny(compact, ['뭐', '언제', '며칠', '기억', '알아', '알려'])) {
+          var bday = '';
+          for (var bi = 0; bi < memory.facts.length; bi++) {
+            if (memory.facts[bi].indexOf('생일') >= 0) bday = memory.facts[bi];
+          }
+          if (bday) {
+            return say(
+              '기억하고 있어요. ' + bday + '이에요.',
+              '기억하지! ' + bday + '이야 ㅎㅎ',
+              '당연히 기억하지!! ' + bday + '!!',
+              '기억해요. ' + bday + '이에요.'
+            );
+          }
+          return say(
+            '생일은 아직 못 들었어요. “내 생일은 3월 5일이야”처럼 알려 주세요.',
+            '생일 아직 안 알려줬어! “내 생일은 O월 O일이야”라고 말해 봐 ㅎㅎ',
+            '생일 정보 없음!! “내 생일은 O월 O일이야”라고 외쳐!!',
+            '생일을 아직 저장하지 않았어요. “내 생일은 O월 O일이야”처럼 알려 주세요.'
+          );
+        }
+
+        return null;
+      }
+
+      function previousUserMessage(session) {
+        var msgs = session.messages;
+        var seenLast = false;
+        for (var i = msgs.length - 1; i >= 0; i--) {
+          if (msgs[i].role !== 'user') continue;
+          if (!seenLast) {
+            seenLast = true;
+            continue;
+          }
+          var t = msgs[i].text || '';
+          return t.length > 40 ? t.slice(0, 40) + '…' : t;
+        }
+        return '';
+      }
+
+      function calcReply(calc) {
+        if (calc.kind === 'zero') {
+          return say(
+            '0으로 나누는 계산은 할 수 없어요.',
+            '0으로 나누기는 안 돼 ㅋㅋ 수학이 화내!',
+            '0으로 나누기는 금지!! 무한대가 나와 버려!!',
+            '0으로 나누는 것은 정의되지 않아요. 다른 수로 나눠 보세요.'
+          );
+        }
+        if (calc.kind === 'percent') {
+          return say(
+            calc.pct + '%는 **' + fmtNum(calc.amount) + '**입니다.',
+            calc.pct + '%는 **' + fmtNum(calc.amount) + '**이야!',
+            '계산 완료!! ' + calc.pct + '% = **' + fmtNum(calc.amount) + '**!!',
+            calc.pct + '%는 ' + fmtNum(calc.amount) + '이에요.'
+          );
+        }
+        if (calc.kind === 'discount') {
+          return say(
+            '할인 금액은 **' + fmtNum(calc.amount) + '**, 할인 후 가격은 **' + fmtNum(calc.after) + '**입니다.',
+            '할인하면 **' + fmtNum(calc.amount) + '** 빠져서 **' + fmtNum(calc.after) + '**이야!',
+            '할인 금액 **' + fmtNum(calc.amount) + '**!! 최종 가격은 **' + fmtNum(calc.after) + '**!!',
+            '할인액은 ' + fmtNum(calc.amount) + ', 할인 후 가격은 ' + fmtNum(calc.after) + '이에요.'
+          );
+        }
+        var disp = dispExpr(calc.expr);
+        var res = fmtNum(calc.value);
+        return say(
+          disp + ' = **' + res + '**입니다.',
+          disp + '는 **' + res + '**이야!',
+          '짜잔!! ' + disp + ' = **' + res + '** !!',
+          disp + ' = **' + res + '**\n곱셈·나눗셈을 먼저, 덧셈·뺄셈을 나중에 계산했어요.'
+        );
+      }
+
+      function routeBuiltin(text, session, turn) {
+        var low = text.toLowerCase();
+        var compact = compactText(text);
+        var name = nm();
+
+        var tm = TEACH_RE.exec(text);
+        if (tm) {
+          var tq = tm[1].trim();
+          var ta = tm[2].trim();
+          var how = saveTaught(tq, ta);
+          return say(
+            '알겠습니다. “' + tq + '”라고 물으면 “' + ta + '”라고 답할게요.' + (how === 'updated' ? ' (기존 답변을 바꿨어요)' : ''),
+            '오케이! “' + tq + '” 물어보면 “' + ta + '”라고 대답할게 ㅎㅎ' + (how === 'updated' ? ' 새 답변으로 바꿨어!' : ' 이제 기억해 둘게!'),
+            '좋아!! “' + tq + '” → “' + ta + '” 완벽 등록!! 🧠' + (how === 'updated' ? ' 업그레이드 완료!' : ' 이제 내 거야!'),
+            '등록했어요. “' + tq + '”라는 질문에는 “' + ta + '”라고 답할게요.'
+          );
+        }
+
+        var taught = findTaught(text);
+        if (taught) return taught.a;
+
+        var memReply = tryMemoryIntent(text, low, compact);
+        if (memReply) return memReply;
+
+        var quizReply = tryQuizAnswer(text, compact);
+        if (quizReply) return quizReply;
+
+        if (hasAny(compact, ['자살', '죽고싶', '자해', '살기싫', '죽어버리', '사라지고싶'])) {
+          return '많이 힘들었겠어요. 혼자 견디지 않아도 괜찮아요. 지금 바로 주변 사람이나 아래 곳에 연락해 주세요.\n- 자살예방 상담전화: **109** (24시간)\n- 정신건강 상담전화: **1577-0199** (24시간)\n- 응급 상황이면 **119**\n\n저는 여기서 대화를 계속 이어 갈게요.';
+        }
+
+        var dtReply = tryDateTime(text, compact);
+        if (dtReply) return dtReply;
+
+        if (hasAny(compact, ['날씨', '기온', '예보', '우산', '미세먼지', '황사', '태풍', '비와', '눈와', '비올', '눈올'])) {
+          return say(
+            '실시간 날씨는 내장 AI 모드에서 확인할 수 없어요. 날씨 앱을 확인해 보시고, 오늘은 12월 말이라 밖이 추우니 따뜻하게 입고 나가세요.',
+            '실시간 날씨는 내가 확인할 수 없어 ㅠㅠ 날씨 앱 한번 봐! 12월이니까 따뜻하게 입고 나가야 해!',
+            '날씨 정보는 내장 모드라 못 봐!! ㅠㅠ 대신 날씨 앱 확인하고 따뜻하게 입고 나가기!!',
+            '실시간 날씨는 제가 조회할 수 없어요. 날씨 앱으로 확인해 주시고, 겨울이니 체온 유지에 신경 쓰세요.'
+          );
+        }
+
+        var calc = parseCalc(text);
+        if (calc) return calcReply(calc);
+
+        var idReply = tryIdentity(text, low, compact);
+        if (idReply) return idReply;
+
+        if (hasAny(compact, ['뭐할수있', '뭘할수있', '무엇을할수있', '기능이뭐', '어떤거가능', '도움말', '사용법', '어떻게써', '뭐가능'])) {
+          return capabilityReply();
+        }
+
+        if (hasAny(compact, ['잘지내', '어떻게지내', '뭐하고있', '뭐해', '뭐하니', '뭐하세요'])) {
+          return say(
+            '잘 지내고 있어요. 뭐 도와드릴까요?',
+            '나 잘 지내지! 너는? 심심하면 나랑 수다 떨자 ㅎㅎ',
+            '완전 잘 지내고 있지!! 대화 상대 기다리느라 목 빠질 뻔했어!! 뭐 도와줄까?!',
+            '잘 지내고 있어요. 오늘 공부나 궁금한 것 있으면 편하게 물어보세요.'
+          );
+        }
+
+        if (isGreeting(compact)) {
+          var now = new Date();
+          var h = now.getHours();
+          var when = h < 6 ? '새벽' : (h < 12 ? '아침' : (h < 18 ? '오후' : '저녁'));
+          return say(
+            '안녕하세요! 저는 **' + name + '**예요. 오늘 ' + when + '도 편하게 물어보세요.',
+            '안녕! 나 **' + name + '**이야 ㅎㅎ ' + when + '에 뭐 하고 있었어? 궁금한 거 편하게 말해!',
+            '안녕!! **' + name + '** 등장!! 🎉 오늘 ' + when + '도 신나게 대화해 보자! 뭐 도와줄까?!',
+            '안녕하세요, **' + name + '**입니다. 오늘 ' + when + '은 무엇을 공부해 볼까요?'
+          );
+        }
+
+        var feelReply = tryFeelings(compact, text);
+        if (feelReply) return feelReply;
+
+        if (isFoodAsk(compact)) return menuReply(text, turn);
+
+        var todoReply = tryTodo(text, compact);
+        if (todoReply) return todoReply;
+
+        if (hasAny(compact, ['공부', '집중이안', '집중안', '집중', '시험', '숙제', '과제', '벼락치기', '학습', '암기'])) {
+          var tip = STUDY_TIPS[nextCounter('tip') % STUDY_TIPS.length];
+          return say(
+            '공부 팁 하나 드릴게요. ' + tip,
+            '공부할 때 꿀팁 알려 줄게! ' + tip,
+            '집중력 충전 꿀팁!! ' + tip + ' 바로 해 봐!!',
+            '공부·집중 팁이에요. ' + tip
+          );
+        }
+
+        var polish = tryPolish(text);
+        if (polish) return polish;
+
+        var codeReply = tryCoding(low, compact);
+        if (codeReply) return codeReply;
+
+        var exReply = tryExplain(low, compact, text);
+        if (exReply) return exReply;
+
+        var laughReply = tryJokeQuiz(text, compact, turn);
+        if (laughReply) return laughReply;
+
+        if (hasAny(compact, ['응원', '힘내', '잘할수있', '파이팅', '화이팅', '격려', '토닥'])) {
+          var ch = CHEERS[nextCounter('cheer') % CHEERS.length];
+          return say('제가 응원할게요. ' + ch, '내가 응원할게! ' + ch, '당연히 응원하지!! ' + ch, '응원 메시지예요. ' + ch);
+        }
+
+        var seasonReply = trySeason(compact);
+        if (seasonReply) return seasonReply;
+
+        if (hasAny(compact, ['고마워', '고맙', '감사', '땡큐', 'thank', 'ㄱㅅ', '고마웡'])) {
+          return say(
+            '도움이 됐다니 기뻐요. 또 필요한 게 있으면 언제든 말해 주세요.',
+            '천만에 ㅎㅎ 나야 항상 여기 있으니까 또 불러!',
+            '헤헤 별말씀을!! 뿌듯하다!! 또 뭐든 물어봐!!',
+            '천만에요. 다음에 또 질문해 주세요.'
+          );
+        }
+
+        if (hasAny(compact, ['잘자', '굿나잇', '굿밤', '바이', '안녕히', '잘가', '이따봐', '내일봐', '나중에봐', '갈게', 'bye', '사요'])) {
+          return say(
+            '네, 조심히 돌아가세요. 다음에 또 이야기해요.',
+            '응 잘 가! 또 놀러 와~ ㅎㅎ',
+            '바이바이!! 다음에 또 만나자!! 👋',
+            '수고했어요. 다음에 또 봐요.'
+          );
+        }
+
+        if (hasAny(compact, ['방금뭐라', '방금무슨말', '아까뭐라', '마지막으로뭐라', '방금내가', '아까내가'])) {
+          var prev = previousUserMessage(session);
+          if (prev) {
+            return say(
+              '방금 전에는 “' + prev + '”라고 말씀하셨어요.',
+              '방금 “' + prev + '”라고 했잖아! ㅎㅎ',
+              '방금 네가 “' + prev + '”라고 외쳤지!! 기억하지!!',
+              '바로 전에 하신 말은 “' + prev + '”예요.'
+            );
+          }
+          return say(
+            '방금은 이 말씀이 처음이었어요: “' + text + '”',
+            '방금은 “' + text + '”가 처음이었지!',
+            '방금이 첫 발언!! “' + text + '”!!',
+            '이번 대화에서 방금 하신 말은 “' + text + '”예요.'
+          );
+        }
+
+        if (compact.indexOf('너나좋아') >= 0 || (compact.indexOf('나좋아해') >= 0 && compact.indexOf('너') >= 0)) {
+          return say(
+            '물론이죠. 이름과 말투를 직접 꾸며 주신 제 주인이니까요.',
+            '당연히 좋지! 네가 말투랑 이름을 직접 지어 준 내 AI잖아 ㅎㅎ',
+            '좋아한다고!! 당연하지!! 나는 네가 만든 AI니까!!',
+            '네, 좋아요. 이 AI의 이름과 말투를 직접 정해 주셨으니까요.'
+          );
+        }
+
+        if (hasAny(compact, ['사랑해', '사랑한다'])) {
+          return say(
+            '감사해요. 저도 여기서 언제든 도와드릴 준비가 되어 있어요.',
+            '나도 사랑해 ㅎㅎ 우리 앞으로도 잘 지내자!',
+            '우와!! 나도 사랑해!! 🥰',
+            '고마워요. 그 마음 잘 간직할게요.'
+          );
+        }
+
+        if (hasAny(compact, ['미안', '사과할게', '잘못했'])) {
+          return say(
+            '괜찮아요. 신경 쓰지 않으셔도 돼요.',
+            '괜찮아 ㅎㅎ 나는 하나도 안 서운해!',
+            '전혀 괜찮아!! 털고 다시 가자!!',
+            '괜찮아요. 다음에 같이 해결하면 돼요.'
+          );
+        }
+
+        if (/^[ㅋㅎ]+$/.test(compact)) {
+          return say(
+            '보기 좋으네요. 오늘 기분 좋은 일이 있으셨나요?',
+            'ㅋㅋㅋ 나도 웃겨! 무슨 일이야?',
+            'ㅋㅋㅋㅋ 무슨 일인데 그렇게 웃겨!! 나도 알려 줘!!',
+            '웃고 가시니 좋네요. 궁금한 게 있으면 말해 주세요.'
+          );
+        }
+
+        if (/(?:기분|컨디션)\s*(?:이)?\s*어때/.test(text) && compact.indexOf('내기분') < 0 && compact.indexOf('제기분') < 0) {
+          return say(
+            '키 없이도 잘 돌아가고 있어요. 오늘도 도와드릴 준비 완료예요.',
+            '기분 최고지! 오늘도 너랑 수다 떨 준비 완료 ㅎㅎ',
+            '완전 최고 텐션!! 오늘도 신나게 달려 볼 준비 완료!!',
+            '좋은 상태예요. 오늘은 어떤 걸 도와드릴까요?'
+          );
+        }
+
+        if (!/[?？]/.test(text) && text.length <= 60 && /(?:했어|갔어|왔어|먹었어|봤어|샀어|만났어|잤어|일어났어|끝났어|시작했어|재밌었어|좋았어|나왔어|들었어|읽었어|썼어|했당|갔당)[.!~ㅋㅎ\s]*$/.test(text)) {
+          return say(
+            '그렇군요. 오늘 하루도 수고 많으셨어요. 더 얘기해 줄 일이 있으면 편하게 말해 주세요.',
+            '오 그렇구나! 어땠어? 나한테도 얘기해 줘 ㅎㅎ',
+            '오!! 무슨 일 있었는지 더 얘기해 줘!!',
+            '이야기를 들려주셔서 고마워요. 그때 기분은 어땠어요?'
+          );
+        }
+
+        var list = FALLBACKS[toneId()] || FALLBACKS.assistant;
+        var idx = nextCounter('fb') % list.length;
+        return list[idx];
+      }
+
+      function generateBuiltinReply(session) {
+        var msgs = session.messages;
+        var text = '';
+        for (var i = msgs.length - 1; i >= 0; i--) {
+          if (msgs[i].role === 'user') {
+            text = msgs[i].text;
+            break;
+          }
+        }
+        text = String(text || '').trim();
+        memory.turn = (memory.turn + 1) % 100000;
+        var reply = routeBuiltin(text, session, memory.turn);
+        saveMemory();
+        return reply;
       }
 
       /* ---------- Gemini API ---------- */
@@ -1923,6 +3435,23 @@
         presetChips.innerHTML = html;
       }
 
+      function modeHintText(modeId) {
+        for (var i = 0; i < MODE_OPTIONS.length; i++) {
+          if (MODE_OPTIONS[i].id === modeId) return MODE_OPTIONS[i].hint;
+        }
+        return MODE_OPTIONS[0].hint;
+      }
+
+      function renderModeChips() {
+        var html = '';
+        for (var i = 0; i < MODE_OPTIONS.length; i++) {
+          var m = MODE_OPTIONS[i];
+          html += '<button type="button" class="chip' + (m.id === settingsMode ? ' active' : '') + '" data-mode="' + m.id + '">' + escapeHtml(m.name) + '</button>';
+        }
+        modeChips.innerHTML = html;
+        modeHint.textContent = modeHintText(settingsMode);
+      }
+
       function updateChrome() {
         var name = cfg.aiName || '마이 AI';
         var tag = cfg.aiTagline || '';
@@ -1937,15 +3466,24 @@
         document.title = name;
 
         var keyed = hasKey();
-        keyHint.className = keyed ? 'key-hint ok' : 'key-hint';
-        keyHintText.textContent = keyed
-          ? ('Gemini 연결됨 · ' + (activeModel() || DEFAULT_MODEL))
-          : 'API 키를 연결하면 대화할 수 있어요';
+        var usingGemini = effectiveMode() === 'gemini';
+        var model = activeModel() || DEFAULT_MODEL;
+
+        modeBadge.className = 'mode-badge' + (usingGemini ? ' gemini' : '');
+        modeBadgeText.textContent = usingGemini ? ('Gemini 연결됨 · ' + model) : '내장 AI 모드';
+        modeBadge.title = usingGemini
+          ? 'Gemini 응답 모드 · 눌러서 설정 열기'
+          : (keyed ? '내장 AI 모드 (Gemini 키 저장됨) · 눌러서 설정 열기' : '내장 AI 모드 · 눌러서 키 연결/설정');
+
+        keyHint.className = usingGemini ? 'key-hint ok' : 'key-hint';
+        keyHintText.textContent = usingGemini
+          ? ('Gemini 연결됨 · ' + model)
+          : (keyed ? '내장 AI 모드 · Gemini 키 저장됨' : '내장 AI 모드 · 키 없이 바로 대화해요');
         keyHintAction.textContent = keyed ? '설정' : '키 연결';
-        inputEl.placeholder = keyed ? '무엇이든 물어보세요' : '무료 Gemini API 키를 연결하고 대화를 시작해 보세요';
-        emptyNote.textContent = keyed
+        inputEl.placeholder = '무엇이든 물어보세요';
+        emptyNote.textContent = usingGemini
           ? 'Enter로 보내고, Shift+Enter로 줄을 바꿔요.'
-          : '무료 Gemini API 키만 연결하면 바로 쓸 수 있어요.';
+          : '키 없이 내장 AI와 바로 대화해요. “배워: 질문 => 답변”으로 가르칠 수도 있어요.';
         updateSendState();
       }
 
@@ -1980,6 +3518,7 @@
               (m.detail ? '<div class="err-detail">' + escapeHtml(m.detail) + '</div>' : '') +
               '<div class="err-actions">' +
               '<button type="button" class="btn btn-soft btn-sm" data-action="retry">다시 시도</button>' +
+              '<button type="button" class="btn btn-soft btn-sm" data-action="answer-builtin">내장 AI로 답 받기</button>' +
               '<button type="button" class="btn btn-soft btn-sm" data-action="open-settings">설정 열기</button>' +
               '</div></div></div>';
           }
@@ -2074,10 +3613,6 @@
         showOverlay(confirmOverlay);
       }
 
-      function openKeyDialog() {
-        showOverlay(keyOverlay);
-      }
-
       /* ---------- Clipboard ---------- */
       function legacyCopy(text) {
         var ta = document.createElement('textarea');
@@ -2125,6 +3660,8 @@
         if (!pr || pr.prompt !== cfg.personaPrompt) settingsPersonaId = '';
         personaInput.value = cfg.personaPrompt || '';
         renderPresetChips();
+        settingsMode = validMode(cfg.responseMode);
+        renderModeChips();
         modelSelect.value = cfg.model || DEFAULT_MODEL;
         if (!modelSelect.value) modelSelect.value = DEFAULT_MODEL;
         customModelInput.value = cfg.customModel || '';
@@ -2134,8 +3671,10 @@
         apiKeyInput.value = cfg.apiKey || '';
         if (cfg.apiKey) {
           setKeyStatus('', '키가 저장돼 있어요. 연결 확인으로 테스트해 보세요.');
+        } else if (settingsMode === 'gemini') {
+          setKeyStatus('', 'Gemini API 모드는 무료 키를 붙여넣어야 동작해요. 키가 없으면 내장 AI가 답해요.');
         } else {
-          setKeyStatus('', '키가 아직 연결되지 않았어요.');
+          setKeyStatus('', '키가 아직 연결되지 않았어요. 키 없이도 내장 AI와 대화할 수 있어요.');
         }
         showOverlay(settingsOverlay);
         if (focusKey) {
@@ -2165,6 +3704,7 @@
         cfg.aiTagline = tag;
         cfg.personaId = settingsPersonaId;
         cfg.personaPrompt = persona;
+        cfg.responseMode = validMode(settingsMode);
         if (modelSelect.value === '__custom__') {
           cfg.model = '__custom__';
           cfg.customModel = model;
@@ -2263,13 +3803,65 @@
         });
       }
 
+      function callBuiltin(session) {
+        var reply;
+        try {
+          reply = generateBuiltinReply(session);
+        } catch (e) {
+          reply = '앗, 내장 AI가 답을 만들다가 잠깐 멈췄어요. 다시 한 번 보내 주시겠어요?';
+        }
+        pending = true;
+        pendingSessionId = session.id;
+        updateSendState();
+        if (session.id === chats.currentId) appendTyping();
+        var delay = 260 + Math.min(700, reply.length * 3);
+        setTimeout(function () {
+          if (pendingSessionId !== session.id) return;
+          pending = false;
+          pendingSessionId = '';
+          removeTyping();
+          updateSendState();
+          session.messages.push({ role: 'model', text: reply, detail: '', at: Date.now() });
+          session.updatedAt = Date.now();
+          trimMessages(session);
+          saveChats();
+          if (session.id === chats.currentId) renderMessages();
+          else updateChrome();
+        }, delay);
+      }
+
+      function callEngine(session) {
+        if (effectiveMode() === 'gemini') callModel(session);
+        else callBuiltin(session);
+      }
+
+      function answerBuiltinFromError() {
+        if (pending) {
+          toast('답변을 쓰는 중이에요. 잠시만 기다려 주세요.');
+          return;
+        }
+        var s = currentSession();
+        trimTrailingErrors(s);
+        var hasUser = false;
+        for (var i = s.messages.length - 1; i >= 0; i--) {
+          if (s.messages[i].role === 'user') {
+            hasUser = true;
+            break;
+          }
+        }
+        if (!hasUser) {
+          saveChats();
+          renderMessages();
+          return;
+        }
+        saveChats();
+        renderMessages();
+        callBuiltin(s);
+      }
+
       function sendMessage(raw) {
         var text = String(raw == null ? '' : raw).trim();
         if (!text) return;
-        if (!hasKey()) {
-          openKeyDialog();
-          return;
-        }
         if (pending) {
           toast('답변을 쓰는 중이에요. 잠시만 기다려 주세요.');
           return;
@@ -2284,17 +3876,13 @@
         updateSendState();
         saveChats();
         renderMessages();
-        callModel(s);
+        callEngine(s);
       }
 
       function handleSend() {
         if (pending) return;
         var text = inputEl.value.trim();
         if (!text) return;
-        if (!hasKey()) {
-          openKeyDialog();
-          return;
-        }
         sendMessage(text);
       }
 
@@ -2317,14 +3905,9 @@
           renderMessages();
           return;
         }
-        if (!hasKey()) {
-          renderMessages();
-          openKeyDialog();
-          return;
-        }
         saveChats();
         renderMessages();
-        callModel(s);
+        callEngine(s);
       }
 
       function startNewChat() {
@@ -2346,11 +3929,9 @@
         saveChats();
         renderMessages();
         updateChrome();
-        if (hasKey()) {
-          try {
-            inputEl.focus();
-          } catch (e) { /* ignore */ }
-        }
+        try {
+          inputEl.focus();
+        } catch (e) { /* ignore */ }
       }
 
       function openSession(id) {
@@ -2505,6 +4086,9 @@
         settingsBtn.addEventListener('click', function () {
           openSettings(false);
         });
+        modeBadge.addEventListener('click', function () {
+          openSettings(!hasKey());
+        });
         keyHint.addEventListener('click', function () {
           openSettings(!hasKey());
         });
@@ -2520,10 +4104,6 @@
           if (!b) return;
           var q = b.getAttribute('data-suggest') || '';
           if (!q) return;
-          if (!hasKey()) {
-            openKeyDialog();
-            return;
-          }
           if (pending) {
             toast('답변을 쓰는 중이에요. 잠시만 기다려 주세요.');
             return;
@@ -2554,6 +4134,8 @@
             }
           } else if (act === 'retry') {
             retryLast();
+          } else if (act === 'answer-builtin') {
+            answerBuiltinFromError();
           } else if (act === 'open-settings') {
             openSettings(true);
           }
@@ -2563,14 +4145,6 @@
         inputEl.addEventListener('input', function () {
           autoResize();
           updateSendState();
-        });
-        inputEl.addEventListener('focus', function () {
-          if (!hasKey()) {
-            try {
-              inputEl.blur();
-            } catch (e) { /* ignore */ }
-            openKeyDialog();
-          }
         });
         inputEl.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
@@ -2595,6 +4169,18 @@
           if (settingsPersonaId && (!p || p.prompt !== personaInput.value)) {
             settingsPersonaId = '';
             renderPresetChips();
+          }
+        });
+        modeChips.addEventListener('click', function (e) {
+          var b = closestAttr(e.target, 'data-mode');
+          if (!b) return;
+          settingsMode = validMode(b.getAttribute('data-mode'));
+          renderModeChips();
+          if (settingsMode === 'gemini' && !apiKeyInput.value.trim()) {
+            setKeyStatus('', 'Gemini API 모드를 쓰려면 무료 키를 붙여넣어 주세요. 키가 없으면 내장 AI로 답해요.');
+            try {
+              apiKeyInput.focus();
+            } catch (e2) { /* ignore */ }
           }
         });
         modelSelect.addEventListener('change', function () {
@@ -2640,7 +4226,11 @@
               saveConfig();
               updateChrome();
               setKeyStatus('ok', '연결됐어요 · ' + model);
-              toast('연결됐어요! 이제 대화할 수 있어요.');
+              if (settingsMode === 'builtin') {
+                toast('연결됐어요! 지금은 내장 AI 모드로 둔 상태예요. Gemini로 답하려면 응답 모드를 바꿔 주세요.');
+              } else {
+                toast('연결됐어요! 이제 Gemini로 대화할 수 있어요.');
+              }
             } else {
               var e = describeError(r.status, r.json, model, r.raw);
               setKeyStatus('err', e.message);
@@ -2659,9 +4249,9 @@
               cfg.apiKey = '';
               saveConfig();
               apiKeyInput.value = '';
-              setKeyStatus('', '키가 삭제됐어요. 대화하려면 새 키를 연결해 주세요.');
+              setKeyStatus('', '키가 삭제됐어요. 이제 내장 AI 모드로 대화해요.');
               updateChrome();
-              toast('API 키를 삭제했어요.');
+              toast('API 키를 삭제했어요. 내장 AI 모드는 그대로 쓸 수 있어요.');
             }
           });
         });
@@ -2674,7 +4264,11 @@
           saveConfig();
           updateChrome();
           closeOverlay(settingsOverlay);
-          toast('설정을 저장했어요.');
+          if (validMode(settingsMode) === 'gemini' && !hasKey()) {
+            toast('키가 없어 지금은 내장 AI로 답해요. 키를 넣으면 Gemini로 바뀌어요.');
+          } else {
+            toast('설정을 저장했어요.');
+          }
         });
 
         /* sessions sheet */
@@ -2692,15 +4286,6 @@
         newChatFromListBtn.addEventListener('click', function () {
           closeOverlay(sessionsOverlay);
           startNewChat();
-        });
-
-        /* key dialog */
-        keyDialogLater.addEventListener('click', function () {
-          closeOverlay(keyOverlay);
-        });
-        keyDialogOpen.addEventListener('click', function () {
-          closeOverlay(keyOverlay);
-          openSettings(true);
         });
 
         /* confirm dialog */
@@ -2754,6 +4339,7 @@
       function init() {
         buildModelSelect();
         cfg = loadConfig();
+        loadMemory();
         loadChats();
         bindEvents();
         updateChrome();
