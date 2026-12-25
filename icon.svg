@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="마이 AI">
+  <title>마이 AI</title>
+  <rect width="512" height="512" rx="116" fill="#191F28"/>
+  <!-- ㅁ -->
+  <rect x="112" y="156" width="132" height="132" rx="30" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"/>
+  <!-- ㅏ -->
+  <path d="M330 136V376 M330 256H404" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round"/>
+  <!-- accent dot (Toss blue) -->
+  <circle cx="404" cy="136" r="22" fill="#3182F6"/>
+</svg>

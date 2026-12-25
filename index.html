@@ -6,6 +6,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="키 없이 바로 대화하는 무료 내장 AI와 무료 Gemini API 키를 함께 쓰는 나만의 AI 채팅 사이트">
   <title>마이 AI</title>
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
@@ -1368,6 +1373,8 @@
           <button type="button" class="chip" data-suggest="오늘의 운세 알려줘">오늘의 운세</button>
           <button type="button" class="chip" data-suggest="초성 퀴즈 내 줘">초성 퀴즈</button>
           <button type="button" class="chip" data-suggest="100일 뒤 날짜 알려줘">100일 뒤 날짜</button>
+          <button type="button" class="chip" data-suggest="키 175 몸무게 70 BMI">BMI 계산</button>
+          <button type="button" class="chip" data-suggest="사과 이행시">사과 이행시</button>
           <button type="button" class="chip" data-suggest="이 문장 다듬어 줘: 어제 학교에 갔는데 날씨가 금새 추워졌어요">맞춤법 점검</button>
           <button type="button" class="chip" data-suggest="파이썬으로 리스트 중복을 제거하는 가장 간단한 방법 알려 줘">파이썬 중복 제거</button>
           <button type="button" class="chip" data-suggest="주식이 뭐야? 초등학생도 이해할 수 있게 설명해 줘">초등학생도 이해되게 설명</button>
@@ -1430,6 +1437,15 @@
           <span class="hint">내장 사전에 없는 인물·개념은 한국어·영어 위키백과에 <b>추출한 검색어만</b> 보내 요약을 찾아요. 대화 내용·개인정보는 보내지 않으며, 끄면 외부 검색 없이 내장 지식만 씁니다.</span>
         </div>
         <button type="button" class="switch on" id="wikiToggle" role="switch" aria-checked="true" aria-labelledby="wikiToggleLabel"><span class="switch-knob" aria-hidden="true"></span></button>
+      </div>
+
+      <p class="sec-title">오프라인 앱</p>
+      <div class="toggle-row">
+        <div class="toggle-text">
+          <span class="toggle-label">오프라인 앱 (PWA)</span>
+          <span class="hint" id="offlineStatusText">오프라인 사용 준비 중…</span>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="installAppBtn" hidden>앱 설치</button>
       </div>
 
       <p class="sec-title">모델</p>
@@ -1617,6 +1633,8 @@
       var confirmOk = document.getElementById('confirmOk');
       var confirmCancel = document.getElementById('confirmCancel');
       var toastEl = document.getElementById('toast');
+      var offlineStatusText = document.getElementById('offlineStatusText');
+      var installAppBtn = document.getElementById('installAppBtn');
 
       var overlays = [settingsOverlay, sessionsOverlay, confirmOverlay];
 
@@ -1990,7 +2008,7 @@
       var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
       var TEACH_RE = /^(?:배워|배워\s*줘|배워\s*봐|외워|외워\s*줘|가르쳐|가르쳐\s*줘|가르켜|등록해|등록\s*해)\s*[:：]?\s*([\s\S]{1,120}?)\s*(?:=>|->|→|⇒|=)\s*([\s\S]{1,600})$/;
 
-      var COUNTER_KEYS = ['fb', 'joke', 'quiz', 'tip', 'cheer', 'menu', 'fortune', 'pick', 'dice', 'coin', 'chain', 'choseong', 'rps', 'twenty'];
+      var COUNTER_KEYS = ['fb', 'joke', 'quiz', 'tip', 'cheer', 'menu', 'fortune', 'pick', 'dice', 'coin', 'chain', 'choseong', 'rps', 'twenty', 'acro'];
       var CONTEXT_LIMIT = 10;
 
       function emptyMemory() {
@@ -1999,10 +2017,12 @@
         return {
           name: '',
           likes: [],
+          dislikes: [],
           facts: [],
           taught: [],
           turn: 0,
           lastQuiz: null,
+          lastCalc: null,
           todo: null,
           counters: counters,
           context: { cat: '', topic: '', list: [], answer: '', question: '', wikiTitle: '', wikiLang: '' },
@@ -2098,7 +2118,12 @@
         var m = emptyMemory();
         m.name = cleanStr(d.name, '', 30);
         m.likes = cleanStrList(d.likes, MEMORY_LIMIT_LIKES, 60);
+        m.dislikes = cleanStrList(d.dislikes, MEMORY_LIMIT_LIKES, 60);
         m.facts = cleanStrList(d.facts, MEMORY_LIMIT_FACTS, 120);
+        if (d.lastCalc && typeof d.lastCalc === 'object') {
+          var lcVal = typeof d.lastCalc.value === 'number' && isFinite(d.lastCalc.value) ? d.lastCalc.value : null;
+          if (lcVal !== null) m.lastCalc = { value: lcVal, expr: cleanStr(d.lastCalc.expr, '', 80) };
+        }
         m.turn = typeof d.turn === 'number' && isFinite(d.turn) ? Math.abs(Math.floor(d.turn)) % 100000 : 0;
         if (Object.prototype.toString.call(d.taught) === '[object Array]') {
           for (var i = 0; i < d.taught.length && m.taught.length < MEMORY_LIMIT_TAUGHT; i++) {
@@ -2205,6 +2230,7 @@
         var parts = [];
         if (memory.name) parts.push('이름: ' + memory.name);
         if (memory.likes.length) parts.push('좋아하는 것: ' + memory.likes.join(', '));
+        if (memory.dislikes.length) parts.push('싫어하는 것: ' + memory.dislikes.join(', '));
         for (var i = 0; i < memory.facts.length; i++) parts.push(memory.facts[i]);
         if (memory.taught.length) parts.push('가르쳐 준 답변: ' + memory.taught.length + '개');
         return parts;
@@ -2677,10 +2703,10 @@
 
       function capabilityReply() {
         return say(
-          '지금 내장 AI 모드로 할 수 있는 것들이에요.\n- 인사·대화, 기분·고민 들어주기, 오늘의 운세\n- 계산·단위변환·더치페이·디데이·만 나이 (“123*45 얼마야”, “30평은 몇 제곱미터?”, “12만원 4명 더치페이”, “크리스마스까지 며칠”)\n- 오늘 날짜·요일·시간 확인\n- 점심·저녁·간식 메뉴 추천, 공부·집중 팁\n- 상식·백과사전 퀴즈 90여 주제 + 한국어 위키백과 실시간 검색 (“아인슈타인 누구야?”)\n- 게임: 끝말잇기, 업다운, 스무고개, 초성 퀴즈, 가위바위보, 주사위·동전·랜덤 뽑기\n- 맞춤법 점검, 글쓰기 템플릿(사과문·감사·부탁·축하·존댓말 변환)\n- 코딩 기초 예제, 영어 회화 미니 사전\n- “내 이름은 OO야”, “OO 기억해줘” 같은 기억하기\n- “배워: 질문 => 답변”으로 직접 가르치기\n\n더 자유로운 답변이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요.',
-          '내가 지금 해 줄 수 있는 거! 인사·수다, 기분 들어주기, 계산(“123*45 얼마야”), 단위변환·더치페이·디데이, 날짜·시간, 메뉴 추천·공부 팁, 상식 90여 주제와 위키백과 검색, 끝말잇기·업다운·스무고개·초성퀴즈·가위바위보·랜덤 뽑기, 맞춤법·글쓰기 템플릿, 코딩 기초, 영어 미니 사전, 기억하기(“내 이름은 OO야”), “배워: 질문 => 답변”으로 가르치기까지 ㅎㅎ 더 똑똑한 답이 필요하면 설정에서 무료 Gemini 키 연결해 봐!',
-          '내장 AI 모드 풀가동 목록!!\n- 계산·단위변환·더치페이·디데이 (“123*45 얼마야”, “12만원 4명 더치페이”)\n- 날짜·요일·시간\n- 메뉴 추천·공부 팁\n- 상식 백과사전 + 위키백과 검색\n- 끝말잇기·업다운·스무고개·초성퀴즈·가위바위보·주사위·랜덤 뽑기·오늘의 운세\n- 맞춤법·글쓰기 템플릿·코딩 기초·영어 회화\n- 기억하기: “내 이름은 OO야”\n- 직접 가르치기: “배워: 질문 => 답변”\n더 깊은 질문은 설정에서 무료 Gemini 키로!!',
-          '내장 AI 모드에서 도와드릴 수 있는 것들입니다. 인사와 대화, 계산(예: “123*45 얼마야”), 단위 변환·더치페이·디데이·만 나이, 날짜·요일·시간, 메뉴 추천, 공부·집중 팁, 90여 주제의 내장 백과사전과 위키백과 검색, 미니게임(끝말잇기·업다운·스무고개·초성 퀴즈·가위바위보), 맞춤법 점검과 글쓰기 템플릿, 코딩 기초, 영어 회화 미니 사전, 이름·좋아하는 것 기억하기, “배워: 질문 => 답변”으로 가르치기예요. 더 깊은 설명은 설정에서 무료 Gemini API 키를 연결하면 받을 수 있어요.'
+          '지금 내장 AI 모드로 할 수 있는 것들이에요.\n- 인사·대화, 기분·고민 들어주기, 오늘의 운세\n- 계산·단위변환·더치페이·디데이·만 나이 (“123*45 얼마야”, “30평은 몇 제곱미터?”, “12만원 4명 더치페이”, “크리스마스까지 며칠”)\n- 연속 계산(“거기에 500 더하면?”, “거기서 10% 할인”), BMI(“키 175 몸무게 70 BMI”), 단가 비교(“500ml 2000원 vs 1.5L 4500원 뭐가 싸?”), 실수령액 어림(“월급 300만원 실수령”), 시간 계산(“오후 3시 20분에 45분 더하면”)\n- 오늘 날짜·요일·시간 확인\n- 점심·저녁·간식 메뉴 추천, 공부·집중 팁\n- 상식·백과사전 퀴즈 130여 주제 + 한국어 위키백과 실시간 검색 (“아인슈타인 누구야?”)\n- 게임: 끝말잇기, 업다운, 스무고개, 초성 퀴즈, 가위바위보, 주사위·동전·랜덤 뽑기\n- 맞춤법 점검, 글쓰기 템플릿(사과문·감사·부탁·축하·거절·약속 미루기·존댓말 변환), N행시(“사과 이행시”), 코딩 기초 예제, 영어 회화 미니 사전\n- “내 이름은 OO야”, “나는 OO야”, “나 OO 좋아해”, “OO 싫어해” 같은 기억하기 + “기억 보여줘”\n- “배워: 질문 => 답변”으로 직접 가르치기\n\n더 자유로운 답변이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요.',
+          '내가 지금 해 줄 수 있는 거! 인사·수다, 기분 들어주기, 계산(“123*45 얼마야”), 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산, 단위변환·더치페이·디데이, 날짜·시간, 메뉴 추천·공부 팁, 상식 130여 주제와 위키백과 검색, 끝말잇기·업다운·스무고개·초성퀴즈·가위바위보·랜덤 뽑기, 맞춤법·글쓰기 템플릿·N행시, 코딩 기초, 영어 미니 사전, 기억하기(“내 이름은 OO야”, “나 OO 좋아해”), “배워: 질문 => 답변”으로 가르치기까지 ㅎㅎ 더 똑똑한 답이 필요하면 설정에서 무료 Gemini 키 연결해 봐!',
+          '내장 AI 모드 풀가동 목록!!\n- 계산·단위변환·더치페이·디데이 (“123*45 얼마야”, “12만원 4명 더치페이”)\n- 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산\n- 날짜·요일·시간\n- 메뉴 추천·공부 팁\n- 상식 백과사전 + 위키백과 검색\n- 끝말잇기·업다운·스무고개·초성퀴즈·가위바위보·주사위·랜덤 뽑기·오늘의 운세\n- 맞춤법·글쓰기 템플릿·N행시·코딩 기초·영어 회화\n- 기억하기: “내 이름은 OO야”, “나 OO 좋아해”, “OO 싫어해”\n- 직접 가르치기: “배워: 질문 => 답변”\n더 깊은 질문은 설정에서 무료 Gemini 키로!!',
+          '내장 AI 모드에서 도와드릴 수 있는 것들입니다. 인사와 대화, 계산(예: “123*45 얼마야”), 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산, 단위 변환·더치페이·디데이·만 나이, 날짜·요일·시간, 메뉴 추천, 공부·집중 팁, 130여 주제의 내장 백과사전과 위키백과 검색, 미니게임(끝말잇기·업다운·스무고개·초성 퀴즈·가위바위보), 맞춤법 점검과 글쓰기 템플릿·N행시, 코딩 기초, 영어 회화 미니 사전, 이름·좋아하는 것·싫어하는 것 기억하기, “배워: 질문 => 답변”으로 가르치기예요. 더 깊은 설명은 설정에서 무료 Gemini API 키를 연결하면 받을 수 있어요.'
         );
       }
 
@@ -3206,8 +3232,8 @@
         }
         var coreCompact = compactText(core);
 
-        var nameSaveM = /^(?:내|제|나의|저의)\s*이름은?\s*(.+)$/.exec(core);
-        if (nameSaveM && !hasQue && !hasAny(coreCompact, ['뭐', '뭔', '누구', '알아', '알려', '말해'])) {
+        var nameSaveM = /^(?:(?:내|제|나의|저의)\s*)?이름(?:은|이|:)?\s*(.+)$/.exec(core);
+        if (nameSaveM && !hasQue && !hasAny(coreCompact, ['뭐', '뭔', '누구', '알아', '알려', '말해', '기억'])) {
           var nmv = cleanNameValue(nameSaveM[1]);
           if (nmv) {
             memory.name = nmv;
@@ -3251,11 +3277,14 @@
           );
         }
 
-        var likesAsk = compact.indexOf('좋아하는거') >= 0 || compact.indexOf('좋아하는것') >= 0;
-        if (likesAsk && hasAny(compact, ['기억', '알아', '뭐', '뭔', '있어', '알려'])) {
+        var likesAsk = compact.indexOf('좋아하는거') >= 0 || compact.indexOf('좋아하는것') >= 0 ||
+          /(?:뭐|무엇|뭘)\s*(?:를|가)?\s*좋아해/.test(compact) ||
+          /좋아하는\s*(?:거|것)\s*(?:뭐|뭔|있어|알아|기억|보여|말해|알려|목록)/.test(compact);
+        if (likesAsk && hasAny(compact, ['기억', '알아', '뭐', '뭔', '있어', '알려', '보여', '말해', '목록'])) {
           if (memory.likes.length) {
+            var lastLike = memory.likes[memory.likes.length - 1];
             return say(
-              '네, 기억하고 있어요. 좋아하는 것은 ' + memory.likes.join(', ') + '이에요.',
+              '네, 기억하고 있어요. 좋아하는 것은 ' + memory.likes.join(', ') + josa(lastLike, '예요', '이에요') + '.',
               '당연히 기억하지! 네가 좋아하는 거는 ' + memory.likes.join(', ') + '이야 ㅎㅎ',
               '기억 완벽!! 좋아하는 것: ' + memory.likes.join(', ') + '!!',
               '네, 저장돼 있어요. 좋아하는 것: ' + memory.likes.join(', ')
@@ -3301,10 +3330,43 @@
           if (lv) {
             var isNew = pushUnique(memory.likes, lv, MEMORY_LIMIT_LIKES);
             return say(
-              (isNew ? '기억해 둘게요. ' : '이미 기억하고 있어요. ') + lv + '을 좋아하시는군요.',
+              (isNew ? '기억해 둘게요. ' : '이미 기억하고 있어요. ') + lv + josa(lv, '를', '을') + ' 좋아하시는군요.',
               (isNew ? '오케이! ' : '그거 이미 알고 있어 ㅎㅎ ') + lv + ' 좋아하는 거 기억해 둘게!',
               (isNew ? '등록!! ' : '이미 등록돼 있어!! ') + lv + ' 좋아한다!! 기억 완료!!',
-              (isNew ? '저장했어요. ' : '이미 저장돼 있어요. ') + lv + '을 좋아한다고 기억할게요.'
+              (isNew ? '저장했어요. ' : '이미 저장돼 있어요. ') + lv + josa(lv, '를', '을') + ' 좋아한다고 기억할게요.'
+            );
+          }
+        }
+
+        var dislikeAsk = /(?:뭐|무엇|뭘)\s*(?:를|가)?\s*싫어해/.test(compact) ||
+          /싫어하는\s*(?:거|것)\s*(?:뭐|뭔|있어|알아|기억|보여|말해|알려|목록)/.test(compact);
+        if (dislikeAsk) {
+          if (memory.dislikes.length) {
+            var lastDis = memory.dislikes[memory.dislikes.length - 1];
+            return say(
+              '네, 기억하고 있어요. 싫어하는 것은 ' + memory.dislikes.join(', ') + josa(lastDis, '예요', '이에요') + '.',
+              '당연히 기억하지! 네가 싫어하는 거는 ' + memory.dislikes.join(', ') + '이야 ㅎㅎ',
+              '기억 완벽!! 싫어하는 것: ' + memory.dislikes.join(', ') + '!!',
+              '네, 저장돼 있어요. 싫어하는 것: ' + memory.dislikes.join(', ')
+            );
+          }
+          return say(
+            '아직 싫어하는 건 못 들었어요. “매운 거 싫어해”처럼 알려 주세요.',
+            '싫어하는 거 아직 안 알려줬어! “매운 거 싫어해”처럼 말해 봐 ㅎㅎ',
+            '싫어하는 것 저장 없음!! “매운 거 싫어해”라고 외쳐!!',
+            '아직 저장된 싫어하는 것이 없어요. “매운 거 싫어해”처럼 알려 주세요.'
+          );
+        }
+        var dislikeSaveM = /^(?:나는|난|나|나도|저는|전|제가|내가)?\s*(.{1,30}?)\s*(?:은|는|이|가|을|를|걸|것을|거를|게)?\s*(?:싫어(?:해요|합니다|한다|해|한대|하구)?|못\s*먹어(?:요)?|안\s*좋아해(?:요)?|별로(?:야|예요|에요)?)$/.exec(corePlain);
+        if (dislikeSaveM && !hasQue && !hasAny(coreCompact, ['기억', '알아', '뭐', '누구', '싫어해?'])) {
+          var dv = dislikeSaveM[1].replace(/[.!~]+$/, '').trim();
+          if (dv && !/^(?:너|니|내|제|나|저|그|이|이거|그거|매우|정말|진짜|아주|완전)$/.test(dv)) {
+            var dn = pushUnique(memory.dislikes, dv, MEMORY_LIMIT_LIKES);
+            return say(
+              (dn ? '기억해 둘게요. ' : '이미 기억하고 있어요. ') + dv + josa(dv, '는', '은') + ' 싫어하시는군요.',
+              (dn ? '오케이! ' : '그거 이미 알고 있어 ㅎㅎ ') + dv + ' 싫어하는 거 기억해 둘게!',
+              (dn ? '등록!! ' : '이미 등록돼 있어!! ') + dv + ' 싫어한다!! 기억 완료!!',
+              (dn ? '저장했어요. ' : '이미 저장돼 있어요. ') + dv + josa(dv, '를', '을') + ' 싫어한다고 기억할게요.'
             );
           }
         }
@@ -3339,7 +3401,36 @@
           }
         }
 
-        if (!hasQue && !hasAny(coreCompact, ['기억', '알아', '뭐', '좋아하는거'])) {
+        if (!hasQue && !hasAny(coreCompact, ['기억', '알아', '뭐', '좋아하는거', '싫어하는거'])) {
+          var selfNameM = /^(?:나는|난|저는|전)\s*([가-힣]{1,5}|[A-Za-z]{2,15})\s*(?:이야|야|이에요|예요|입니다|이당|임)[.!~]*$/.exec(corePlain);
+          if (selfNameM && isLikelyName(selfNameM[1])) {
+            if (!memory.name) {
+              memory.name = selfNameM[1];
+              return say(
+                '기억해 둘게요. ' + memory.name + ' 님이시군요! 반가워요.',
+                '오 ' + memory.name + ' 님이구나! 이름 기억해 둘게 ㅎㅎ 반가워!',
+                memory.name + '!! 이름 등록 완료!! 반가워!! 🎉',
+                '네, ' + memory.name + ' 님이라고 기억해 둘게요. 반감습니다.'
+              );
+            }
+            if (memory.name === selfNameM[1]) {
+              return say(
+                '네, ' + memory.name + ' 님, 기억하고 있어요.',
+                memory.name + ' 님이지! 이미 기억하고 있지 ㅎㅎ',
+                memory.name + '!! 기억 완벽!!',
+                '네, ' + memory.name + ' 님이라고 기억하고 있어요.'
+              );
+            }
+          } else if (selfNameM) {
+            var sf = '나는 ' + selfNameM[1];
+            var sn = pushUnique(memory.facts, sf, MEMORY_LIMIT_FACTS);
+            return say(
+              (sn ? '기억해 둘게요: ' : '이미 기억하고 있어요: ') + sf,
+              (sn ? '오 그렇구나! 기억해 둘게: ' : '그거 이미 알고 있지 ㅎㅎ ') + sf + '!',
+              (sn ? '정보 접수 완료!! ' : '이미 저장돼 있어!! ') + sf + ' 기억한다!!',
+              (sn ? '기억해 둘게요: ' : '이미 저장돼 있어요: ') + sf
+            );
+          }
           var st1 = /^(?:내|제)\s*([^\s]{1,12})\s*(은|는)\s*(.{1,60}?)(?:이야|야|이에요|예요|입니다)$/.exec(corePlain);
           if (st1) {
             var f1 = st1[1] + st1[2] + ' ' + st1[3].trim();
@@ -3411,6 +3502,18 @@
           var target = text.replace(/기억에서|기억|잊어\s*(?:줘|주세요|버려)?|지워\s*(?:줘|주세요)?|삭제해\s*(?:줘)?|[.!~?？]/g, '').trim();
           var removed = [];
           if (target) {
+            var nameStripped = target.replace(/[은는이가]$/, '');
+
+            if (memory.name && (memory.name === target || memory.name === nameStripped || target.indexOf(memory.name) >= 0 || memory.name.indexOf(target) >= 0)) {
+              removed.push('이름: ' + memory.name);
+              memory.name = '';
+            }
+            for (var rd = memory.dislikes.length - 1; rd >= 0; rd--) {
+              if (memory.dislikes[rd].indexOf(target) >= 0 || target.indexOf(memory.dislikes[rd]) >= 0 || memory.dislikes[rd] === nameStripped) {
+                removed.push(memory.dislikes[rd]);
+                memory.dislikes.splice(rd, 1);
+              }
+            }
             for (var ri = memory.likes.length - 1; ri >= 0; ri--) {
               if (memory.likes[ri].indexOf(target) >= 0 || target.indexOf(memory.likes[ri]) >= 0) {
                 removed.push(memory.likes[ri]);
@@ -3459,7 +3562,7 @@
           );
         }
 
-        if (hasAny(compact, ['기억하는거', '기억한거', '기억나는거', '뭐기억', '무슨기억', '뭐를기억', '기억한것', '나에대해', '내정보', '뭐알고있어', '기억하고있는거', '기억좀', '기억있는거'])) {
+        if (hasAny(compact, ['기억하는거', '기억한거', '기억나는거', '뭐기억', '무슨기억', '뭐를기억', '기억한것', '나에대해', '내정보', '뭐알고있어', '기억하고있는거', '기억좀', '기억있는거', '기억보여', '기억목록', '기억리스트', '기억전체', '저장된기억', '기억알려', '뭐기억해'])) {
           var lines = memorySummaryLines();
           if (!lines.length) {
             return say(
@@ -3998,6 +4101,795 @@
           '카운트다운!! ' + dc.label + '까지 **' + dd + '**!! ' + dayWord + '!!',
           dc.label + '까지 ' + dd + '로 ' + dayWord + '. 기준일: ' + dKr
         );
+      }
+
+      /* ================= v3: natural memory, continuous calc, life calculators, acrostic ================= */
+      var NON_NAME_WORDS = ['학생', '회사원', '직장인', '대학생', '고등학생', '중학생', '초등학생', '개발자', '디자이너', '선생님', '의사', '간호사', '주부', '프리랜서', '백수', '취준생', '사람', '남자', '여자', '아이', '어른', '게이머', '작가', '유튜버', '운동선수', '농구선수', '축구선수', '한국사람', '서울사람', '부산사람', '초보', '고수', '신입', '인턴', '알바생', '아르바이트생', '군인', '경찰', '소방관', '교사', '교수', '연구원', '엔지니어', '기획자', '마케터', '판매원', '자영업자', '사장님', '집순이', '집돌이', '고양이', '강아지'];
+
+      function isLikelyName(word) {
+        if (!word) return false;
+        if (!/^[가-힣]{1,5}$/.test(word) && !/^[A-Za-z]{2,15}$/.test(word)) return false;
+        for (var i = 0; i < NON_NAME_WORDS.length; i++) if (word === NON_NAME_WORDS[i]) return false;
+        if (/(?:살|개월|년차|번째|사람|중|때|거|것|게|음|함)$/.test(word)) return false;
+        return true;
+      }
+
+      /* ---------- v3: lastCalc & continuous calculation ---------- */
+      function calcResultValue(c) {
+        if (!c) return null;
+        if (c.kind === 'calc') return c.value;
+        if (c.kind === 'percent') return c.amount;
+        if (c.kind === 'discount' || c.kind === 'increase' || c.kind === 'decrease') return c.after;
+        if (c.kind === 'average') return c.value;
+        if (c.kind === 'dutch') return c.per;
+        return null;
+      }
+
+      function rememberCalc(value, expr) {
+        if (typeof value !== 'number' || !isFinite(value)) return;
+        memory.lastCalc = { value: value, expr: cleanStr(expr, '', 80) };
+      }
+
+      function followCalcOp(opWord, n, base) {
+        if (typeof n !== 'number' || !isFinite(n)) return null;
+        var op = '';
+        if (/^(?:더하|더해|\+)/.test(opWord)) op = 'add';
+        else if (/^(?:빼|-)/.test(opWord)) op = 'sub';
+        else if (/^(?:곱하|곱해|×|\*)/.test(opWord)) op = 'mul';
+        else if (/^(?:나누|나눠|÷|\/)/.test(opWord)) op = 'div';
+        if (!op) return null;
+        if (op === 'div' && n === 0) return { kind: 'followZero', op: op, base: base, operand: n };
+        var result = op === 'add' ? base + n : (op === 'sub' ? base - n : (op === 'mul' ? base * n : base / n));
+        return { kind: 'follow', op: op, base: base, operand: n, result: result };
+      }
+
+      function parseFollowCalc(text) {
+        var last = memory.lastCalc;
+        if (!last || typeof last.value !== 'number' || !isFinite(last.value)) return null;
+        var raw = String(text || '').trim();
+        var compact = compactText(raw).replace(/[?!.~]+$/g, '');
+        if (!/^(?:거기|그거|그것|그결과|그값|그숫자|그계산|방금|아까|이거|여기)/.test(compact)) return null;
+        var core = compact.replace(/^(?:거기(?:에다가|에서|에는|에|서|의|를|로|엔|부터)?|그(?:거|것|결과|값|숫자|계산)|방금|아까|이거|여기|여기에|여기서)/, '');
+        core = core.replace(/^(?:나온|계산한|구한|계산|결과|값|숫자|한)?(?:거|것|값|결과|숫자)?(?:에다가|에서|에는|에|서|의|를|로|엔|부터)?/, '');
+        if (!core) return null;
+        var base = last.value;
+        var pm = /^(\d+(?:\.\d+)?)\s*(?:%|프로|퍼센트)\s*(.*)$/.exec(core);
+        if (pm) {
+          var pct = parseFloat(pm[1]);
+          var tailStr = pm[2] || '';
+          var amt = Math.round(base * pct) / 100;
+          if (/할인|세일|빼|깎|off|마이너스/.test(tailStr)) return { kind: 'follow', op: 'discount', base: base, operand: pct, pct: pct, amount: amt, result: base - amt };
+          if (/더|추가|인상|올려|플러스|증가|높/.test(tailStr)) return { kind: 'follow', op: 'increase', base: base, operand: pct, pct: pct, amount: amt, result: base + amt };
+          return { kind: 'follow', op: 'percent', base: base, operand: pct, pct: pct, amount: amt, result: amt };
+        }
+        var dm = /^([+\-*/×÷])\s*(\d+(?:\.\d+)?)$/.exec(core);
+        if (dm) return followCalcOp(dm[1], parseFloat(dm[2]), base);
+        var wm = /^(\d+(?:\.\d+)?)\s*(?:을|를|로|으로|만큼|씩)?\s*(더하|더해|빼|곱하|곱해|나누|나눠|[+\-*/×÷])/.exec(core);
+        if (wm) return followCalcOp(wm[2], parseFloat(wm[1]), base);
+        return null;
+      }
+
+      function followCalcReply(f) {
+        var baseStr = fmtNum(f.base);
+        if (f.kind === 'followZero') {
+          return say(
+            baseStr + '을 0으로 나누는 계산은 할 수 없어요. 다른 수로 나눠 보세요.',
+            baseStr + '을 0으로 나누기는 안 돼 ㅋㅋ 다른 수로 나눠 봐!',
+            baseStr + ' 나누기 0은 금지!! 다른 수로 가자!!',
+            baseStr + '을 0으로 나누는 것은 정의되지 않아요. 다른 수로 나눠 주세요.'
+          );
+        }
+        var resStr = fmtNum(f.result);
+        if (f.op === 'add' || f.op === 'sub') {
+          var add = f.op === 'add';
+          var expr = baseStr + (add ? ' + ' : ' - ') + fmtNum(f.operand) + ' = ' + resStr;
+          return say(
+            '방금 계산한 **' + baseStr + '**' + (add ? '에 ' : '에서 ') + fmtNum(f.operand) + '을 ' + (add ? '더하면' : '빼면') + ' **' + resStr + '**이에요. (' + expr + ')',
+            '방금 값 ' + baseStr + (add ? '에 ' : '에서 ') + fmtNum(f.operand) + (add ? ' 더하면 ' : ' 빼면 ') + '**' + resStr + '**이야!',
+            '연속 계산!! ' + baseStr + (add ? ' + ' : ' - ') + fmtNum(f.operand) + ' = **' + resStr + '**!!',
+            '직전 결과 ' + baseStr + '에서 ' + fmtNum(f.operand) + '을 ' + (add ? '더하면' : '빼면') + ' ' + resStr + '입니다. (' + expr + ')'
+          );
+        }
+        if (f.op === 'mul' || f.op === 'div') {
+          var mul = f.op === 'mul';
+          var expr2 = baseStr + (mul ? ' × ' : ' ÷ ') + fmtNum(f.operand) + ' = ' + resStr;
+          return say(
+            '방금 계산한 **' + baseStr + '**' + (mul ? '에 ' : '을 ') + fmtNum(f.operand) + (mul ? '을 곱하면 ' : '으로 나누면 ') + '**' + resStr + '**이에요. (' + expr2 + ')',
+            '방금 값 ' + baseStr + (mul ? ' 곱하기 ' : ' 나누기 ') + fmtNum(f.operand) + ' = **' + resStr + '**!!',
+            '연속 계산!! ' + expr2 + '!!',
+            '직전 결과 ' + baseStr + '을 ' + fmtNum(f.operand) + (mul ? '로 곱하면 ' : '으로 나누면 ') + resStr + '입니다. (' + expr2 + ')'
+          );
+        }
+        if (f.op === 'discount' || f.op === 'increase') {
+          var disc = f.op === 'discount';
+          var expr3 = baseStr + (disc ? ' - ' : ' + ') + fmtNum(f.amount) + ' = ' + resStr;
+          return say(
+            '방금 계산한 **' + baseStr + '**에서 ' + fmtNum(f.pct) + '% ' + (disc ? '할인하면 할인액 ' + fmtNum(f.amount) + ', 최종 **' : '더하면 **') + resStr + '**이에요. (' + expr3 + ')',
+            baseStr + '에서 ' + fmtNum(f.pct) + '% ' + (disc ? '할인! ' + fmtNum(f.amount) + ' 빠져서 **' : '더하면 **') + resStr + '**!',
+            fmtNum(f.pct) + '% ' + (disc ? '할인 적용!! ' : '인상!! ') + '**' + resStr + '**!!',
+            '직전 결과 ' + baseStr + '에 ' + fmtNum(f.pct) + '%를 ' + (disc ? '할인하면 ' : '더하면 ') + resStr + '입니다.'
+          );
+        }
+        if (f.op === 'percent') {
+          return say(
+            '방금 계산한 **' + baseStr + '**의 ' + fmtNum(f.pct) + '%는 **' + fmtNum(f.amount) + '**이에요.',
+            baseStr + '의 ' + fmtNum(f.pct) + '%는 **' + fmtNum(f.amount) + '**이야!',
+            baseStr + '의 ' + fmtNum(f.pct) + '% = **' + fmtNum(f.amount) + '**!!',
+            '직전 결과 ' + baseStr + '의 ' + fmtNum(f.pct) + '%는 ' + fmtNum(f.amount) + '입니다.'
+          );
+        }
+        return null;
+      }
+
+      /* ---------- v3: BMI ---------- */
+      function parseBmi(text) {
+        var t = String(text || '');
+        var low = t.toLowerCase();
+        var hasBmiWord = /bmi|체질량|비만도/.test(low);
+        var hasBoth = /(?:키|신장)/.test(t) && /(?:몸무게|체중)/.test(t);
+        if (!hasBmiWord && !hasBoth) return null;
+        var hm = /(?:키|신장)\s*(?:는|가|:)?\s*(\d{1,3}(?:\.\d+)?)\s*(cm|센티미터|센티|센치|m|미터)?/.exec(t);
+        var wm = /(?:몸무게|체중)\s*(?:는|가|:)?\s*(\d{1,3}(?:\.\d+)?)\s*(kg|킬로그램|킬로)?/.exec(t);
+        var h = hm ? parseFloat(hm[1]) : null;
+        var w = wm ? parseFloat(wm[1]) : null;
+        if (h !== null) {
+          var hu = hm[2] || '';
+          if (hu === 'm' || hu === '미터' || h < 3) h = h * 100;
+        }
+        if (h === null) {
+          var m1 = /(\d{2,3}(?:\.\d+)?)\s*(?:cm|센티미터|센티|센치)/.exec(t);
+          if (m1) h = parseFloat(m1[1]);
+        }
+        if (w === null) {
+          var m2 = /(\d{1,3}(?:\.\d+)?)\s*(?:kg|킬로그램|킬로)/.exec(t);
+          if (m2) w = parseFloat(m2[1]);
+        }
+        if (h === null || w === null) {
+          if (!hasBmiWord) return null;
+          return { kind: 'ask', hasH: h !== null, hasW: w !== null };
+        }
+        if (!(h >= 80 && h <= 260) || !(w >= 10 && w <= 400)) {
+          if (!hasBmiWord) return null;
+          return { kind: 'invalid' };
+        }
+        return { kind: 'bmi', h: h, w: w };
+      }
+
+      function bmiCategory(b) {
+        if (b < 18.5) return '저체중';
+        if (b < 23) return '정상 체중';
+        if (b < 25) return '과체중(위험 체중)';
+        if (b < 30) return '1단계 비만';
+        return '2단계 비만';
+      }
+
+      function bmiReply(b) {
+        if (b.kind === 'invalid') {
+          return say(
+            '키와 몸무게를 다시 확인해 주세요. 예: “키 175 몸무게 70 BMI” (키 80~260cm, 몸무게 10~400kg)',
+            '숫자가 좀 이상해 ㅎㅎ “키 175 몸무게 70 BMI”처럼 다시 말해 봐!',
+            '입력값 점검!! “키 175 몸무게 70 BMI” 형식으로 다시!!',
+            '키와 몸무게를 다시 확인해 주세요. 예: “키 175 몸무게 70 BMI”'
+          );
+        }
+        if (b.kind === 'ask') {
+          var need = (!b.hasH && !b.hasW) ? '키와 몸무게' : (!b.hasH ? '키' : '몸무게');
+          return say(
+            need + '를 알려 주세요. 예: “키 175 몸무게 70 BMI”',
+            need + '를 말해 줘야 계산할 수 있어! 예: “키 175 몸무게 70 BMI”',
+            need + ' 정보가 필요해!! “키 175 몸무게 70 BMI”라고 외쳐 줘!!',
+            need + '를 알려 주세요. 예: “키 175 몸무게 70 BMI”'
+          );
+        }
+        var val = Math.round((b.w * 10000 / (b.h * b.h)) * 10) / 10;
+        var cat = bmiCategory(val);
+        var lo = Math.round(18.5 * b.h * b.h / 10000 * 10) / 10;
+        var hi = Math.round(22.9 * b.h * b.h / 10000 * 10) / 10;
+        var core = '키 ' + b.h + 'cm · 몸무게 ' + b.w + 'kg이면 BMI는 **' + val + '** — **' + cat + '**이에요.\n정상 범위(18.5~22.9)에 맞는 몸무게는 약 **' + lo + '~' + hi + 'kg**이에요.';
+        var note = '\n\n성인 기준 참고용이에요. 어린이·청소년·임신 중이거나 근육량이 많은 경우에는 기준이 달라요.';
+        return say(
+          core + note,
+          core + '\n\n참고로 이건 성인 기준이야! 어린이나 청소년은 기준이 달라 ㅎㅎ',
+          core + '\n\n성인 기준 참고용!! 몸 상태에 따라 달라질 수 있어!!',
+          core + '\n\n성인 기준의 참고용 수치입니다. 개인의 건강 상태에 따라 달라질 수 있어요.'
+        );
+      }
+
+      /* ---------- v3: unit price comparison ---------- */
+      var PRICE_UNITS = {
+        ml: ['vol', 1], mL: ['vol', 1], ML: ['vol', 1], '㎖': ['vol', 1], l: ['vol', 1000], L: ['vol', 1000], 'ℓ': ['vol', 1000], 리터: ['vol', 1000],
+        g: ['wt', 1], 그램: ['wt', 1], kg: ['wt', 1000], 킬로그램: ['wt', 1000], 킬로: ['wt', 1000],
+        개: ['cnt', 1], 장: ['cnt', 1], 봉지: ['cnt', 1], 봉: ['cnt', 1], 포: ['cnt', 1], 팩: ['cnt', 1], 컵: ['cnt', 1], 병: ['cnt', 1], 캔: ['cnt', 1], 조각: ['cnt', 1], 알: ['cnt', 1], 마리: ['cnt', 1], 권: ['cnt', 1], 쪽: ['cnt', 1], 입: ['cnt', 1], 매: ['cnt', 1]
+      };
+      var PRICE_UNIT_RE_SRC = '(ml|mL|ML|㎖|L|ℓ|리터|kg|킬로그램|킬로|그램|g|개|장|봉지|봉|포|팩|컵|병|캔|조각|알|마리|권|쪽|입|매)';
+
+      function parseUnitPrice(text) {
+        var t = String(text || '');
+        if (!/(?:당|단가|가성비|뭐가\s*싸|어느\s*게\s*싸|어느\s*쪽이\s*싸|더\s*싸|싼\s*거|비교|vs|VS)/.test(t) && !/당\s*(?:가격|단가|얼마)/.test(t)) return null;
+        var qtyRe = new RegExp('(\\d+(?:\\.\\d+)?)\\s*' + PRICE_UNIT_RE_SRC + '(?![가-힣a-zA-Z0-9])', 'g');
+        var items = [];
+        var m;
+        while ((m = qtyRe.exec(t)) !== null) {
+          if (t.charAt(qtyRe.lastIndex) === '당') continue;
+          var info = PRICE_UNITS[m[2]];
+          if (!info) continue;
+          items.push({ pos: m.index, end: qtyRe.lastIndex, qty: parseFloat(m[1]), unit: m[2], family: info[0], factor: info[1] });
+        }
+        var target = null;
+        var tm = new RegExp('(\\d+(?:\\.\\d+)?)?\\s*' + PRICE_UNIT_RE_SRC + '\\s*당').exec(t);
+        if (tm) {
+          var tInfo = PRICE_UNITS[tm[2]];
+          if (tInfo) target = { amount: tm[1] ? parseFloat(tm[1]) : 1, unit: tm[2], family: tInfo[0], factor: tInfo[1] };
+        }
+        if (!items.length) {
+          if (target) return { kind: 'ask' };
+          return null;
+        }
+        var prices = [];
+        var pRe = /(\d[\d,]*(?:\.\d+)?)\s*(만\s*원|원|₩)/g;
+        var pm2;
+        while ((pm2 = pRe.exec(t)) !== null) {
+          var val = parseFloat(pm2[1].replace(/,/g, ''));
+          if (/만/.test(pm2[2])) val *= 10000;
+          prices.push({ pos: pm2.index, end: pRe.lastIndex, price: val });
+        }
+        if (!prices.length) {
+          if (target) return { kind: 'ask' };
+          return null;
+        }
+        var used = [];
+        var pairs = [];
+        for (var i = 0; i < items.length; i++) {
+          var best = -1;
+          var bestD = 1e9;
+          for (var j = 0; j < prices.length; j++) {
+            if (used[j]) continue;
+            var d = prices[j].pos >= items[i].end ? (prices[j].pos - items[i].end) : ((items[i].pos - prices[j].end) + 0.5);
+            if (d < bestD) {
+              bestD = d;
+              best = j;
+            }
+          }
+          if (best < 0) continue;
+          used[best] = true;
+          pairs.push({ qty: items[i].qty, unit: items[i].unit, family: items[i].family, factor: items[i].factor, price: prices[best].price });
+        }
+        pairs = pairs.filter(function (p) { return p.qty > 0 && p.price > 0; });
+        if (!pairs.length) return { kind: 'ask' };
+        return { kind: pairs.length >= 2 ? 'compare' : 'single', items: pairs, target: target };
+      }
+
+      function unitPriceBaseInfo(family) {
+        if (family === 'vol') return { per: 100, word: '100ml' };
+        if (family === 'wt') return { per: 100, word: '100g' };
+        return { per: 1, word: '1개' };
+      }
+
+      function unitPriceValue(p, target) {
+        var baseQty = p.qty * p.factor;
+        if (target) {
+          var per = target.amount * target.factor;
+          return { value: p.price / baseQty * per, label: fmtNum(target.amount) + target.unit + '당' };
+        }
+        var bi = unitPriceBaseInfo(p.family);
+        return { value: p.price / baseQty * bi.per, label: bi.word + '당' };
+      }
+
+      function fmtPrice(v) {
+        return fmtNum(Math.round(v * 100) / 100);
+      }
+
+      function unitPriceReply(u) {
+        if (u.kind === 'ask') {
+          return say(
+            '단가를 계산할 양과 가격을 알려 주세요. 예: “500g 3,000원 100g당 가격”, “500ml 2000원 vs 1.5L 4500원 뭐가 싸?”',
+            '단가 계산하려면 양이랑 가격이 필요해! 예: “500g 3,000원 100g당 가격” ㅎㅎ',
+            '양+가격이 필요!! 예: “500ml 2000원 vs 1.5L 4500원 뭐가 싸?”',
+            '단가를 계산할 양과 가격을 알려 주세요. 예: “500g 3,000원 100g당 가격”'
+          );
+        }
+        if (u.kind === 'single') {
+          var p = u.items[0];
+          if (u.target && u.target.family !== p.family) {
+            return say(
+              '단위 종류가 달라서 바로 계산할 수 없어요. 같은 종류의 단위(부피는 ml·L, 무게는 g·kg)로 맞춰 주세요.',
+              '단위가 부피랑 무게가 섞였어 ㅎㅎ 같은 종류로 맞춰 줘!',
+              '단위 종류 불일치!! 같은 종류(ml↔L, g↔kg)로 맞춰!!',
+              '단위 종류가 달라 바로 계산할 수 없어요. 같은 종류의 단위로 맞춰 주세요.'
+            );
+          }
+          var mv = unitPriceValue(p, u.target);
+          var nameStr = fmtNum(p.qty) + p.unit + ' ' + fmtNum(p.price) + '원';
+          return say(
+            nameStr + '이면 ' + mv.label + ' **' + fmtPrice(mv.value) + '원**이에요.',
+            nameStr + '이면 ' + mv.label + ' **' + fmtPrice(mv.value) + '원**이야!',
+            '단가 계산!! ' + nameStr + ' → ' + mv.label + ' **' + fmtPrice(mv.value) + '원**!!',
+            nameStr + '의 ' + mv.label + ' 가격은 ' + fmtPrice(mv.value) + '원입니다.'
+          );
+        }
+        var a = u.items[0];
+        var fam2 = a.family;
+        var sameFam = true;
+        for (var ci = 1; ci < u.items.length; ci++) if (u.items[ci].family !== fam2) sameFam = false;
+        if (!sameFam) {
+          return say(
+            '서로 다른 종류의 단위(부피·무게·개수)라서 어느 쪽이 싼지 바로 비교하기 어려워요. 같은 종류의 단위로 알려 주세요.',
+            '단위 종류가 달라서 비교가 어려워 ㅠㅠ 같은 종류로 맞춰서 물어봐!',
+            '부피·무게·개수 혼합은 비교 불가!! 같은 단위로 다시!!',
+            '서로 다른 종류의 단위라서 단가를 바로 비교하기 어려워요. 같은 종류의 단위로 알려 주세요.'
+          );
+        }
+        var bi = unitPriceBaseInfo(fam2);
+        var bestIdx = 0;
+        var worstIdx = 0;
+        var perList = [];
+        for (var k = 0; k < u.items.length; k++) {
+          var it = u.items[k];
+          var perVal = it.price / (it.qty * it.factor) * bi.per;
+          perList.push(perVal);
+          if (perVal < perList[bestIdx]) bestIdx = k;
+          if (perVal > perList[worstIdx]) worstIdx = k;
+        }
+        var nameOf = function (it2) { return fmtNum(it2.qty) + it2.unit + ' ' + fmtNum(it2.price) + '원'; };
+        var lines = [];
+        for (var x = 0; x < u.items.length; x++) {
+          lines.push(nameOf(u.items[x]) + ' → ' + bi.word + '당 **' + fmtPrice(perList[x]) + '원**');
+        }
+        var bestName = nameOf(u.items[bestIdx]);
+        var bestJosa = hasBatchim(bestName.charAt(bestName.length - 1)) ? '이' : '가';
+        var diffAbs = perList[worstIdx] - perList[bestIdx];
+        var diffPct = perList[worstIdx] > 0 ? Math.round(diffAbs / perList[worstIdx] * 1000) / 10 : 0;
+        var verdict = diffAbs < 0.0001
+          ? '두 단가가 똑같아요!'
+          : ('**' + bestName + '**' + bestJosa + ' ' + bi.word + '당 ' + fmtPrice(diffAbs) + '원 더 싸요' + (diffPct > 0 ? ' (약 ' + diffPct + '% 저렴)' : '') + '.');
+        var core = lines.join('\n') + '\n→ ' + verdict;
+        return say(
+          '단가를 비교해 봤어요.\n' + core,
+          '가성비 대결!! ㅎㅎ\n' + core,
+          '단가 비교 결과 발표!!\n' + core,
+          '단가 비교 결과입니다.\n' + core
+        );
+      }
+
+      /* ---------- v3: net pay estimate ---------- */
+      function parseNetPay(text) {
+        var t = String(text || '');
+        if (!/실수령|세후|세전|4대보험|세금\s*(?:떼|제하|공제|뗀)|떼고|뗀\s*돈/.test(t)) return null;
+        var km = /(연봉|연\s*급여|연소득|월급|월\s*급여|월급여|월소득|실수령액?|세후|세전|월|연)\s*(?:은|는|이|가|:)?\s*(\d[\d,]*(?:\.\d+)?)\s*(억|천\s*만\s*원|천만|만\s*원|만|원)?/.exec(t);
+        if (!km) {
+          if (/실수령|세후|4대보험/.test(t)) return { kind: 'ask' };
+          return null;
+        }
+        var amt = parseFloat(km[2].replace(/,/g, ''));
+        var unit = (km[3] || '').replace(/\s+/g, '');
+        var won;
+        if (unit === '억') won = amt * 100000000;
+        else if (unit === '천만원' || unit === '천만') won = amt * 10000000;
+        else if (unit === '만원' || unit === '만') won = amt * 10000;
+        else if (unit === '원') won = amt;
+        else won = amt >= 100 ? amt * 10000 : amt;
+        if (!(won >= 500000 && won <= 5000000000)) return { kind: 'ask' };
+        var key = km[1];
+        var isAnnual;
+        if (/연봉|연\s*급여|연소득/.test(key)) isAnnual = true;
+        else if (/월급|월\s*급여|월급여|월소득/.test(key)) isAnnual = false;
+        else if (/연봉|연\s*급여|연소득/.test(t)) isAnnual = true;
+        else if (/월급|월\s*급여|월급여|월소득|\b월\b/.test(t)) isAnnual = false;
+        else isAnnual = won >= 12000000;
+        var annual = isAnnual ? won : won * 12;
+        if (annual < 1200000 || annual > 5000000000) return { kind: 'ask' };
+        return { kind: 'net', isAnnual: isAnnual, annualGross: annual };
+      }
+
+      function netPayCalc(annualGross) {
+        var monthly = annualGross / 12;
+        var pensionBase = Math.min(monthly, 6170000);
+        if (pensionBase < 390000) pensionBase = Math.min(monthly, 390000);
+        var pension = pensionBase * 0.045;
+        var health = monthly * 0.03545;
+        var care = health * 0.1295;
+        var employ = monthly * 0.009;
+        var insMonthly = pension + health + care + employ;
+        var insAnnual = insMonthly * 12;
+        var wd;
+        if (annualGross <= 5000000) wd = annualGross * 0.7;
+        else if (annualGross <= 15000000) wd = 3500000 + (annualGross - 5000000) * 0.4;
+        else if (annualGross <= 45000000) wd = 7500000 + (annualGross - 15000000) * 0.15;
+        else if (annualGross <= 100000000) wd = 12000000 + (annualGross - 45000000) * 0.05;
+        else wd = 14750000 + (annualGross - 100000000) * 0.02;
+        if (wd > annualGross) wd = annualGross;
+        var taxBase = annualGross - wd - insAnnual - 1500000;
+        if (taxBase < 0) taxBase = 0;
+        var tax;
+        if (taxBase <= 14000000) tax = taxBase * 0.06;
+        else if (taxBase <= 50000000) tax = taxBase * 0.15 - 1260000;
+        else if (taxBase <= 88000000) tax = taxBase * 0.24 - 5760000;
+        else if (taxBase <= 150000000) tax = taxBase * 0.35 - 15440000;
+        else if (taxBase <= 300000000) tax = taxBase * 0.38 - 19940000;
+        else if (taxBase <= 500000000) tax = taxBase * 0.40 - 25940000;
+        else if (taxBase <= 1000000000) tax = taxBase * 0.42 - 35940000;
+        else tax = taxBase * 0.45 - 65940000;
+        if (tax < 0) tax = 0;
+        var credit;
+        if (tax <= 1300000) credit = tax * 0.55;
+        else credit = 715000 + (tax - 1300000) * 0.3;
+        var cap = annualGross <= 33000000 ? 740000 : (annualGross <= 70000000 ? 660000 : 500000);
+        if (credit > cap) credit = cap;
+        var incomeTax = Math.max(0, tax - credit);
+        var localTax = incomeTax * 0.1;
+        var totalTax = incomeTax + localTax;
+        var annualNet = annualGross - insAnnual - totalTax;
+        return {
+          monthlyGross: monthly,
+          annualGross: annualGross,
+          pension: pension,
+          health: health,
+          care: care,
+          employ: employ,
+          insMonthly: insMonthly,
+          totalTaxMonthly: totalTax / 12,
+          monthlyNet: annualNet / 12,
+          annualNet: annualNet
+        };
+      }
+
+      function netPayReply(np) {
+        if (np.kind === 'ask') {
+          return say(
+            '연봉이나 월급이 얼마인지 알려 주세요. 예: “월급 300만원 실수령”, “연봉 4000만원 세후”',
+            '얼마 받는지 알려 줘야 계산하지! 예: “월급 300만원 실수령” ㅎㅎ',
+            '금액 정보 필요!! 예: “연봉 4000만원 세후”',
+            '연봉이나 월급 금액을 알려 주세요. 예: “월급 300만원 실수령”'
+          );
+        }
+        var r = netPayCalc(np.annualGross);
+        var rnd = function (x) { return fmtNum(Math.round(x / 10) * 10); };
+        var head = (np.isAnnual ? '연봉 ' + fmtNum(Math.round(np.annualGross / 10000)) + '만원' : '월급 ' + fmtNum(Math.round(r.monthlyGross)) + '원') +
+          ' 기준 어림 실수령액은 월 **약 ' + rnd(r.monthlyNet) + '원**이에요.';
+        var core = head + '\n\n' +
+          '- 국민연금: 월 ' + rnd(r.pension) + '원\n' +
+          '- 건강보험: 월 ' + rnd(r.health) + '원 (+ 장기요양 ' + rnd(r.care) + '원)\n' +
+          '- 고용보험: 월 ' + rnd(r.employ) + '원\n' +
+          '- 4대보험 합계: 월 ' + rnd(r.insMonthly) + '원\n' +
+          '- 소득세+지방소득세: 월 약 ' + rnd(r.totalTaxMonthly) + '원\n' +
+          '- 연 실수령: 약 ' + rnd(r.annualNet) + '원';
+        var note = '\n\n어림 계산(참고용)이에요. 2025년 요율 기준, 본인 외 부양가족·비과세·각종 공제 없음 가정이라 실제 실수령액은 회사·공제 항목·보험료율에 따라 달라져요.';
+        return say(
+          core + note,
+          core + '\n\n이건 어림치야! 실제론 부양가족이나 공제에 따라 달라지니까 참고용으로만 봐 ㅎㅎ',
+          core + '\n\n어림 계산 결과!! 실제 금액은 회사·공제에 따라 달라질 수 있어!!',
+          core + '\n\n위 금액은 참고용 어림치입니다. 실제 실수령액은 공제 항목과 보험료율에 따라 달라질 수 있어요.'
+        );
+      }
+
+      /* ---------- v3: time add/subtract ---------- */
+      function parseDurationMinutes(s) {
+        var h = null;
+        var m = null;
+        var hm = /(\d+(?:\.\d+)?)\s*시간/.exec(s);
+        if (hm) h = parseFloat(hm[1]);
+        var rest = s.replace(/(\d+(?:\.\d+)?)\s*시간\s*(?:반)?/, ' ');
+        var mm = /(\d+(?:\.\d+)?)\s*분/.exec(rest);
+        if (mm) m = parseFloat(mm[1]);
+        if (!hm && !mm) {
+          if (/한\s*시간/.test(s)) return 60;
+          if (/반\s*시간/.test(s)) return 30;
+          return null;
+        }
+        if (hm && /시간\s*반/.test(s)) m = (m || 0) + 30;
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function parseTimeCalc(text, now) {
+        var t = String(text || '');
+        if (!/시간|분/.test(t)) return null;
+        if (!now) now = new Date();
+        var useM = null;
+        var baseInfo = null;
+        var nowM = /지금|현재|방금|이제/.exec(t);
+        var clockM = /(오전|오후|아침|낮|저녁|밤)?\s*(\d{1,2})\s*:\s*(\d{2})/.exec(t);
+        var korM = /(오전|오후|아침|낮|저녁|밤)?\s*(\d{1,2})\s*시(?!간)(?:\s*(\d{1,2})\s*분)?/.exec(t);
+        if (nowM) {
+          baseInfo = { now: true, h: now.getHours(), m: now.getMinutes() };
+          useM = nowM;
+        } else if (clockM) {
+          baseInfo = { h: parseInt(clockM[2], 10), m: parseInt(clockM[3], 10) };
+          useM = clockM;
+        } else if (korM) {
+          var hh = parseInt(korM[2], 10);
+          var mm2 = korM[3] ? parseInt(korM[3], 10) : 0;
+          var mk = korM[1] || '';
+          if (/오후|저녁|밤|낮/.test(mk) && hh < 12) hh += 12;
+          if (/오전|아침/.test(mk) && hh === 12) hh = 0;
+          baseInfo = { h: hh, m: mm2 };
+          useM = korM;
+        }
+        if (!baseInfo || !useM) return null;
+        if (baseInfo.h < 0 || baseInfo.h > 23 || baseInfo.m < 0 || baseInfo.m > 59) return null;
+        var restT = t.slice(0, useM.index) + ' ' + t.slice(useM.index + useM[0].length);
+        var dur = parseDurationMinutes(restT);
+        if (dur === null || dur <= 0) return null;
+        var isAdd = /더하|더해|뒤|후|있다가|이따가|늘려|추가|플러스|\+/.test(restT);
+        var isSub = /빼|전에|앞|일찍|마이너스|덜/.test(restT);
+        if (!isAdd && !isSub) return null;
+        var add = !(isSub && !isAdd);
+        var total = baseInfo.h * 60 + baseInfo.m + (add ? dur : -dur);
+        var dayShift = 0;
+        while (total < 0) { total += 1440; dayShift--; }
+        while (total >= 1440) { total -= 1440; dayShift++; }
+        return { kind: 'time', baseH: baseInfo.h, baseM: baseInfo.m, fromNow: !!baseInfo.now, add: add, dur: dur, h: Math.floor(total / 60), m: total % 60, dayShift: dayShift };
+      }
+
+      function fmtClock12(h, m) {
+        var period = h < 12 ? '오전' : '오후';
+        var h12 = h % 12 || 12;
+        return period + ' ' + h12 + '시 ' + pad2(m) + '분';
+      }
+
+      function fmtClock24(h, m) {
+        return pad2(h) + ':' + pad2(m);
+      }
+
+      function fmtDur(min) {
+        var h = Math.floor(min / 60);
+        var m = Math.round(min % 60);
+        if (h && m) return h + '시간 ' + m + '분';
+        if (h) return h + '시간';
+        return m + '분';
+      }
+
+      function timeCalcReply(f) {
+        var targetStr = fmtClock12(f.h, f.m) + ' (' + fmtClock24(f.h, f.m) + ')';
+        var shiftTxt = f.dayShift > 0 ? ' 다음 날이에요.' : (f.dayShift < 0 ? ' 전날이에요.' : '');
+        if (f.fromNow) {
+          var nowStr = fmtClock12(f.baseH, f.baseM);
+          return say(
+            '지금(' + nowStr + ')부터 ' + fmtDur(f.dur) + (f.add ? ' 뒤는 ' : ' 전은 ') + '**' + targetStr + '**이에요.' + shiftTxt,
+            '지금(' + nowStr + ')부터 ' + fmtDur(f.dur) + (f.add ? ' 뒤면 ' : ' 전이면 ') + '**' + targetStr + '**이야!' + shiftTxt,
+            '시간 계산 완료!! ' + fmtDur(f.dur) + (f.add ? ' 뒤 → **' : ' 전 → **') + targetStr + '**!!' + shiftTxt,
+            '지금(' + nowStr + ')부터 ' + fmtDur(f.dur) + (f.add ? ' 뒤는 ' : ' 전은 ') + targetStr + '입니다.' + shiftTxt
+          );
+        }
+        var bStr = fmtClock12(f.baseH, f.baseM);
+        return say(
+          bStr + '에 ' + fmtDur(f.dur) + '을 ' + (f.add ? '더하면' : '빼면') + ' **' + targetStr + '**이에요.' + shiftTxt,
+          bStr + '에 ' + fmtDur(f.dur) + (f.add ? ' 더하면 ' : ' 빼면 ') + '**' + targetStr + '**!' + shiftTxt,
+          bStr + ' ' + (f.add ? '+ ' : '- ') + fmtDur(f.dur) + ' = **' + targetStr + '**!!' + shiftTxt,
+          bStr + '에 ' + fmtDur(f.dur) + '을 ' + (f.add ? '더하면' : '빼면') + ' ' + targetStr + '입니다.' + shiftTxt
+        );
+      }
+
+      /* ---------- v3: N-line acrostic poem ---------- */
+      var ACRO_COUNT_WORDS = { '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9, '십': 10, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10 };
+      var ACRO_NUM_NAMES = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십'];
+
+      function parseAcrostic(text) {
+        var t = String(text || '').trim();
+        var hi = t.indexOf('행시');
+        if (hi < 0) return null;
+        var before = t.slice(0, hi).trim();
+        before = before.replace(/\s*(?:써\s*(?:줘|주세요|봐|봐요)?|지어\s*(?:줘|주세요|봐)?|만들어\s*(?:줘|주세요|봐)?|해\s*(?:줘|주세요|봐)?|작성해\s*(?:줘|주세요)?|부탁해?)\s*$/, '').trim();
+        var count = 0;
+        var cm = /\s([이삼사오육칠팔구십두세네다섯여섯일곱여덟아홉열]|\d{1,2})$/.exec(before);
+        if (cm) {
+          count = /^\d+$/.test(cm[1]) ? parseInt(cm[1], 10) : (ACRO_COUNT_WORDS[cm[1]] || 0);
+          before = before.slice(0, cm.index).trim();
+        }
+        var word = before.replace(/(?:으로|로|를|을|이랑|랑)$/, '').trim();
+        word = word.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+        if (!word) return { kind: 'ask' };
+        if (!/^[가-힣]{2,8}$/.test(word)) {
+          var joined = word.replace(/\s+/g, '');
+          if (/^[가-힣]{2,8}$/.test(joined)) word = joined;
+          else return { kind: 'ask' };
+        }
+        return { kind: 'acro', word: word, count: count };
+      }
+
+      var ACRO_BANK = {
+        '가': ['가장 빛나는 순간은 바로 지금이야!', '가볍게 웃고 시작하면 반은 성공!'],
+        '김': ['김치처럼 알싸한 재미가 가득한 하루!', '김밥 한 줄처럼 알찬 오늘을 보내자!', '김서방처럼 든든하게 오늘을 지켜!'],
+        '집': ['집중력 100% 충전 완료!!', '집에 가는 길에도 설레는 일이 생길 거야!', '집 앞 편의점도 부럽지 않은 행복!'],
+        '나': ['나는 오늘도 한 걸음 더 성장 중!', '나라면 할 수 있어, 그거 아니?'],
+        '다': ['다 잘될 거야, 느낌이 좋아!', '다음 계단 한 칸만 더 올라가 보자!'],
+        '라': ['라면처럼 뜨끈한 위로 한 그릇!', '라켓 한 번 휘두르고 기분 전환!'],
+        '마': ['마음먹은 대로 잘 풀리는 하루!', '맛있는 거 먹고 기운 차리자!'],
+        '바': ['바람처럼 가볍게, 기분 좋게 고고!', '바다처럼 넓은 마음으로!'],
+        '사': ['사소한 행운이 자꾸 모여드는 날!', '사랑만큼은 아낌없이 챙겨!'],
+        '아': ['아침 햇살처럼 반짝이는 하루 보내!', '아주 사소한 일에도 행복을 느껴 봐!'],
+        '자': ['자신감 한 스푼 크게 얹어!', '자꾸 웃으면 복이 와요!'],
+        '차': ['차분히 숨 고르고 천천히!', '차 한 잔처럼 여유롭게!'],
+        '카': ['카메라 켜고 오늘의 예쁜 순간 저장!', '카페인 충전 완료, 집중력 상승!'],
+        '타': ['타오르는 열정으로 오늘을 달려!', '타박하지 말고 스스로 칭찬해!'],
+        '파': ['파란 하늘처럼 맑은 기분!', '파도처럼 씩씩하게 밀려와!'],
+        '하': ['하루가 참 빠르지? 오늘도 수고했어!', '하늘만큼 높이 꿈꾸면 돼!'],
+        '거': ['거인의 한 걸음도 작은 한 걸음부터!', '거울 속 자신에게 엄지 척!'],
+        '고': ['고생했어, 오늘의 너를 꼭 안아 줘!', '고민은 짧게, 행동은 길게!'],
+        '기': ['기분 최고로 끌어올리는 하루!', '기억해, 넌 이미 잘하고 있어!'],
+        '꿈': ['꿈꾸던 일이 한 걸음씩 다가와!', '꿈은 크게, 행동은 작게!'],
+        '별': ['별 헤는 밤처럼 설레는 하루!', '별일 아닌 일에도 행복을 찾는 너!'],
+        '달': ['달빛처럼 은은한 행복이 가득!', '달려가자, 바람을 가르며!'],
+        '해': ['해피한 일만 가득하길!', '해치운 오늘, 최고로 멋져!'],
+        '봄': ['봄바람처럼 두근거리는 하루!', '봄눈처럼 소복이 쌓이는 행운!'],
+        '여': ['여유 한 스푼이면 오늘도 괜찮아!', '여기저기 좋은 일이 스며들 거야!'],
+        '이': ['이것도 해내고 저것도 해내는 오늘!', '이렇게 좋은 날엔 웃음이 먼저 나와!', '이 세상에서 제일 소중한 건 바로 너야!'],
+        '박': ['박수 짝짝! 오늘의 너에게 큰 박수!', '박력 있게 시작해 보자, 고고!!'],
+        '최': ['최고의 하루를 만들 준비 됐지?', '최선을 다하면 그게 바로 최고야!'],
+        '정': ['정직하게, 당당하게, 오늘을 즐겨!', '정답은 바로 지금 시작하기!'],
+        '강': ['강력한 추진력으로 오늘을 돌파!', '강변 바람처럼 상쾌하게 출발!'],
+        '조': ['조금만 쉬어 가도 괜찮아, 천천히 가자!', '조심조심보다는 씩씩하게 한 걸음!'],
+        '윤': ['윤기 나는 하루, 반짝반짝 빛나길!', '윤슬처럼 반짝이는 좋은 일이 올 거야!'],
+        '장': ['장점이 백 개도 넘는 너야, 자신감 챙겨!', '장난기 가득한 웃음으로 시작해 볼까!'],
+        '임': ['임무 완료! 오늘의 작은 목표 하나 해냈지?', '임기응변도 실력이야, 유연하게 가자!'],
+        '한': ['한 걸음씩만 가도 어느새 가고 있어!', '한 번쯤은 쉬어 가도 괜찮아!'],
+        '오': ['오늘의 주인공은 바로 너야!', '오늘도 수고 많았어, 진짜 칭찬해!'],
+        '서': ['서툰 날도 성장하는 중이라는 증거!', '서로에게 힘이 되는 하루를 보내자!'],
+        '신': ['신나게 달려 보자, 오늘은 내 날이야!', '신선한 아이디어가 샘솟는 하루!'],
+        '권': ['권리도 행복도 다 챙겨 갈 수 있어!', '권태 같은 건 훌쩍 던져 버리고!'],
+        '황': ['황금 같은 시간을 알차게 써 보자!', '황홀할 만큼 예쁜 노을을 기대해!'],
+        '안': ['안 되는 건 안 되는 거고, 되는 건 되게 만들자!', '안아 줄게, 오늘 좀 힘들었으면 말해!'],
+        '송': ['송아지처럼 퐁퐁 뛰어 노는 기분!', '송글송글 웃음이 솟는 하루!'],
+        '전': ['전혀 걱정 마, 잘 풀릴 거야!', '전진 또 전진, 한 계단 위로!'],
+        '홍': ['홍차 한 잔처럼 따뜻한 여유를 가져 봐!', '홍조가 부드럽게 번지는 행복한 하루!'],
+        '유': ['유쾌함은 최고의 무기야!', '유리처럼 맑은 마음으로 시작해 보자!'],
+        '문': ['문 앞을 열면 새로운 시작이 기다려!', '문득 생각난 행운, 놓치지 마!'],
+        '양': ['양쪽 신발 끈 꼭 묶고 출발!', '양보할 때도 빛나는 멋진 사람!'],
+        '손': ['손에 잡힐 듯 가까운 좋은 일이 생길 거야!', '손잡고 가자, 있잖아 내가 있어!'],
+        '배': ['배부르게 먹고, 기분 좋게 웃자!', '배운 만큼 커지는 너를 응원해!'],
+        '백': ['백점 만점에 백점인 하루!', '백 번 넘어져도 일어나면 그게 답이야!'],
+        '허': ['허물없이 수다 떨고 싶은 기분!', '허둥지둥해도 괜찮아, 달려가고 있으니까!'],
+        '남': ['남몰래 응원하고 있어, 항상!', '남은 시간도 알차게 즐기자!'],
+        '심': ['심호흡 한 번, 그리고 차분히 시작!', '심장이 두근두근 설레는 좋은 일!'],
+        '노': ['노을처럼 눈부시게 빛나는 오늘!', '노력은 절대 배신하지 않아!'],
+        '주': ['주인공처럼 당당하게 오늘을 즐겨!', '주어진 하루를 신나게 즐겨 볼까!'],
+        '구': ['구름처럼 떠다니는 행복한 생각!', '구슬처럼 반짝이는 아이디어가 떠올라!'],
+        '민': ['민첩하게 움직이고 유연하게 생각!', '민망할 게 뭐 있어, 최고로 신나게 가자!'],
+        '진': ['진심은 언제나 통하니까!', '진짜 좋아하는 일에는 행운이 따라와!'],
+        '지': ['지금 이 순간이 가장 젊은 순간이야!', '지치면 쉬고, 쉬면 다시 가자!'],
+        '준': ['준비됐으면 출동! 설레는 일이 기다려!', '준비성 만렙, 오늘도 든든해!'],
+        '현': ['현재 진행형, 잘하는 중이야!', '현명한 선택은 오늘 한 번 더 해 보기!'],
+        '우': ['우주만큼 넓은 가능성이 너에게 있어!', '우리 같이 가면 무섭지 않아!'],
+        '영': ['영원히 기억에 남을 멋진 하루!', '영양 듬뿍, 에너지 듬뿍, 기분 듬뿍!'],
+        '철': ['철저한 계획보다 일단 시작!', '철쭉처럼 화사하게 웃어 봐!'],
+        '수': ['수고했어, 오늘의 너는 이미 충분해!', '수많은 선택지 중 최고를 골라!'],
+        '호': ['호기심을 따라가면 재미가 기다려!', '호탕하게 웃어 봐, 시원하다!'],
+        '훈': ['훈장감! 오늘 하나 해낸 너!', '훈훈한 말 한마디가 오늘을 따뜻하게!'],
+        '원': ['원하는 거라면 자신 있게 외쳐!', '원래 해내는 사람은 시작부터 다르지!'],
+        '빈': ['빈틈없이 완벽할 필요 없어, 너는 충분해!', '빈손이어도 괜찮아, 웃을 수 있으면 최고!'],
+        '찬': ['찬란한 오늘이 시작됐어!', '찬물로 세수하고 상쾌하게 출발!'],
+        '은': ['은은하게 빛나는 너만의 매력!', '은빛 물결처럼 차분한 하루!'],
+        '옥': ['옥처럼 단단하고 고운 마음!', '옥수수처럼 알알이 영그는 하루!'],
+        '만': ['만점을 향해 오늘 한 칸!', '만사형통, 오늘은 다 잘 풀려!'],
+        '석': ['석양처럼 눈부신 하루 보내!', '석기시대보다 훨씬 재밌게 살자!'],
+        '연': ['연이어 좋은 일이 생길 거야!', '연습은 배신하지 않아!'],
+        '솔': ['솔직한 한마디가 관계를 더 가깝게!', '솔솔 부는 바람처럼 기분 좋은 하루!'],
+        '담': ['담아 둘수록 커지는 행복!', '담백하게, 그리고 자신 있게!'],
+        '율': ['율동처럼 리듬 타는 즐거운 하루!', '율칙적으로 챙겨 먹고, 신나게 놀자!']
+      };
+      var ACRO_FALLBACK = [
+        '%S%! 오늘도 신나게 외쳐 볼까!',
+        '%S%~ 부르면 기분 좋아지는 마법의 한마디!',
+        '%S%%JOSA% 시작하는 오늘, 왠지 설레지 않아?',
+        '%S%하고 웃으면 오늘은 내 편!',
+        '%S% 소리 높여 불러 봐, 기분이 확 좋아질걸?'
+      ];
+
+      function hasBatchim(ch) {
+        var code = ch.charCodeAt(0) - 0xAC00;
+        return code >= 0 && code < 11172 && (code % 28) !== 0;
+      }
+
+      function acrosticLine(ch, idx) {
+        var bank = ACRO_BANK[ch];
+        if (bank && bank.length) return bank[idx % bank.length];
+        var tpl = ACRO_FALLBACK[idx % ACRO_FALLBACK.length];
+        return tpl.replace(/%S%/g, ch).replace(/%JOSA%/g, hasBatchim(ch) ? '으로' : '로');
+      }
+
+      function acrosticReply(a) {
+        if (a.kind === 'ask') {
+          return say(
+            'N행시로 지어 드릴게요! “사과 이행시”, “바나나 삼행시”처럼 글자를 알려 주세요.',
+            'N행시 지어 줄게! “사과 이행시”처럼 말해 봐 ㅎㅎ',
+            'N행시 출동 준비 완료!! “바나나 삼행시”처럼 던져 줘!!',
+            'N행시 주제 글자를 알려 주세요. 예: “사과 이행시”'
+          );
+        }
+        var word = a.word;
+        var chars = word.split('');
+        var base = nextCounter('acro');
+        var lines = [];
+        for (var i = 0; i < chars.length; i++) {
+          var line = acrosticLine(chars[i], base + i);
+          lines.push('- **' + chars[i] + '**' + line.slice(1));
+        }
+        var nWord = ACRO_NUM_NAMES[chars.length] || String(chars.length);
+        var kindName = nWord + '행시';
+        var lastCh = chars[chars.length - 1];
+        var josaWord = hasBatchim(lastCh) ? '으로' : '로';
+        var wordParticle = hasBatchim(lastCh) ? '은' : '는';
+        var mismatch = (a.count && a.count !== chars.length) ? ('\n\n(‘' + word + '’' + wordParticle + ' ' + chars.length + '글자라 ' + kindName + '로 지었어요!)') : '';
+        var body = lines.join('\n') + mismatch;
+        return say(
+          '“' + word + '”' + josaWord + ' ' + kindName + ' 지어 봤어요!\n\n' + body,
+          '짜잔! “' + word + '”' + josaWord + ' ' + kindName + '!! ㅎㅎ\n\n' + body,
+          'N행시 드랍!! “' + word + '” ' + kindName + '!! 🎤\n\n' + body,
+          '“' + word + '” ' + kindName + '입니다.\n\n' + body
+        );
+      }
+
+      /* ---------- PWA: offline app (service worker + install) ---------- */
+      var SW_CACHE_VERSION = 'my-ai-v3';
+      var deferredInstallPrompt = null;
+      var swState = 'unknown';
+
+      function pwaSupport() {
+        try {
+          if (typeof navigator === 'undefined' || !navigator.serviceWorker) return false;
+          var loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+          if (!loc || !/^https?:$/.test(loc.protocol)) return false;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function updateOfflineStatus() {
+        if (!offlineStatusText) return;
+        var msg = '';
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          msg = '오프라인 상태예요. 대화·계산·기억하기·게임은 지금도 그대로 동작해요.';
+        } else if (!pwaSupport()) {
+          msg = '오프라인 앱 설치는 https:// 주소에서 지원돼요. 지금 화면에서도 대화·계산·기억은 그대로 저장돼요.';
+        } else if (swState === 'ready') {
+          msg = '오프라인 사용 준비 완료 (캐시 ' + SW_CACHE_VERSION + '). 홈 화면/바탕화면에 설치하면 앱처럼 열려요.';
+        } else if (swState === 'failed') {
+          msg = '오프라인 캐시를 준비하지 못했어요. 인터넷 연결 후 새로고침하면 다시 시도해요.';
+        } else {
+          msg = '오프라인 사용 준비 중… (캐시 ' + SW_CACHE_VERSION + ')';
+        }
+        if (deferredInstallPrompt && swState === 'ready') msg = '앱으로 설치할 수 있어요! ' + msg;
+        offlineStatusText.textContent = msg;
+        if (installAppBtn) installAppBtn.hidden = !deferredInstallPrompt;
+      }
+
+      function setupPwa() {
+        try {
+          if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('beforeinstallprompt', function (e) {
+              try { e.preventDefault(); } catch (e2) { /* ignore */ }
+              deferredInstallPrompt = e;
+              updateOfflineStatus();
+            });
+            window.addEventListener('appinstalled', function () {
+              deferredInstallPrompt = null;
+              toast('앱으로 설치했어요! 이제 홈 화면에서 바로 열 수 있어요.');
+              updateOfflineStatus();
+            });
+            window.addEventListener('online', updateOfflineStatus);
+            window.addEventListener('offline', updateOfflineStatus);
+          }
+          if (pwaSupport()) {
+            navigator.serviceWorker.register('./sw.js').then(function () {
+              swState = 'ready';
+              updateOfflineStatus();
+            }, function () {
+              swState = 'failed';
+              updateOfflineStatus();
+            });
+            if (navigator.serviceWorker.ready && typeof navigator.serviceWorker.ready.then === 'function') {
+              navigator.serviceWorker.ready.then(function () {
+                swState = 'ready';
+                updateOfflineStatus();
+              });
+            }
+          } else {
+            swState = 'unsupported';
+          }
+        } catch (e) {
+          swState = 'unsupported';
+        }
+        updateOfflineStatus();
       }
 
       /* ---------- Mini games & interactive play ---------- */
@@ -4837,13 +5729,37 @@
           title: '축하 메시지',
           formal: '[이름]님, [축하할 일]을 진심으로 축하드립니다! 그동안의 노력이 큰 결실을 맺었네요. 앞으로도 하시는 일 모두 잘되시길 바랍니다.',
           casual: '[이름]아, [축하할 일] 진짜 축하해!! 🎉 그동안 고생 많았어. 앞으로도 즐겁게 해 보자 ㅎㅎ'
+        },
+        refuse: {
+          title: '정중한 거절 답장',
+          formal: '안녕하세요, [상대 이름]님. 먼저 [제안/부탁] 이야기를 꺼내 주셔서 진심으로 감사합니다. 아쉽게도 [일정/사정]이 맞지 않아 이번에는 함께하기 어려울 것 같습니다. 좋은 뜻으로 말씀해 주셨는데 정중히 사양하게 되어 정말 죄송합니다. 다음에 좋은 기회가 있으면 꼭 함께하고 싶습니다.',
+          casual: '[상대 이름]아, [제안] 얘기해 줘서 고마워! 근데 그날 [일정]이 도저히 안 돼서 이번엔 못 갈 것 같아 ㅠㅠ 미안해! 다음에 꼭 보자!'
+        },
+        postpone: {
+          title: '약속 미루는 답장',
+          formal: '안녕하세요, [상대 이름]님. 오늘 [약속]으로 만나기로 했는데, 갑작스러운 [사정]이 생겨 부득이하게 일정을 미뤄야 할 것 같습니다. 미리 알려드리지 못해 정말 죄송합니다. [대체 날짜/시간]으로 다시 잡을 수 있을까요? 불편을 드려 다시 한번 사과드립니다.',
+          casual: '[상대 이름]아, 오늘 약속 있는데 미안하게 됐어 ㅠㅠ 갑자기 [사정]이 생겨서 [대체 날짜]로 미룰 수 있을까? 갑자기 말해서 진짜 미안해! 다음에 맛있는 거 사 줄게!'
+        },
+        invite: {
+          title: '모임·약속 제안 메시지',
+          formal: '안녕하세요, [상대 이름]님. [날짜/시간]에 [장소]에서 [모임/약속]을 하려고 합니다. 바쁘시겠지만 시간 되시면 함께해 주시면 좋겠습니다. 참석 가능하신지 편하게 알려 주세요.',
+          casual: '[상대 이름]아, [날짜]에 [장소]에서 [모임] 하려고 하는데 시간 돼? 같이 가면 재밌을 것 같아! 편하게 답해 줘 ㅎㅎ'
+        },
+        comfort: {
+          title: '위로·응원 메시지',
+          formal: '[상대 이름]님, [힘든 일]로 마음이 많이 힘드셨겠어요. 곁에서 큰 도움이 되어 드리진 못해도 마음만큼은 항상 함께하고 있습니다. 힘내시고 필요하면 언제든 연락 주세요.',
+          casual: '[상대 이름]아, [힘든 일] 진짜 힘들었겠다 ㅠㅠ 혼자 견디지 말고 언제든 연락해! 내가 늘 응원하고 있어 ㅎㅎ'
         }
       };
 
       function detectWritingKind(text, compact) {
         if (/존댓말|높임말|반말/.test(compact) && /바꿔|변환|고쳐|말해|로\s*$/.test(compact + text.slice(-1))) return 'tone';
-        var asks = /메시지|문구|문자|카톡|글|편지|인사|한마디|멘트|써|작성|알려|추천|보내/.test(compact) || /써줘|보여줘/.test(compact);
+        var asks = /메시지|문구|문자|카톡|답장|글|편지|인사|한마디|멘트|써|작성|알려|추천|보내|제안/.test(compact) || /써줘|보여줘/.test(compact);
         if (!asks) return '';
+        if (/(?:약속|만남|모임|일정|데이트).{0,14}(?:미루|미뤄|미룰|연기|다시\s*잡|늦춰)|(?:미루|미뤄|연기)\s*(?:는|는\s*)?(?:카톡|문자|메시지|답장)/.test(compact)) return 'postpone';
+        if (/거절|사양|안\s*된다고|못\s*간다고|못\s*간다|안\s*간다고|거부/.test(compact)) return 'refuse';
+        if (/초대|약속\s*잡|모임\s*제안|같이\s*가자|같이\s*먹자/.test(compact)) return 'invite';
+        if (/위로|토닥|힘내라고|힘들어하는|슬퍼하는/.test(compact)) return 'comfort';
         if (/사과|미안하|잘못했/.test(compact)) return 'apology';
         if (/감사|고맙/.test(compact)) return 'thanks';
         if (/부탁|도와달|도와줄/.test(compact)) return 'request';
@@ -4866,7 +5782,13 @@
         var intro = tone === 'hype'
           ? '짜잔!! ' + tpl.title + ' 바로 써먹을 수 있게 준비했어!!'
           : (tone === 'friend' ? tpl.title + ' 두 가지 버전 준비했어 ㅎㅎ' : (tone === 'study' ? tpl.title + ' 두 가지 버전입니다. 상황과 상대에 맞게 고쳐 쓰세요.' : tpl.title + ' 두 가지 버전입니다. 상황에 맞게 고쳐 써 주세요.'));
-        var out = intro + '\n\n[정중한 버전]\n' + tpl.formal + '\n\n[짧은 카톡 버전]\n' + tpl.casual + '\n\n[상대 이름], [상황]만 바꿔서 보내면 돼요.';
+        var formalFirst = !/친구|동기|동생|후배|가족|연인|애인|남친|여친|편하게|친하게|반말/.test(compact);
+        var formalBlock = '[정중한 버전]\n' + tpl.formal;
+        var casualBlock = '[짧은 카톡 버전]\n' + tpl.casual;
+        var bodyTxt = formalFirst ? (formalBlock + '\n\n' + casualBlock) : (casualBlock + '\n\n' + formalBlock);
+        var out = intro + '\n\n' + bodyTxt + '\n\n[상대 이름], [상황]만 바꿔서 보내면 돼요.';
+        if (formalFirst && /정중|격식|상사|선생|교수|회사|비즈니스|공식/.test(compact)) out = intro + ' (정중한 버전 먼저!)\n\n' + bodyTxt + '\n\n[상대 이름], [상황]만 바꿔서 보내면 돼요.';
+        if (!formalFirst) out = intro + ' (친구·가까운 사이 버전 먼저!)\n\n' + bodyTxt + '\n\n[상대 이름], [상황]만 바꿔서 보내면 돼요.';
         if (tone === 'friend') out = out.replace('보내면 돼요.', '보내면 돼 ㅎㅎ');
         if (tone === 'study') out = out.replace('보내면 돼요.', '보내면 됩니다.');
         if (tone === 'hype') out = out.replace('보내면 돼요.', '바로 보내!!');
@@ -5069,12 +5991,27 @@
         return out;
       }
 
+      function stripMemoryTerms(s) {
+        if (!memory) return s;
+        var terms = [];
+        if (memory.name) terms.push(memory.name);
+        var i;
+        for (i = 0; i < memory.likes.length && i < MEMORY_LIMIT_LIKES; i++) terms.push(memory.likes[i]);
+        for (i = 0; i < memory.dislikes.length && i < MEMORY_LIMIT_LIKES; i++) terms.push(memory.dislikes[i]);
+        for (i = 0; i < memory.facts.length && i < MEMORY_LIMIT_FACTS; i++) terms.push(memory.facts[i]);
+        var out = s;
+        for (var t = 0; t < terms.length; t++) {
+          var term = String(terms[t] || '').trim();
+          if (term.length < 2) continue;
+          if (out.indexOf(term) >= 0) out = out.split(term).join(' ');
+        }
+        return out.replace(/\s+/g, ' ').trim();
+      }
+
       function sanitizeWikiQuery(q) {
         var s = String(q || '').replace(/\s+/g, ' ').trim();
         s = s.replace(/^[\"'“”‘’]+|[\"'“”‘’]+$/g, '');
-        if (memory && memory.name && memory.name.length >= 2) {
-          s = s.split(memory.name).join(' ').replace(/\s+/g, ' ').trim();
-        }
+        s = stripMemoryTerms(s);
         if (/\d{2,4}\s*[-. ]\s*\d{3,4}\s*[-. ]\s*\d{4}|@|https?:\/\//.test(s)) return '';
         if (/[<>{}[\]\\|^~`"']/.test(s)) return '';
         s = s.replace(/^(?:나의|내|제|저의)\s+/, '');
@@ -5503,7 +6440,8 @@
       }
 
       function memoryIntentProbe(text, compact) {
-        if (/기억|잊어|지워|삭제|메모|기록해|좋아해|좋아하는|내이름|제이름|나의이름|이름은|이름이|이라고|라고|불러줘|불러|생일|취미|배운|가르친|나에대해|내정보|좋아하는거|좋아하는것/.test(compact)) return true;
+        if (/기억|잊어|지워|삭제|메모|기록해|좋아해|좋아하는|싫어해|싫어하는|못\s*먹|내이름|제이름|나의이름|이름은|이름이|이라고|라고|불러줘|불러|생일|취미|배운|가르친|나에대해|내정보|좋아하는거|좋아하는것/.test(compact)) return true;
+        if (/^(?:나는|난|저는|전)\s*[가-힣A-Za-z]{1,12}\s*(?:이야|야|이에요|예요|입니다|이당|임)[.!~]*$/.test(text.trim())) return true;
         if (/라고\s*불러|이라고\s*불러|이라는\s*뜻|라고\s*해줘/.test(text)) return true;
         return false;
       }
@@ -5543,6 +6481,12 @@
         var convV = parseConvert(text);
         var dcV = parseDateCalc(text, new Date());
         var fuKind = followUpKind(text, compact);
+        var fcV = parseFollowCalc(text);
+        var bmiV = parseBmi(text);
+        var upV = parseUnitPrice(text);
+        var npV = parseNetPay(text);
+        var tcV = parseTimeCalc(text, new Date());
+        var acV = parseAcrostic(text);
 
         var items = [];
         function add(id, score, fn) {
@@ -5577,14 +6521,43 @@
 
         add('followUp', fuKind ? 2350 : 0, function () { return runFollowUp(fuKind, text, compact); });
 
+        add('followCalc', fcV ? 2268 : 0, function () {
+          var f = parseFollowCalc(text);
+          if (!f) return null;
+          setMeta('calc', '연속 계산', []);
+          if (f.kind === 'follow' && typeof f.result === 'number' && isFinite(f.result)) rememberCalc(f.result, f.op + ' ' + f.operand);
+          return followCalcReply(f);
+        });
+
+        add('bmi', bmiV ? 2262 : 0, function () {
+          setMeta('health', 'BMI', []);
+          return bmiReply(bmiV);
+        });
+
+        add('unitPrice', upV ? 2258 : 0, function () {
+          setMeta('calc', '단가 비교', []);
+          return unitPriceReply(upV);
+        });
+
         add('dutch', calcV && calcV.kind === 'dutch' ? 2250 : 0, function () {
           setMeta('calc', '더치페이', []);
+          rememberCalc(calcResultValue(calcV), '더치페이');
           return calcReply(calcV);
+        });
+
+        add('netPay', npV ? 2245 : 0, function () {
+          setMeta('calc', '실수령액 어림', []);
+          return netPayReply(npV);
         });
 
         add('convert', convV ? 2230 : 0, function () {
           setMeta('convert', UNIT_NAMES[convV.from] ? (UNIT_NAMES[convV.from] + '→' + (UNIT_NAMES[convV.to] || convV.to)) : '단위변환', []);
           return convertReply(convV);
+        });
+
+        add('timeCalc', tcV ? 2228 : 0, function () {
+          setMeta('calc', '시간 계산', []);
+          return timeCalcReply(tcV);
         });
 
         add('dateCalc', dcV ? 2220 : 0, function () {
@@ -5594,6 +6567,7 @@
 
         add('calc', calcV ? 2200 : 0, function () {
           setMeta('calc', '계산', []);
+          rememberCalc(calcResultValue(calcV), calcV.expr || calcV.kind || '계산');
           return calcReply(calcV);
         });
 
@@ -5603,6 +6577,11 @@
 
         add('spell', /다듬|고쳐|교정|첨삭|맞춤법|자연스럽게|매끄럽게|틀린|맞게고쳐|맞게\s*고쳐|맞는지|점검/.test(text) ? 2150 : 0, function () {
           return tryPolish(text);
+        });
+
+        add('acrostic', acV ? 2168 : 0, function () {
+          setMeta('writing', 'N행시', []);
+          return acrosticReply(acV);
         });
 
         add('writing', writingProbe(text, compact) ? 2140 : 0, function () {
@@ -6227,6 +7206,7 @@
           setKeyStatus('', '키가 아직 연결되지 않았어요. 키 없이도 내장 AI와 대화할 수 있어요.');
         }
         showOverlay(settingsOverlay);
+        updateOfflineStatus();
         if (focusKey) {
           setTimeout(function () {
             try {
@@ -6838,6 +7818,25 @@
           }
         });
 
+        /* offline app install */
+        if (installAppBtn) {
+          installAppBtn.addEventListener('click', function () {
+            if (!deferredInstallPrompt) {
+              toast('브라우저 메뉴의 “홈 화면에 추가”로도 앱처럼 설치할 수 있어요.');
+              return;
+            }
+            var dp = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            try {
+              dp.prompt();
+              if (dp.userChoice && typeof dp.userChoice.then === 'function') {
+                dp.userChoice.then(function () { updateOfflineStatus(); });
+              }
+            } catch (e) { /* ignore */ }
+            updateOfflineStatus();
+          });
+        }
+
         /* sessions sheet */
         sessionList.addEventListener('click', function (e) {
           var btn = closestAttr(e.target, 'data-action');
@@ -6912,6 +7911,7 @@
         updateChrome();
         renderMessages();
         autoResize();
+        setupPwa();
       }
 
       init();

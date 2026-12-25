@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "마이 AI",
+  "short_name": "마이 AI",
+  "description": "키 없이 바로 대화하는 무료 내장 AI와 무료 Gemini API 키를 함께 쓰는 나만의 AI 채팅 사이트",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
