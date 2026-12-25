@@ -4169,6 +4169,13 @@
         return null;
       }
 
+      function numJosa(n, noB, withB) {
+        var s = String(Math.abs(Math.floor(Number(n) || 0)));
+        var d = s.charAt(s.length - 1);
+        /* 0=영, 3=삼, 6=육 은 받침이 있어 '으로/을' */
+        return (d === '0' || d === '3' || d === '6') ? withB : noB;
+      }
+
       function followCalcReply(f) {
         var baseStr = fmtNum(f.base);
         if (f.kind === 'followZero') {
@@ -4183,21 +4190,23 @@
         if (f.op === 'add' || f.op === 'sub') {
           var add = f.op === 'add';
           var expr = baseStr + (add ? ' + ' : ' - ') + fmtNum(f.operand) + ' = ' + resStr;
+          var opWord = numJosa(f.operand, '를', '을') + ' ' + (add ? '더하면' : '빼면');
           return say(
-            '방금 계산한 **' + baseStr + '**' + (add ? '에 ' : '에서 ') + fmtNum(f.operand) + '을 ' + (add ? '더하면' : '빼면') + ' **' + resStr + '**이에요. (' + expr + ')',
+            '방금 계산한 **' + baseStr + '**' + (add ? '에 ' : '에서 ') + fmtNum(f.operand) + opWord + ' **' + resStr + '**이에요. (' + expr + ')',
             '방금 값 ' + baseStr + (add ? '에 ' : '에서 ') + fmtNum(f.operand) + (add ? ' 더하면 ' : ' 빼면 ') + '**' + resStr + '**이야!',
             '연속 계산!! ' + baseStr + (add ? ' + ' : ' - ') + fmtNum(f.operand) + ' = **' + resStr + '**!!',
-            '직전 결과 ' + baseStr + '에서 ' + fmtNum(f.operand) + '을 ' + (add ? '더하면' : '빼면') + ' ' + resStr + '입니다. (' + expr + ')'
+            '직전 결과 ' + baseStr + '에서 ' + fmtNum(f.operand) + opWord + ' ' + resStr + '입니다. (' + expr + ')'
           );
         }
         if (f.op === 'mul' || f.op === 'div') {
           var mul = f.op === 'mul';
           var expr2 = baseStr + (mul ? ' × ' : ' ÷ ') + fmtNum(f.operand) + ' = ' + resStr;
+          var mdWord = mul ? (numJosa(f.operand, '를', '을') + ' 곱하면 ') : (numJosa(f.operand, '로', '으로') + ' 나누면 ');
           return say(
-            '방금 계산한 **' + baseStr + '**' + (mul ? '에 ' : '을 ') + fmtNum(f.operand) + (mul ? '을 곱하면 ' : '으로 나누면 ') + '**' + resStr + '**이에요. (' + expr2 + ')',
+            '방금 계산한 **' + baseStr + '**' + (mul ? '에 ' : '을 ') + fmtNum(f.operand) + mdWord + '**' + resStr + '**이에요. (' + expr2 + ')',
             '방금 값 ' + baseStr + (mul ? ' 곱하기 ' : ' 나누기 ') + fmtNum(f.operand) + ' = **' + resStr + '**!!',
             '연속 계산!! ' + expr2 + '!!',
-            '직전 결과 ' + baseStr + '을 ' + fmtNum(f.operand) + (mul ? '로 곱하면 ' : '으로 나누면 ') + resStr + '입니다. (' + expr2 + ')'
+            '직전 결과 ' + baseStr + '을 ' + fmtNum(f.operand) + (mul ? (numJosa(f.operand, '를', '을') + ' 곱하면 ') : (numJosa(f.operand, '로', '으로') + ' 나누면 ')) + resStr + '입니다. (' + expr2 + ')'
           );
         }
         if (f.op === 'discount' || f.op === 'increase') {
