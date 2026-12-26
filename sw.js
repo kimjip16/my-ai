@@ -5,7 +5,7 @@
  *   (오프라인에서 외부 요청이 실패해도 respondWith를 쓰지 않으므로 페이지가 멈추지 않아요)
  * - Service Worker를 지원하지 않는 환경(file:// 등)에서는 등록 코드가 조용히 건너뛰어요.
  */
-var CACHE_NAME = 'my-ai-v3';
+var CACHE_NAME = 'my-ai-v4';
 var CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', function (event) {
