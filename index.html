@@ -653,6 +653,146 @@
       border-color: var(--text-muted);
     }
 
+    /* v6: inline timer card */
+    .timer-card {
+      width: 88%;
+      max-width: 88%;
+      margin-top: 8px;
+      padding: 14px 16px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .timer-card.done {
+      border-color: var(--success);
+    }
+
+    .timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .timer-title {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .timer-state {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .timer-card.done .timer-state {
+      color: var(--success);
+    }
+
+    .timer-time {
+      margin-top: 4px;
+      font-size: 34px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .timer-bar-wrap {
+      height: 5px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.4s linear;
+    }
+
+    .timer-card.done .timer-bar {
+      background: var(--success);
+    }
+
+    .timer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .timer-btn {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .timer-btn:hover {
+      background: var(--soft);
+    }
+
+    .timer-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .timer-btn.primary:hover {
+      opacity: 0.9;
+      background: var(--accent);
+    }
+
+    /* v6: timer completion banner */
+    .timer-banner {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 16px 6px;
+      padding: 10px 12px 10px 14px;
+      border: 1px solid var(--success);
+      border-radius: 14px;
+      background: var(--surface);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .timer-banner-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    .timer-banner-btn {
+      flex: 0 0 auto;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
     .bubble.error {
       width: 100%;
       max-width: 100%;
@@ -1409,11 +1549,19 @@
           <button type="button" class="chip" data-suggest="여행 영어">여행 영어</button>
           <button type="button" class="chip" data-suggest="TypeError: Cannot read properties of undefined (reading 'map')">오류 메시지 해석</button>
           <button type="button" class="chip" data-suggest="핵심만 정리해 줘: 새 프로젝트 일정은 다음 달 10일까지다. 디자인 시안은 이번 주 금요일까지 제출해야 한다. 테스트는 다음 주 화요일에 시작한다. 예산은 지난달보다 10퍼센트 줄였다.">요약·체크리스트</button>
+          <button type="button" class="chip" data-suggest="OX 퀴즈">OX 상식 퀴즈</button>
+          <button type="button" class="chip" data-suggest="영어 단어 퀴즈">영어 단어 퀴즈</button>
+          <button type="button" class="chip" data-suggest="25분 타이머">25분 타이머</button>
         </div>
         <p class="empty-note" id="emptyNote">키 없이 내장 AI와 바로 대화해요. “배워: 질문 => 답변”으로 가르칠 수도 있어요.</p>
       </div>
       <div class="messages" id="messageList" hidden></div>
     </main>
+
+    <div class="timer-banner" id="timerBanner" role="alert" hidden>
+      <span class="timer-banner-text" id="timerBannerText">타이머가 끝났어요!</span>
+      <button type="button" class="timer-banner-btn" id="timerBannerClose">확인</button>
+    </div>
 
     <footer class="composer-wrap">
       <div class="composer-box">
@@ -1468,6 +1616,15 @@
           <span class="hint">내장 사전에 없는 인물·개념은 한국어·영어 위키백과에 <b>추출한 검색어만</b> 보내 요약을 찾아요. 대화 내용·개인정보는 보내지 않으며, 끄면 외부 검색 없이 내장 지식만 씁니다.</span>
         </div>
         <button type="button" class="switch on" id="wikiToggle" role="switch" aria-checked="true" aria-labelledby="wikiToggleLabel"><span class="switch-knob" aria-hidden="true"></span></button>
+      </div>
+
+      <p class="sec-title">타이머 알림</p>
+      <div class="toggle-row">
+        <div class="toggle-text">
+          <span class="toggle-label" id="timerSoundToggleLabel">타이머 종료 알림음</span>
+          <span class="hint">타이머가 끝나면 짧은 비프음과 진동(지원 기기)으로 알려 줘요. 화면 알림 배너는 항상 표시돼요.</span>
+        </div>
+        <button type="button" class="switch on" id="timerSoundToggle" role="switch" aria-checked="true" aria-labelledby="timerSoundToggleLabel"><span class="switch-knob" aria-hidden="true"></span></button>
       </div>
 
       <p class="sec-title">오프라인 앱</p>
@@ -1606,6 +1763,7 @@
         personaPrompt: PRESETS[0].prompt,
         responseMode: 'auto',
         wikiSearch: true,
+        timerSound: true,
         model: DEFAULT_MODEL,
         customModel: '',
         apiKey: ''
@@ -1666,6 +1824,10 @@
       var toastEl = document.getElementById('toast');
       var offlineStatusText = document.getElementById('offlineStatusText');
       var installAppBtn = document.getElementById('installAppBtn');
+      var timerBanner = document.getElementById('timerBanner');
+      var timerBannerText = document.getElementById('timerBannerText');
+      var timerBannerClose = document.getElementById('timerBannerClose');
+      var timerSoundToggle = document.getElementById('timerSoundToggle');
 
       var overlays = [settingsOverlay, sessionsOverlay, confirmOverlay];
 
@@ -1677,6 +1839,7 @@
       var settingsPersonaId = '';
       var settingsMode = 'auto';
       var settingsWikiSearch = true;
+      var settingsTimerSound = true;
       var confirmCb = null;
       var toastTimer = null;
       var memory = null;
@@ -1857,6 +2020,7 @@
           personaPrompt: cleanStr(c.personaPrompt, '', 2000),
           responseMode: validMode(cleanStr(c.responseMode, 'auto', 10)),
           wikiSearch: c.wikiSearch === false ? false : true,
+          timerSound: c.timerSound === false ? false : true,
           model: cleanStr(c.model, DEFAULT_MODEL, 80),
           customModel: cleanStr(c.customModel, '', 80),
           apiKey: cleanStr(c.apiKey, '', 200)
@@ -1915,11 +2079,11 @@
                 if (typeof m.text !== 'string') continue;
                 var chips = [];
                 if (Object.prototype.toString.call(m.chips) === '[object Array]') {
-                  for (var ch = 0; ch < m.chips.length && chips.length < 3; ch++) {
+                  for (var ch = 0; ch < m.chips.length && chips.length < 6; ch++) {
                     var chip = m.chips[ch];
                     if (!chip || typeof chip !== 'object') continue;
-                    var chipL = typeof chip.l === 'string' ? chip.l.slice(0, 14) : '';
-                    var chipQ = typeof chip.q === 'string' ? chip.q.slice(0, 60) : '';
+                    var chipL = typeof chip.l === 'string' ? chip.l.slice(0, 24) : '';
+                    var chipQ = typeof chip.q === 'string' ? chip.q.slice(0, 80) : '';
                     if (chipL && chipQ) chips.push({ l: chipL, q: chipQ });
                   }
                 }
@@ -2051,7 +2215,7 @@
       var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
       var TEACH_RE = /^(?:배워|배워\s*줘|배워\s*봐|외워|외워\s*줘|가르쳐|가르쳐\s*줘|가르켜|등록해|등록\s*해)\s*[:：]?\s*([\s\S]{1,120}?)\s*(?:=>|->|→|⇒|=)\s*([\s\S]{1,600})$/;
 
-      var COUNTER_KEYS = ['fb', 'joke', 'quiz', 'tip', 'cheer', 'menu', 'fortune', 'pick', 'dice', 'coin', 'chain', 'choseong', 'rps', 'twenty', 'acro'];
+      var COUNTER_KEYS = ['fb', 'joke', 'quiz', 'tip', 'cheer', 'menu', 'fortune', 'pick', 'dice', 'coin', 'chain', 'choseong', 'rps', 'twenty', 'acro', 'enquiz', 'capital', 'idiom', 'ox']; 
       var CONTEXT_LIMIT = 10;
 
       function emptyMemory() {
@@ -2069,6 +2233,8 @@
           lastBmi: null,
           lastAcro: '',
           lastDoc: '',
+          quizStats: { enquiz: { played: 0, correct: 0, bestStreak: 0 }, capitalquiz: { played: 0, correct: 0, bestStreak: 0 }, idiomquiz: { played: 0, correct: 0, bestStreak: 0 }, oxquiz: { played: 0, correct: 0, bestStreak: 0 } },
+          timer: null,
           todo: null,
           counters: counters,
           context: { cat: '', topic: '', list: [], answer: '', question: '', wikiTitle: '', wikiLang: '' },
@@ -2142,7 +2308,47 @@
         if (type === 'rps') {
           return { type: 'rps' };
         }
+        if (quizIsType(type)) {
+          var qAns = cleanStr(g.answer, '', 40);
+          var qOpts = cleanStrList(g.options, 4, 40);
+          if (!qAns || qOpts.length < 2 || qOpts.indexOf(qAns) < 0) return null;
+          return {
+            type: type,
+            qIndex: cleanInt(g.qIndex, 0, 500, 0),
+            qKind: cleanStr(g.qKind, '', 12),
+            prompt: cleanStr(g.prompt, '', 220),
+            answer: qAns,
+            options: qOpts,
+            hint: cleanStr(g.hint, '', 200),
+            explain: cleanStr(g.explain, '', 320),
+            asked: cleanInt(g.asked, 1, 100000, 1),
+            correct: cleanInt(g.correct, 0, 100000, 0),
+            streak: cleanInt(g.streak, 0, 100000, 0),
+            hintsUsed: cleanInt(g.hintsUsed, 0, 10, 0),
+            answered: g.answered === true
+          };
+        }
         return null;
+      }
+
+      function cleanQuizCount(v) {
+        if (typeof v !== 'number' || !isFinite(v) || v < 0) return 0;
+        return Math.min(100000, Math.floor(v));
+      }
+
+      function cleanQuizStats(v) {
+        var out = {};
+        for (var i = 0; i < QUIZ_TYPE_LIST.length; i++) {
+          var t = QUIZ_TYPE_LIST[i];
+          var src = (v && typeof v === 'object' && v[t] && typeof v[t] === 'object') ? v[t] : {};
+          out[t] = {
+            played: cleanQuizCount(src.played),
+            correct: cleanQuizCount(src.correct),
+            bestStreak: cleanQuizCount(src.bestStreak)
+          };
+          if (out[t].correct > out[t].played) out[t].correct = out[t].played;
+        }
+        return out;
       }
 
       function loadMemory() {
@@ -2217,6 +2423,8 @@
           m.rps.d = cleanInt(d.rps.d, 0, 100000, 0);
         }
         m.game = cleanGame(d.game);
+        m.quizStats = cleanQuizStats(d.quizStats);
+        m.timer = cleanTimer(d.timer);
         memory = m;
       }
 
@@ -2972,10 +3180,10 @@
 
       function capabilityReply() {
         return say(
-          '지금 내장 AI 모드로 할 수 있는 것들이에요.\n- 인사·대화, 기분·고민 들어주기, 오늘의 운세\n- 계산·단위변환·더치페이·디데이·만 나이 (“123*45 얼마야”, “30평은 몇 제곱미터?”, “12만원 4명 더치페이”, “크리스마스까지 며칠”)\n- 연속 계산(“거기에 500 더하면?”, “거기서 10% 할인”), BMI(“키 175 몸무게 70 BMI”), 단가 비교(“500ml 2000원 vs 1.5L 4500원 뭐가 싸?”), 실수령액 어림(“월급 300만원 실수령”), 시간 계산(“오후 3시 20분에 45분 더하면”)\n- 오늘 날짜·요일·시간 확인\n- 점심·저녁·간식 메뉴 추천, 공부·집중 팁\n- 상식·백과사전 335주제 + 한국어 위키백과 실시간 검색 (“아인슈타인 누구야?”)\n- 게임: 끝말잇기, 업다운, 스무고개, 초성 퀴즈, 가위바위보, 주사위·동전·랜덤 뽑기\n- 맞춤법 점검, 글쓰기 템플릿(사과문·감사·부탁·축하·거절·약속 미루기·존댓말 변환), N행시(“사과 이행시”)\n- 코딩 기초·실전 예제(JS·Python·CSS·SQL·Git)와 오류 메시지 해석 (“TypeError: Cannot read properties of undefined”)\n- 영어 회화 패턴·상황별 표현(“여행 영어”, “Could you ~?”)과 미니 사전\n- 긴 글 요약·핵심 정리·체크리스트 변환(“요약해 줘: …”, “체크리스트로 만들어 줘: …”)\n- “내 이름은 OO야”, “나는 OO야”, “나 OO 좋아해”, “OO 싫어해” 같은 기억하기 + “기억 보여줘”\n- “배워: 질문 => 답변”으로 직접 가르치기\n\n더 자유로운 답변이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요.',
-          '내가 지금 해 줄 수 있는 거! 인사·수다, 기분 들어주기, 계산(“123*45 얼마야”), 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산, 단위변환·더치페이·디데이, 날짜·시간, 메뉴 추천·공부 팁, 상식 335주제와 위키백과 검색, 끝말잇기·업다운·스무고개·초성퀴즈·가위바위보·랜덤 뽑기, 맞춤법·글쓰기 템플릿·N행시, 코딩 기초·실전 예제와 오류 해석, 영어 회화 패턴과 미니 사전, 긴 글 요약·체크리스트 변환, 기억하기(“내 이름은 OO야”, “나 OO 좋아해”), “배워: 질문 => 답변”으로 가르치기까지 ㅎㅎ 더 똑똑한 답이 필요하면 설정에서 무료 Gemini 키 연결해 봐!',
-          '내장 AI 모드 풀가동 목록!!\n- 계산·단위변환·더치페이·디데이 (“123*45 얼마야”, “12만원 4명 더치페이”)\n- 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산\n- 날짜·요일·시간\n- 메뉴 추천·공부 팁\n- 상식 백과사전 + 위키백과 검색\n- 끝말잇기·업다운·스무고개·초성퀴즈·가위바위보·주사위·랜덤 뽑기·오늘의 운세\n- 맞춤법·글쓰기 템플릿·N행시·코딩 실전 예제·오류 메시지 해석·영어 회화 패턴·요약·체크리스트 변환\n- 기억하기: “내 이름은 OO야”, “나 OO 좋아해”, “OO 싫어해”\n- 직접 가르치기: “배워: 질문 => 답변”\n더 깊은 질문은 설정에서 무료 Gemini 키로!!',
-          '내장 AI 모드에서 도와드릴 수 있는 것들입니다. 인사와 대화, 계산(예: “123*45 얼마야”), 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산, 단위 변환·더치페이·디데이·만 나이, 날짜·요일·시간, 메뉴 추천, 공부·집중 팁, 335주제의 내장 백과사전과 위키백과 검색, 미니게임(끝말잇기·업다운·스무고개·초성 퀴즈·가위바위보), 맞춤법 점검과 글쓰기 템플릿·N행시, 코딩 기초·실전 예제와 오류 메시지 해석, 영어 회화 패턴·미니 사전, 긴 글 요약·체크리스트 변환, 이름·좋아하는 것·싫어하는 것 기억하기, “배워: 질문 => 답변”으로 가르치기예요. 더 깊은 설명은 설정에서 무료 Gemini API 키를 연결하면 받을 수 있어요.'
+          '지금 내장 AI 모드로 할 수 있는 것들이에요.\n- 인사·대화, 기분·고민 들어주기, 오늘의 운세\n- 계산·단위변환·더치페이·디데이·만 나이 (“123*45 얼마야”, “30평은 몇 제곱미터?”, “12만원 4명 더치페이”, “크리스마스까지 며칠”)\n- 연속 계산(“거기에 500 더하면?”, “거기서 10% 할인”), BMI(“키 175 몸무게 70 BMI”), 단가 비교(“500ml 2000원 vs 1.5L 4500원 뭐가 싸?”), 실수령액 어림(“월급 300만원 실수령”), 시간 계산(“오후 3시 20분에 45분 더하면”)\n- 오늘 날짜·요일·시간 확인\n- 점심·저녁·간식 메뉴 추천, 공부·집중 팁\n- 상식·백과사전 335주제 + 한국어 위키백과 실시간 검색 (“아인슈타인 누구야?”)\n- 게임: 끝말잇기, 업다운, 스무고개, 초성 퀴즈, 영어 단어 퀴즈, 수도 퀴즈, 사자성어 퀴즈, OX 상식 퀴즈, 가위바위보, 주사위·동전·랜덤 뽑기\n- 집중 타이머·뽀모도로: “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작”, “타이머 멈춰”\n- 맞춤법 점검, 글쓰기 템플릿(사과문·감사·부탁·축하·거절·약속 미루기·존댓말 변환), N행시(“사과 이행시”)\n- 코딩 기초·실전 예제(JS·Python·CSS·SQL·Git)와 오류 메시지 해석 (“TypeError: Cannot read properties of undefined”)\n- 영어 회화 패턴·상황별 표현(“여행 영어”, “Could you ~?”)과 미니 사전\n- 긴 글 요약·핵심 정리·체크리스트 변환(“요약해 줘: …”, “체크리스트로 만들어 줘: …”)\n- “내 이름은 OO야”, “나는 OO야”, “나 OO 좋아해”, “OO 싫어해” 같은 기억하기 + “기억 보여줘”\n- “배워: 질문 => 답변”으로 직접 가르치기\n\n더 자유로운 답변이 필요하면 설정에서 무료 Gemini API 키를 연결해 보세요.',
+          '내가 지금 해 줄 수 있는 거! 인사·수다, 기분 들어주기, 계산(“123*45 얼마야”), 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산, 단위변환·더치페이·디데이, 날짜·시간, 메뉴 추천·공부 팁, 상식 335주제와 위키백과 검색, 끝말잇기·업다운·스무고개·초성퀴즈·영어 단어 퀴즈·수도 퀴즈·사자성어 퀴즈·OX 퀴즈·가위바위보·랜덤 뽑기, 집중 타이머·뽀모도로(“25분 타이머”, “뽀모도로 시작”), 맞춤법·글쓰기 템플릿·N행시, 코딩 기초·실전 예제와 오류 해석, 영어 회화 패턴과 미니 사전, 긴 글 요약·체크리스트 변환, 기억하기(“내 이름은 OO야”, “나 OO 좋아해”), “배워: 질문 => 답변”으로 가르치기까지 ㅎㅎ 더 똑똑한 답이 필요하면 설정에서 무료 Gemini 키 연결해 봐!',
+          '내장 AI 모드 풀가동 목록!!\n- 계산·단위변환·더치페이·디데이 (“123*45 얼마야”, “12만원 4명 더치페이”)\n- 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산\n- 날짜·요일·시간\n- 메뉴 추천·공부 팁\n- 상식 백과사전 + 위키백과 검색\n- 끝말잇기·업다운·스무고개·초성퀴즈·영어 단어 퀴즈·수도 퀴즈·사자성어 퀴즈·OX 퀴즈·가위바위보·주사위·랜덤 뽑기·오늘의 운세\n- 집중 타이머·뽀모도로(“25분 타이머”, “뽀모도로 시작”)\n- 맞춤법·글쓰기 템플릿·N행시·코딩 실전 예제·오류 메시지 해석·영어 회화 패턴·요약·체크리스트 변환\n- 기억하기: “내 이름은 OO야”, “나 OO 좋아해”, “OO 싫어해”\n- 직접 가르치기: “배워: 질문 => 답변”\n더 깊은 질문은 설정에서 무료 Gemini 키로!!',
+          '내장 AI 모드에서 도와드릴 수 있는 것들입니다. 인사와 대화, 계산(예: “123*45 얼마야”), 연속 계산·BMI·단가 비교·실수령액 어림·시간 계산, 단위 변환·더치페이·디데이·만 나이, 날짜·요일·시간, 메뉴 추천, 공부·집중 팁, 335주제의 내장 백과사전과 위키백과 검색, 미니게임(끝말잇기·업다운·스무고개·초성 퀴즈·영어 단어 퀴즈·수도 퀴즈·사자성어 퀴즈·OX 퀴즈·가위바위보), 집중 타이머와 뽀모도로, 맞춤법 점검과 글쓰기 템플릿·N행시, 코딩 기초·실전 예제와 오류 메시지 해석, 영어 회화 패턴·미니 사전, 긴 글 요약·체크리스트 변환, 이름·좋아하는 것·싫어하는 것 기억하기, “배워: 질문 => 답변”으로 가르치기예요. 더 깊은 설명은 설정에서 무료 Gemini API 키를 연결하면 받을 수 있어요.'
         );
       }
 
@@ -5925,6 +6133,446 @@
         );
       }
 
+      /* ---------- v6: focus timer · pomodoro helper ---------- */
+      var TIMER_LABEL_WORDS = ['라면', '커피', '운동', '공부', '독서', '청소', '요리', '낮잠', '반죽', '빨래', '설거지', '명상', '스트레칭', '산책', '숙제', '과제', '회의', '발표', '휴식', '집중'];
+      var timerTickerId = null;
+      var timerSavedAt = 0;
+
+      function cleanTimer(t) {
+        if (!t || typeof t !== 'object') return null;
+        var total = cleanInt(t.totalSec, 5, 86400, 0);
+        if (!total) return null;
+        var rem = cleanInt(t.remainingSec, 0, total, total);
+        var done = t.done === true;
+        var running = t.running === true && !done;
+        var endsAt = (typeof t.endsAt === 'number' && isFinite(t.endsAt)) ? t.endsAt : 0;
+        if (running && !endsAt) running = false;
+        var kind = (t.kind === 'focus' || t.kind === 'break') ? t.kind : 'timer';
+        return {
+          id: cleanStr(t.id, 'timer', 24),
+          label: cleanStr(t.label, '타이머', 20) || '타이머',
+          kind: kind,
+          totalSec: total,
+          remainingSec: done ? 0 : rem,
+          running: running,
+          done: done,
+          endsAt: endsAt,
+          startedAt: (typeof t.startedAt === 'number' && isFinite(t.startedAt)) ? t.startedAt : Date.now()
+        };
+      }
+
+      function fmtTimerClock(sec) {
+        var s = Math.max(0, Math.round(Number(sec) || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? '0' + m : String(m)) + ':' + pad2(r);
+      }
+
+      function timerTitle(t) {
+        var dur = (t.totalSec % 60 === 0) ? ((t.totalSec / 60) + '분') : fmtTimerClock(t.totalSec);
+        var lab = t.label || '타이머';
+        if (lab === '타이머') return dur + ' 타이머';
+        if (lab === '집중') return dur + ' 집중 타이머';
+        return dur + ' ' + lab + ' 타이머';
+      }
+
+      function timerStateLabel(t) {
+        if (t.done) return '완료!';
+        if (t.running) return '진행 중';
+        return '일시정지';
+      }
+
+      function parseTimerCmd(text, compact) {
+        var t = String(text || '').trim();
+        var c = String(compact || '');
+        if (!/타이머|뽀모도로|포모도로|pomodoro|카운트다운/.test(c)) {
+          if (/^(?:남은시간|얼마나남았|시간남았|남았|얼마나남아)/.test(c) && c.length <= 12) return { action: 'status' };
+          return null;
+        }
+        if (/(?:소리|알림음|벨|음소거)/.test(c) && /꺼|끄|없|오프|무음|정지|잠가/.test(c)) return { action: 'sound', value: false };
+        if (/(?:소리|알림음|벨)/.test(c) && /켜|온|울려|틀어/.test(c)) return { action: 'sound', value: true };
+        if (/취소|종료|그만|꺼줘|꺼|끄|삭제|없애|지워|중지|해제|닫아/.test(c)) return { action: 'cancel' };
+        if (/초기화|리셋|처음부터|되돌려/.test(c)) return { action: 'reset' };
+        if (/멈춰|멈춰줘|정지|일시정지|스톱|잠깐|세워|중단/.test(c)) return { action: 'pause' };
+        if (/재개|계속|이어서|다시시작|다시돌|다시켜|다시|돌려|이어줘/.test(c)) return { action: 'resume' };
+        if (/남은|남았|얼마나|상태|확인|보여|몇분|시간남/.test(c)) return { action: 'status' };
+        if (/뽀모도로|포모도로|pomodoro/.test(c)) {
+          var pm = /(\d{1,3})\s*분/.exec(t);
+          var isBreak = /휴식|쉬는|쉬어|break/.test(c);
+          if (isBreak) {
+            var bMin = pm ? parseInt(pm[1], 10) : 5;
+            if (!(bMin >= 1)) bMin = 5;
+            return { action: 'start', minutes: Math.min(bMin, 600), seconds: 0, label: '휴식', kind: 'break', extra: 'pomodoro' };
+          }
+          var fMin = pm ? parseInt(pm[1], 10) : 25;
+          if (!(fMin >= 1)) fMin = 25;
+          return { action: 'start', minutes: Math.min(fMin, 600), seconds: 0, label: '집중', kind: 'focus', extra: 'pomodoro' };
+        }
+        var mm = /(\d{1,3})\s*분/.exec(t);
+        var ss = /(\d{1,2})\s*초/.exec(t);
+        if (mm || ss) {
+          var minutes = mm ? parseInt(mm[1], 10) : 0;
+          var seconds = ss ? parseInt(ss[1], 10) : 0;
+          var rest = t.replace(/(\d{1,3})\s*분(?:간)?/g, ' ').replace(/(\d{1,2})\s*초(?:간)?/g, ' ');
+          rest = rest.replace(/타이머|뽀모도로|포모도로|카운트다운|시작해줘|시작해|시작|돌려줘|돌려|맞춰줘|맞춰|해줘|켜줘|부탁해|부탁|으로|로|만|간|좀|해|줘|켜/g, ' ').trim();
+          var label = '';
+          for (var i = 0; i < TIMER_LABEL_WORDS.length; i++) {
+            if (rest.indexOf(TIMER_LABEL_WORDS[i]) >= 0) { label = TIMER_LABEL_WORDS[i]; break; }
+          }
+          if (!label) {
+            var toks = rest.split(/\s+/).filter(function (w) { return w && w.length <= 8; });
+            label = toks.join(' ').slice(0, 12);
+          }
+          if (!label) label = '타이머';
+          var kind2 = /휴식|쉬는|쉬어/.test(c) ? 'break' : (/집중|공부|과제|숙제|독서|운동/.test(label) ? 'focus' : 'timer');
+          return { action: 'start', minutes: Math.min(minutes, 600), seconds: Math.min(seconds, 59), label: label, kind: kind2 };
+        }
+        if (/시작|돌려|맞춰|켜/.test(c)) return { action: 'ask' };
+        return { action: 'usage' };
+      }
+
+      function startTimerTicker() {
+        if (timerTickerId !== null) return;
+        if (typeof setInterval !== 'function') return;
+        timerTickerId = setInterval(function () { timerTick(); }, 500);
+      }
+
+      function showTimerBanner(msg) {
+        if (!timerBanner) return;
+        if (timerBannerText) timerBannerText.textContent = msg;
+        timerBanner.hidden = false;
+      }
+
+      function hideTimerBanner() {
+        if (timerBanner) timerBanner.hidden = true;
+      }
+
+      function timerBeep() {
+        if (cfg && cfg.timerSound === false) return;
+        try {
+          var AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+          if (!AC) return;
+          var actx = new AC();
+          var t0 = actx.currentTime;
+          for (var i = 0; i < 2; i++) {
+            var osc = actx.createOscillator();
+            var gain = actx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = i === 0 ? 880 : 1175;
+            gain.gain.setValueAtTime(0.0001, t0 + i * 0.28);
+            gain.gain.exponentialRampToValueAtTime(0.22, t0 + i * 0.28 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.28 + 0.22);
+            osc.connect(gain);
+            gain.connect(actx.destination);
+            osc.start(t0 + i * 0.28);
+            osc.stop(t0 + i * 0.28 + 0.24);
+          }
+          setTimeout(function () {
+            try { if (actx.close) actx.close(); } catch (e) { /* ignore */ }
+          }, 1200);
+        } catch (e) { /* ignore */ }
+      }
+
+      function timerVibrate() {
+        try {
+          if (typeof navigator !== 'undefined' && navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate([180, 100, 180]);
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      function timerFinishNote(t) {
+        var head = '⏰ ' + timerTitle(t) + ' 끝! ';
+        if (t.kind === 'focus') return head + '잘 집중했어요! 이제 5분 휴식 어때요? (“5분 휴식 타이머”)';
+        if (t.kind === 'break') return head + '휴식 끝! 다시 집중해 볼까요? (“뽀모도로 시작”)';
+        return head + '시간이 다 됐어요!';
+      }
+
+      function finishTimer() {
+        var t = memory.timer;
+        if (!t || t.done) return;
+        t.done = true;
+        t.running = false;
+        t.remainingSec = 0;
+        t.endsAt = 0;
+        t.finishedAt = Date.now();
+        saveMemory();
+        var msg = timerFinishNote(t);
+        showTimerBanner(msg);
+        toast(msg);
+        timerBeep();
+        timerVibrate();
+        var s = currentSession();
+        if (s && s.messages && s.messages.length) {
+          for (var i = s.messages.length - 1; i >= 0; i--) {
+            if (s.messages[i].role === 'model') {
+              s.messages[i].chips = buildFollowChips('timer', '타이머', 'builtin');
+              break;
+            }
+          }
+          saveChats();
+          if (s.id === chats.currentId) renderMessages();
+        }
+        updateTimerDom();
+      }
+
+      function syncTimer() {
+        var t = memory.timer;
+        if (!t) return null;
+        if (t.done) return t;
+        if (t.running) {
+          var rem = Math.ceil((t.endsAt - Date.now()) / 1000);
+          if (rem <= 0) {
+            t.remainingSec = 0;
+            finishTimer();
+            return t;
+          }
+          t.remainingSec = rem;
+        }
+        return t;
+      }
+
+      function timerTick() {
+        var t = memory.timer;
+        if (!t) return;
+        if (!t.done) {
+          syncTimer();
+          t = memory.timer;
+          if (!t || t.done) return;
+          if (t.running && Date.now() - timerSavedAt > 5000) {
+            timerSavedAt = Date.now();
+            saveMemory();
+          }
+        }
+        updateTimerDom();
+      }
+
+      function updateTimerDom() {
+        var t = memory.timer;
+        if (!t) return;
+        var timeEl = document.getElementById('timerTime');
+        if (timeEl) timeEl.textContent = fmtTimerClock(t.done ? 0 : t.remainingSec);
+        var stateEl = document.getElementById('timerState');
+        if (stateEl) stateEl.textContent = timerStateLabel(t);
+        var barEl = document.getElementById('timerBar');
+        if (barEl && barEl.style) {
+          var pct = t.totalSec > 0 ? Math.max(0, Math.min(100, Math.round(((t.done ? 0 : t.remainingSec) / t.totalSec) * 100))) : 0;
+          barEl.style.width = pct + '%';
+        }
+      }
+
+      function timerCardHtml() {
+        var t = memory.timer;
+        if (!t) return '';
+        var pct = t.totalSec > 0 ? Math.max(0, Math.min(100, Math.round(((t.done ? 0 : t.remainingSec) / t.totalSec) * 100))) : 0;
+        return '<div class="timer-card' + (t.done ? ' done' : '') + '" id="timerCard" role="group" aria-label="타이머 카드">' +
+          '<div class="timer-head"><span class="timer-title">⏱️ ' + escapeHtml(timerTitle(t)) + '</span><span class="timer-state" id="timerState">' + timerStateLabel(t) + '</span></div>' +
+          '<div class="timer-time" id="timerTime" aria-live="off">' + fmtTimerClock(t.done ? 0 : t.remainingSec) + '</div>' +
+          '<div class="timer-bar-wrap"><div class="timer-bar" id="timerBar" style="width:' + pct + '%"></div></div>' +
+          '<div class="timer-actions">' +
+          (t.done
+            ? '<button type="button" class="timer-btn primary" data-action="timer-clear">확인</button>'
+            : '<button type="button" class="timer-btn primary" data-action="' + (t.running ? 'timer-pause' : 'timer-resume') + '">' + (t.running ? '일시정지' : '재개') + '</button>' +
+              '<button type="button" class="timer-btn" data-action="timer-reset">초기화</button>' +
+              '<button type="button" class="timer-btn" data-action="timer-cancel">취소</button>') +
+          '</div></div>';
+      }
+
+      function timerPauseState() {
+        var t = memory.timer;
+        if (!t || t.done) return false;
+        syncTimer();
+        t = memory.timer;
+        if (!t || t.done || !t.running) return false;
+        t.remainingSec = Math.max(0, Math.ceil((t.endsAt - Date.now()) / 1000));
+        t.running = false;
+        t.endsAt = 0;
+        saveMemory();
+        updateTimerDom();
+        return true;
+      }
+
+      function timerResumeState() {
+        var t = memory.timer;
+        if (!t || t.done || t.running) return false;
+        if (t.remainingSec <= 0) t.remainingSec = t.totalSec;
+        t.running = true;
+        t.endsAt = Date.now() + t.remainingSec * 1000;
+        saveMemory();
+        startTimerTicker();
+        updateTimerDom();
+        return true;
+      }
+
+      function timerResetState() {
+        var t = memory.timer;
+        if (!t) return false;
+        t.remainingSec = t.totalSec;
+        t.running = false;
+        t.done = false;
+        t.endsAt = 0;
+        saveMemory();
+        updateTimerDom();
+        return true;
+      }
+
+      function timerCancelState() {
+        if (!memory.timer) return false;
+        memory.timer = null;
+        hideTimerBanner();
+        saveMemory();
+        updateTimerDom();
+        return true;
+      }
+
+      function timerNoTimerReply() {
+        return say(
+          '지금 진행 중인 타이머가 없어요. “25분 타이머”처럼 말해서 시작해 보세요.',
+          '지금 돌아가는 타이머가 없어! “25분 타이머” 한번 말해 봐 ㅎㅎ',
+          '진행 중인 타이머 없음!! “25분 타이머” 외치면 바로 시작!!',
+          '진행 중인 타이머가 없습니다. “25분 타이머”로 시작해 보세요.'
+        );
+      }
+
+      function timerCmdReply(cmd) {
+        if (!cmd) return null;
+        if (cmd.action === 'sound') {
+          cfg.timerSound = cmd.value === true;
+          saveConfig();
+          return say(
+            '타이머 알림음을 ' + (cfg.timerSound ? '켰어요. 이제 타이머가 끝나면 짧은 비프음으로 알려 줄게요.' : '껐어요. 타이머가 끝나면 화면 배너로만 알려 줄게요.'),
+            cfg.timerSound ? '타이머 소리 다시 켰어! 종료될 때 비프음으로 알려 줄게 ㅎㅎ' : '타이머 소리는 꺼 둘게! 끝나면 화면 배너로 알려 줄게!',
+            '타이머 알림음 ' + (cfg.timerSound ? 'ON!! 종료되면 삐빅삐빅!!' : 'OFF!! 배너로만 알려 줄게!!'),
+            '타이머 알림음을 ' + (cfg.timerSound ? '켰습니다. 종료 시 짧은 비프음이 울립니다.' : '껐습니다. 종료 시 화면 배너로만 안내합니다.')
+          );
+        }
+        if (cmd.action === 'ask') {
+          return say(
+            '몇 분 타이머로 할까요? “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작”(25분 집중/5분 휴식)처럼 말해 주세요.',
+            '몇 분으로 할까? “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작” 이렇게 말해 줘 ㅎㅎ',
+            '몇 분 타이머?! “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작” 외쳐!!',
+            '몇 분 타이머로 할지 말해 주세요. 예: “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작”'
+          );
+        }
+        if (cmd.action === 'usage') {
+          return say(
+            '타이머 사용법: “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작”(25분 집중/5분 휴식), “타이머 멈춰”, “타이머 재개”, “남은 시간”, “타이머 취소”',
+            '타이머 이렇게 써! “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작”, “타이머 멈춰”, “남은 시간”, “타이머 취소” ㅎㅎ',
+            '타이머 명령어!! “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작”, “타이머 멈춰”, “타이머 재개”, “남은 시간”, “타이머 취소”!!',
+            '타이머 사용법: “25분 타이머”, “3분 라면 타이머”, “뽀모도로 시작”, “타이머 멈춰”, “타이머 재개”, “남은 시간”, “타이머 취소”'
+          );
+        }
+        if (cmd.action === 'start') {
+          var total = (cmd.minutes || 0) * 60 + (cmd.seconds || 0);
+          if (total < 1) return timerCmdReply({ action: 'usage' });
+          if (total > 86400) total = 86400;
+          var now = Date.now();
+          memory.timer = {
+            id: 't' + now,
+            label: cmd.label || '타이머',
+            kind: cmd.kind || 'timer',
+            totalSec: total,
+            remainingSec: total,
+            running: true,
+            done: false,
+            endsAt: now + total * 1000,
+            startedAt: now
+          };
+          timerSavedAt = now;
+          hideTimerBanner();
+          startTimerTicker();
+          var title = timerTitle(memory.timer);
+          var clock = fmtTimerClock(total);
+          var note = '⏱️ **' + title + '** 시작! ' + clock + ' 카운트다운을 시작할게요. 카드의 버튼으로 일시정지·재개·초기화할 수 있어요.';
+          if (cmd.kind === 'focus') note += ' (뽀모도로: 집중이 끝나면 5분 휴식을 추천할게요) 😊';
+          if (cmd.kind === 'break') note += ' (휴식이 끝나면 다시 집중해 볼까요?)';
+          return say(
+            note,
+            '타이머 시작!! ⏱️ **' + title + '** ' + clock + ' 카운트다운 GO!! 카드 버튼으로 멈추거나 다시 돌릴 수 있어 ㅎㅎ',
+            '타이머 발사!! 🚀 **' + title + '** ' + clock + '!! 카드 버튼으로 일시정지·재개·초기화!!',
+            '타이머를 시작합니다. **' + title + '** ' + clock + ' 카운트다운이 돌아갑니다. 카드의 버튼으로 일시정지·재개·초기화할 수 있어요.'
+          );
+        }
+        if (cmd.action === 'pause') {
+          if (!memory.timer) return timerNoTimerReply();
+          if (memory.timer.done) {
+            return say('이미 끝난 타이머예요. “타이머 취소”로 카드를 지우거나 새 타이머를 시작해 보세요.', '이미 끝난 타이머야! “타이머 취소”하거나 새로 시작해 ㅎㅎ', '이미 종료된 타이머!! 새로 시작하자!!', '이미 끝난 타이머입니다. 새 타이머를 시작해 주세요.');
+          }
+          if (!timerPauseState()) {
+            return say('이미 일시정지 중이에요. 남은 시간은 **' + fmtTimerClock(memory.timer.remainingSec) + '**이고, “타이머 재개”라고 하면 이어서 갈게요.', '이미 멈춰 있어! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '**, “타이머 재개” 하면 이어서 가자!', '이미 일시정지!! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '**!! “타이머 재개” 외쳐!!', '이미 일시정지 중입니다. 남은 시간은 ' + fmtTimerClock(memory.timer.remainingSec) + ', “타이머 재개”로 이어서 시작하세요.');
+          }
+          return say(
+            '⏸️ 타이머를 일시정지했어요. 남은 시간은 **' + fmtTimerClock(memory.timer.remainingSec) + '**이에요. “타이머 재개”라고 하면 이어서 갈게요.',
+            '⏸️ 타이머 일시정지! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '** ㅎㅎ “타이머 재개” 하면 다시 가자!',
+            '⏸️ 일시정지!! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '**!! “타이머 재개”로 재출발!!',
+            '타이머를 일시정지했습니다. 남은 시간은 ' + fmtTimerClock(memory.timer.remainingSec) + '입니다. “타이머 재개”로 이어서 시작하세요.'
+          );
+        }
+        if (cmd.action === 'resume') {
+          if (!memory.timer) return timerNoTimerReply();
+          if (memory.timer.done) {
+            return say('이미 끝난 타이머예요. “5분 휴식 타이머”나 “25분 타이머”로 새로 시작해 보세요.', '이미 끝났어! “5분 휴식 타이머”나 “25분 타이머”로 새로 시작하자 ㅎㅎ', '이미 종료된 타이머!! 새 타이머로 다시 돌려!!', '이미 끝난 타이머입니다. 새 타이머를 시작해 주세요.');
+          }
+          if (!timerResumeState()) {
+            return say('타이머가 이미 돌아가고 있어요. 남은 시간은 **' + fmtTimerClock(memory.timer.remainingSec) + '**이에요.', '타이머 이미 돌아가고 있어! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '** ㅎㅎ', '이미 돌아가는 중!! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '**!!', '타이머가 이미 진행 중입니다. 남은 시간은 ' + fmtTimerClock(memory.timer.remainingSec) + '입니다.');
+          }
+          return say(
+            '▶️ 타이머를 재개했어요. 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '**!',
+            '▶️ 타이머 재개! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '** ㅎㅎ 가자!',
+            '▶️ 재개!! 남은 시간 **' + fmtTimerClock(memory.timer.remainingSec) + '**!! 다시 달려!!',
+            '타이머를 다시 시작했습니다. 남은 시간은 ' + fmtTimerClock(memory.timer.remainingSec) + '입니다.'
+          );
+        }
+        if (cmd.action === 'reset') {
+          if (!memory.timer) return timerNoTimerReply();
+          timerResetState();
+          hideTimerBanner();
+          var tr = memory.timer;
+          return say(
+            '🔄 타이머를 초기화했어요. **' + timerTitle(tr) + '** ' + fmtTimerClock(tr.totalSec) + '로 돌아갔어요. “타이머 재개”나 카드의 재개 버튼으로 다시 시작하세요.',
+            '🔄 타이머 초기화! **' + timerTitle(tr) + '** ' + fmtTimerClock(tr.totalSec) + '로 돌아갔어 ㅎㅎ 재개하면 다시 가자!',
+            '🔄 초기화 완료!! **' + timerTitle(tr) + '** ' + fmtTimerClock(tr.totalSec) + '!! 재개 버튼으로 다시 발사!!',
+            '타이머를 초기화했습니다. ' + timerTitle(tr) + ' ' + fmtTimerClock(tr.totalSec) + ' 상태로 돌아갔습니다.'
+          );
+        }
+        if (cmd.action === 'cancel') {
+          if (!memory.timer) return timerNoTimerReply();
+          timerCancelState();
+          return say('타이머를 취소했어요. 필요하면 “25분 타이머”처럼 다시 시작해 보세요.', '타이머 취소! 필요하면 “25분 타이머”로 다시 불러 ㅎㅎ', '타이머 취소 완료!! 다시 하려면 “25분 타이머”!!', '타이머를 취소했습니다. 필요하면 다시 시작해 주세요.');
+        }
+        if (cmd.action === 'status') {
+          if (!memory.timer) return timerNoTimerReply();
+          syncTimer();
+          var ts = memory.timer;
+          if (!ts) return timerNoTimerReply();
+          if (ts.done) {
+            return say('**' + timerTitle(ts) + '**는 이미 끝났어요! “타이머 취소”로 카드를 지우거나 새 타이머를 시작해 보세요.', '**' + timerTitle(ts) + '**는 이미 끝났어! “타이머 취소”하거나 새로 시작하자 ㅎㅎ', '**' + timerTitle(ts) + '**은 이미 종료!! 새 타이머로 가자!!', '**' + timerTitle(ts) + '**는 이미 끝났습니다. 새 타이머를 시작해 주세요.');
+          }
+          if (ts.running) {
+            return say(
+              '⏱️ **' + timerTitle(ts) + '** 진행 중 — 남은 시간은 **' + fmtTimerClock(ts.remainingSec) + '**이에요.',
+              '⏱️ **' + timerTitle(ts) + '** 돌아가는 중! 남은 시간 **' + fmtTimerClock(ts.remainingSec) + '**이야 ㅎㅎ',
+              '⏱️ **' + timerTitle(ts) + '** 진행 중!! 남은 시간 **' + fmtTimerClock(ts.remainingSec) + '**!!',
+              '**' + timerTitle(ts) + '**가 진행 중입니다. 남은 시간은 ' + fmtTimerClock(ts.remainingSec) + '입니다.'
+            );
+          }
+          return say(
+            '⏸️ **' + timerTitle(ts) + '** 일시정지 중 — 남은 시간은 **' + fmtTimerClock(ts.remainingSec) + '**이에요. “타이머 재개”라고 하면 이어서 갈게요.',
+            '⏸️ **' + timerTitle(ts) + '** 잠깐 멈춰 있어! 남은 시간 **' + fmtTimerClock(ts.remainingSec) + '** ㅎㅎ “타이머 재개” 하자!',
+            '⏸️ **' + timerTitle(ts) + '** 일시정지 중!! 남은 시간 **' + fmtTimerClock(ts.remainingSec) + '**!! “타이머 재개” 외쳐!!',
+            '**' + timerTitle(ts) + '**가 일시정지 중입니다. 남은 시간은 ' + fmtTimerClock(ts.remainingSec) + '입니다.'
+          );
+        }
+        return null;
+      }
+
+      function resumeTimerOnLoad() {
+        if (!memory.timer) return;
+        if (memory.timer.done) return;
+        startTimerTicker();
+        if (memory.timer.running) syncTimer();
+      }
+
       /* ---------- v3: N-line acrostic poem ---------- */
       var ACRO_COUNT_WORDS = { '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9, '십': 10, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10 };
       var ACRO_NUM_NAMES = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십'];
@@ -6085,7 +6733,7 @@
       }
 
       /* ---------- PWA: offline app (service worker + install) ---------- */
-      var SW_CACHE_VERSION = 'my-ai-v5';
+      var SW_CACHE_VERSION = 'my-ai-v6';
       var deferredInstallPrompt = null;
       var swState = 'unknown';
 
@@ -6159,73 +6807,527 @@
       }
 
       /* ---------- Mini games & interactive play ---------- */
-      var WORD_BANK_SRC = '가방 가수 가족 가게 가구 가을 가위 가슴 가면 가로등 가마솥 가발 가스 가난 가루 가사 가운 가요 가죽 가장 ' +
-        '나무 나비 나라 나이 나물 나침반 나팔 나이프 나사 나그네 나뭇잎 나선 나방 ' +
-        '다리 다리미 다람쥐 다이어트 다각형 다방 다홍 다락방 ' +
-        '라면 라디오 라켓 라이벌 라이딩 라벤더 ' +
-        '마음 마을 마차 마늘 마법 마라톤 마이크 마트 마스크 마술 마당 마루 마중 마요네즈 마천루 마카롱 ' +
-        '바다 바람 바지 바나나 바늘 바구니 바이러스 바람개비 바둑 바비큐 바닥 바퀴 바지락 바다표범 바탕 ' +
-        '사과 사랑 사람 사자 사탕 사진 사다리 사무실 사이다 사이렌 사진기 사각형 사냥꾼 사과나무 사계절 사탕수수 사과즙 ' +
-        '아기 아침 아파트 아메리카노 아이스크림 아이디어 아나운서 아버지 아줌마 아저씨 아구찜 아침밥 아지트 ' +
-        '자리 자전거 자동차 자장면 자두 자연 자판기 자물쇠 자기장 자매 자존심 자전거길 자몽 자수정 ' +
-        '차도 차표 차량 차창 차이 차례 찰떡 참외 참치 창문 창고 창밖 채소 책상 책방 책갈피 첼로 청소 청소기 체육관 체스 초콜릿 초밥 초원 초록 촛불 축구 축구공 축제 총알 치즈 치킨 칠판 침대 친구 칫솔 ' +
-        '카메라 카드 카레 카페 카운터 카펫 카네이션 카우보이 카키 카툰 ' +
-        '타조 타워 타자 타월 타일 타르트 타임 타원 타악기 탁구 탄산수 태양 태극기 태풍 택시 택배 터널 터미널 토끼 토마토 토요일 토스트 통닭 통장 퇴근 ' +
-        '파도 파리 파랑 파인애플 파스타 파자마 파티 파라솔 파프리카 파수꾼 파운드 파전 파출소 편지 편의점 평상 평화 포도 포장마차 표정 표범 표지판 포크 폭포 폭죽 피아노 피자 피망 필통 ' +
-        '하늘 하마 하루 하품 하모니카 하키 학생 학교 학원 학용품 한강 한국 한식 한복 할머니 할아버지 함박눈 함수 항구 항공기 해변 해물 해바라기 해시계 햄버거 행성 행복 향수 허수아비 헬리콥터 현재 현관 형제 호랑이 호수 호주 호박 호텔 호일 홍차 화분 화장실 화요일 화산 화재 화가 확성기 환경 환율 활 황금 회사 회전목마 횡단보도 후추 후식 휴대폰 휴일 훈련 훌라후프 휴지 흑백 흙 흰색 희망 ' +
-        '기차 기린 기타 기계 기름 기분 기념품 기적 기와 기중기 기상대 기지개 기술 ' +
-        '니트 니퍼 리본 리모컨 리듬 리더 리그 리조트 리프트 리필 래퍼 ' +
-        '무기 무대 무지개 무궁화 무게 무늬 무용 무선 무인도 무역 무한대 ' +
-        '부엌 부두 부채 부메랑 부츠 부산 부품 ' +
-        '수박 수건 수도꼭지 수첩 수영 수영장 수학 수수께끼 수프 수세미 수요일 수채화 수국 수염 ' +
-        '주사위 주전자 주머니 주유소 주말 주소 주스 주방 주인공 주차장 주황색 주먹 주변 주제 ' +
-        '누나 누에 누룽지 누리호 누전 ' +
-        '두부 두꺼비 두루미 두뇌 두유 ' +
-        '루비 루돌프 루프 루트 ' +
-        '브로콜리 브라우니 브러시 브랜드 스마트폰 스타킹 스웨터 스프 스키 스케이트 스타디움 스토리 스트레스 스프레이 스위치 스파게티 스탬프 ' +
-        '크레용 크리스마스트리 크림 크리스탈 크레인 크래커 프라이팬 프린터 프랑스 프로그래밍 프리지아 프레임 ' +
-        '트럭 트레이너 트로피 트램 트리 터치 터전 ' +
-        '고양이 고구마 고추 고기 고개 고속도로 고등학교 고래 고무줄 고집 고릴라 고드름 고슴도치 고추장 고향 고민 고체 고생 ' +
-        '노래 노트 노을 노인 노래방 노란색 노동 노루 노점 노트북 ' +
-        '도넛 도서관 도시락 도로 도자기 도마 도토리 도깨비 도구 도움 도전 도장 도시 도어락 ' +
-        '로봇 로켓 로프 로그인 로비 로터리 ' +
-        '모자 모래 모기 모니터 모터 모종 모음 모험 모퉁이 모바일 모닥불 모래성 모자이크 ' +
-        '보트 보름달 보리 보물 보석 보도 보리밥 보안 보일러 보조개 보리차 ' +
-        '소고기 소방차 소리 소금 소파 소년 소녀 소주 소포 소화기 소풍 소설 소스 ' +
-        '조개 조명 조약돌 조각 조개구이 조류 조종사 조리개 조상 조카 ' +
-        '초인종 초고속 초점 초가집 초등학교 초코 초대 ' +
-        '코끼리 코트 코피 코끝 코스 코미디 코인 코웃음 코요테 코코넛 코너 ' +
-        '토양 토너 토론 토성 토지 토대 ' +
-        '포장 포트 포켓 포스터 포인트 포탄 ' +
-        '호흡 호두 호기심 호선 ' +
-        '구슬 구멍 구두 구급차 구조 구독 구이 구렁이 ' +
-        '개미 개나리 개구리 개울 개인 개학 개선 개봉관 ' +
-        '대나무 대문 대박 대학 대화 대장 대합실 대리석 대추 대포 대형마트 대기실 대각선 대통령 ' +
-        '내일 내년 내복 내용 내장 ' +
-        '시계 시장 시소 시계탑 시냇물 시험 시금치 시대 시설 시멘트 시트 시합 시동 시나리오 시민 시간 시골 ' +
-        '계단 계란 계절 계산기 계곡 계획 계약 계란말이 ' +
-        '단추 단풍 단어 단지 단계 단맛 단어장 ' +
-        '장갑 장미 장기 장난감 장터 장인 장마 장수 장부 ' +
-        '안경 안개 안내소 안전 안마 안방 안부 안심 안전모 ' +
-        '경찰 경기장 경치 경제 경계석 경마장 경복궁 경적 경단 경험 경우 경비 ' +
-        '국수 국가 국밥 국어 국화 국기 국물 국숫집 국민 국경 ' +
-        '밥그릇 밥솥 밥상 밥맛 밥알 ' +
-        '상자 상어 상가 상상 상품 상점 상처 상추 상인 상식 상징 ' +
-        '어머니 어린이 어깨 어둠 어항 어묵 어부 어휘 ' +
-        '치마 치약 치과 치즈케이크 치어리더 치료 ' +
-        '약국 약속 약사 약초 약병 ' +
-        '속도 속옷 속담 속도계 속초 속성 ' +
-        '담요 담벼락 담쟁이 담장 ' +
-        '요리 요리사 요정 요가 요구르트 요금 요일 요술 요트 ' +
-        '정원 정류장 정전기 정답 정보 정수기 정글 정육점 정상 정기 정도 ' +
-        '원숭이 원피스 원형 원자 원두 원룸 원서 원리 ' +
-        '복숭아 복도 복권 복주머니 복날 복사기 복싱 ' +
-        '한자 한우 한옥 한지 한숨 한밤 한글 ' +
-        '긴장 긴급 기다림 기도 기린 ' +
-        '는? ' + '름? ' +
-        '밤나무 밤하늘 배추 배꼽 배낭 배드민턴 뱀 뱃사공 버섯 버스 버터 번개 벌꿀 벌레 벚꽃 벽돌 벽시계 병원 병아리 보름 보리밥 봄 여름 가을 겨울 ' +
-        '불고기 불꽃 불빛 붓 붕어 붕어빵 비누 비둘기 비밀번호 비빔밥 비행기 빗자루 빙수 빙하 ' +
-        '산호 산책 산타 산불 삼각형 삼겹살 삽살개 새우 샌드위치 생일 생선 샤워기 샴푸 서랍 선물 설탕 섬 세탁기 셔츠 소방관 손수건 솜사탕 송어 쇠고기 슈퍼마켓 슬리퍼 승강기 식탁 신발 신호등 실크 심장 씨앗 아스팔트 알람시계 알약 암탉 앵무새 야구장 야자수 양말 양배추 양치질 어묵탕 얼음 엄마 여권 여우 여행 연필 열쇠 염소 영화 오렌지 오리 오징어 온도계 올림픽 옷장 왕관 외투 요거트 우산 우유 운동화 원목 월요일 위성 유리 유성 유치원 윷놀이 은행 음료수 이불 이어폰 인형 잉어 자석 잔디 잠옷 잡채 장난 장어 재킷 쟁반 저녁 전화기 젓가락 정류소 젖병 조끼 주황 지갑 지도 지붕 지하철 진달래 질문 집게 짜장면 쪽지 찌개 차차 참새 천장 철도 체리 초인종 축하 칫솔 칼국수 캥거루 커피 컴퓨터 케이크 코알라 콩나물 크레파스 큰아버지 키위 키보드 타올 태블릿 텔레비전 퇴비 투표 파란색 팝콘 팬케이크 펜 펭귄 편의점 표고버섯 풍선 플라스틱 피망 하마 학용품 한라산 해파리 햇빛 행운 헤엄 호박잎 홍시 화장품 환경미화 휴지통 흰개미 과일 과자 과목 과학 과제 과정 과장 과거 과속 과수원 일기 일요일 일본 일상 일자리 일출 일식 일기예보 일주일 방문 방학 방울 방송 방향 방석 방패 방앗간 방귀 방정식 방바닥 성냥 성적 성인 성장 성악 성곽 물고기 물병 물감 물약 물결 물개 물티슈 품질 품목 품절 색연필 색종이 색소 색깔 색상 탑승 교실 교과서 교회 교통 교복 절구 절벽 절약 동물 동화 동생 동네 동전 동굴 동아리 전화 전자 전기 전철 전시 전통 전구 전등 진달래 진주 진실 진공 진료 술집 술병 법원 법칙 법률 꽃다발 꽃병 꽃잎 꽃씨 잎사귀 귀걸이 귀뚜라미 간장 간식 간호사 금요일 금붕어 금메달 금속 제주 제비 제자 제목 제품 면도기 면적 길거리 신문 신호탄 운동장 운동화 연필깎이 도시가스 소방서 소방차 미용실 미술관 박물관 도서실 어린이집 간판 자동문 세탁소 세탁물 놀이터 공원 공항 공장 공책 공부방';
+      var WORD_BANK_SRC = '가방 가수 가족 가게 가구 가을 가위 가슴 가면 가로등 가마솥 가발 가스 가난 ' +
+        '가루 가사 가운 가요 가죽 가장 나무 나비 나라 나이 나물 나침반 나팔 나이프 ' +
+        '나사 나그네 나뭇잎 나선 나방 다리 다리미 다람쥐 다이어트 다각형 다방 다홍 다락방 라면 ' +
+        '라디오 라켓 라이벌 라이딩 라벤더 마음 마을 마차 마늘 마법 마라톤 마이크 마트 마스크 ' +
+        '마술 마당 마루 마중 마요네즈 마천루 마카롱 바다 바람 바지 바나나 바늘 바구니 바이러스 ' +
+        '바람개비 바둑 바비큐 바닥 바퀴 바지락 바다표범 바탕 사과 사랑 사람 사자 사탕 사진 ' +
+        '사다리 사무실 사이다 사이렌 사진기 사각형 사냥꾼 사과나무 사계절 사탕수수 사과즙 아기 아침 아파트 ' +
+        '아메리카노 아이스크림 아이디어 아나운서 아버지 아줌마 아저씨 아구찜 아침밥 아지트 자리 자전거 자동차 자장면 ' +
+        '자두 자연 자판기 자물쇠 자기장 자매 자존심 자전거길 자몽 자수정 차도 차표 차량 차창 ' +
+        '차이 차례 찰떡 참외 참치 창문 창고 창밖 채소 책상 책방 책갈피 첼로 청소 ' +
+        '청소기 체육관 체스 초콜릿 초밥 초원 초록 촛불 축구 축구공 축제 총알 치즈 치킨 ' +
+        '칠판 침대 친구 칫솔 카메라 카드 카레 카페 카운터 카펫 카네이션 카우보이 카키 카툰 ' +
+        '타조 타워 타자 타월 타일 타르트 타임 타원 타악기 탁구 탄산수 태양 태극기 태풍 ' +
+        '택시 택배 터널 터미널 토끼 토마토 토요일 토스트 통닭 통장 퇴근 파도 파리 파랑 ' +
+        '파인애플 파스타 파자마 파티 파라솔 파프리카 파수꾼 파운드 파전 파출소 편지 편의점 평상 평화 ' +
+        '포도 포장마차 표정 표범 표지판 포크 폭포 폭죽 피아노 피자 피망 필통 하늘 하마 ' +
+        '하루 하품 하모니카 하키 학생 학교 학원 학용품 한강 한국 한식 한복 할머니 할아버지 ' +
+        '함박눈 함수 항구 항공기 해변 해물 해바라기 해시계 햄버거 행성 행복 향수 허수아비 헬리콥터 ' +
+        '현재 현관 형제 호랑이 호수 호주 호박 호텔 호일 홍차 화분 화장실 화요일 화산 ' +
+        '화재 화가 확성기 환경 환율 황금 회사 회전목마 횡단보도 후추 후식 휴대폰 휴일 훈련 ' +
+        '훌라후프 휴지 흑백 흰색 희망 기차 기린 기타 기계 기름 기분 기념품 기적 기와 ' +
+        '기중기 기상대 기지개 기술 니트 니퍼 리본 리모컨 리듬 리더 리그 리조트 리프트 리필 ' +
+        '래퍼 무기 무대 무지개 무궁화 무게 무늬 무용 무선 무인도 무역 무한대 부엌 부두 ' +
+        '부채 부메랑 부츠 부산 부품 수박 수건 수도꼭지 수첩 수영 수영장 수학 수수께끼 수프 ' +
+        '수세미 수요일 수채화 수국 수염 주사위 주전자 주머니 주유소 주말 주소 주스 주방 주인공 ' +
+        '주차장 주황색 주먹 주변 주제 누나 누에 누룽지 누리호 누전 두부 두꺼비 두루미 두뇌 ' +
+        '두유 루비 루돌프 루프 루트 브로콜리 브라우니 브러시 브랜드 스마트폰 스타킹 스웨터 스프 스키 ' +
+        '스케이트 스타디움 스토리 스트레스 스프레이 스위치 스파게티 스탬프 크레용 크리스마스트리 크림 크리스탈 크레인 크래커 ' +
+        '프라이팬 프린터 프랑스 프로그래밍 프리지아 프레임 트럭 트레이너 트로피 트램 트리 터치 터전 고양이 ' +
+        '고구마 고추 고기 고개 고속도로 고등학교 고래 고무줄 고집 고릴라 고드름 고슴도치 고추장 고향 ' +
+        '고민 고체 고생 노래 노트 노을 노인 노래방 노란색 노동 노루 노점 노트북 도넛 ' +
+        '도서관 도시락 도로 도자기 도마 도토리 도깨비 도구 도움 도전 도장 도시 도어락 로봇 ' +
+        '로켓 로프 로그인 로비 로터리 모자 모래 모기 모니터 모터 모종 모음 모험 모퉁이 ' +
+        '모바일 모닥불 모래성 모자이크 보트 보름달 보리 보물 보석 보도 보리밥 보안 보일러 보조개 ' +
+        '보리차 소고기 소방차 소리 소금 소파 소년 소녀 소주 소포 소화기 소풍 소설 소스 ' +
+        '조개 조명 조약돌 조각 조개구이 조류 조종사 조리개 조상 조카 초인종 초고속 초점 초가집 ' +
+        '초등학교 초코 초대 코끼리 코트 코피 코끝 코스 코미디 코인 코웃음 코요테 코코넛 코너 ' +
+        '토양 토너 토론 토성 토지 토대 포장 포트 포켓 포스터 포인트 포탄 호흡 호두 ' +
+        '호기심 호선 구슬 구멍 구두 구급차 구조 구독 구이 구렁이 개미 개나리 개구리 개울 ' +
+        '개인 개학 개선 개봉관 대나무 대문 대박 대학 대화 대장 대합실 대리석 대추 대포 ' +
+        '대형마트 대기실 대각선 대통령 내일 내년 내복 내용 내장 시계 시장 시소 시계탑 시냇물 ' +
+        '시험 시금치 시대 시설 시멘트 시트 시합 시동 시나리오 시민 시간 시골 계단 계란 ' +
+        '계절 계산기 계곡 계획 계약 계란말이 단추 단풍 단어 단지 단계 단맛 단어장 장갑 ' +
+        '장미 장기 장난감 장터 장인 장마 장수 장부 안경 안개 안내소 안전 안마 안방 ' +
+        '안부 안심 안전모 경찰 경기장 경치 경제 경계석 경마장 경복궁 경적 경단 경험 경우 ' +
+        '경비 국수 국가 국밥 국어 국화 국기 국물 국숫집 국민 국경 밥그릇 밥솥 밥상 ' +
+        '밥맛 밥알 상자 상어 상가 상상 상품 상점 상처 상추 상인 상식 상징 어머니 ' +
+        '어린이 어깨 어둠 어항 어묵 어부 어휘 치마 치약 치과 치즈케이크 치어리더 치료 약국 ' +
+        '약속 약사 약초 약병 속도 속옷 속담 속도계 속초 속성 담요 담벼락 담쟁이 담장 ' +
+        '요리 요리사 요정 요가 요구르트 요금 요일 요술 요트 정원 정류장 정전기 정답 정보 ' +
+        '정수기 정글 정육점 정상 정기 정도 원숭이 원피스 원형 원자 원두 원룸 원서 원리 ' +
+        '복숭아 복도 복권 복주머니 복날 복사기 복싱 한자 한우 한옥 한지 한숨 한밤 한글 ' +
+        '긴장 긴급 기다림 기도 밤나무 밤하늘 배추 배꼽 배낭 배드민턴 뱃사공 버섯 버스 버터 ' +
+        '번개 벌꿀 벌레 벚꽃 벽돌 벽시계 병원 병아리 보름 여름 겨울 불고기 불꽃 불빛 ' +
+        '붕어 붕어빵 비누 비둘기 비밀번호 비빔밥 비행기 빗자루 빙수 빙하 산호 산책 산타 산불 ' +
+        '삼각형 삼겹살 삽살개 새우 샌드위치 생일 생선 샤워기 샴푸 서랍 선물 설탕 세탁기 셔츠 ' +
+        '소방관 손수건 솜사탕 송어 쇠고기 슈퍼마켓 슬리퍼 승강기 식탁 신발 신호등 실크 심장 씨앗 ' +
+        '아스팔트 알람시계 알약 암탉 앵무새 야구장 야자수 양말 양배추 양치질 어묵탕 얼음 엄마 여권 ' +
+        '여우 여행 연필 열쇠 염소 영화 오렌지 오리 오징어 온도계 올림픽 옷장 왕관 외투 ' +
+        '요거트 우산 우유 운동화 원목 월요일 위성 유리 유성 유치원 윷놀이 은행 음료수 이불 ' +
+        '이어폰 인형 잉어 자석 잔디 잠옷 잡채 장난 장어 재킷 쟁반 저녁 전화기 젓가락 ' +
+        '정류소 젖병 조끼 주황 지갑 지도 지붕 지하철 진달래 질문 집게 짜장면 쪽지 찌개 ' +
+        '차차 참새 천장 철도 체리 축하 칼국수 캥거루 커피 컴퓨터 케이크 코알라 콩나물 크레파스 ' +
+        '큰아버지 키위 키보드 타올 태블릿 텔레비전 퇴비 투표 파란색 팝콘 팬케이크 펭귄 표고버섯 풍선 ' +
+        '플라스틱 한라산 해파리 햇빛 행운 헤엄 호박잎 홍시 화장품 환경미화 휴지통 흰개미 과일 과자 ' +
+        '과목 과학 과제 과정 과장 과거 과속 과수원 일기 일요일 일본 일상 일자리 일출 ' +
+        '일식 일기예보 일주일 방문 방학 방울 방송 방향 방석 방패 방앗간 방귀 방정식 방바닥 ' +
+        '성냥 성적 성인 성장 성악 성곽 물고기 물병 물감 물약 물결 물개 물티슈 품질 ' +
+        '품목 품절 색연필 색종이 색소 색깔 색상 탑승 교실 교과서 교회 교통 교복 절구 ' +
+        '절벽 절약 동물 동화 동생 동네 동전 동굴 동아리 전화 전자 전기 전철 전시 ' +
+        '전통 전구 전등 진주 진실 진공 진료 술집 술병 법원 법칙 법률 꽃다발 꽃병 ' +
+        '꽃잎 꽃씨 잎사귀 귀걸이 귀뚜라미 간장 간식 간호사 금요일 금붕어 금메달 금속 제주 제비 ' +
+        '제자 제목 제품 면도기 면적 길거리 신문 신호탄 운동장 연필깎이 도시가스 소방서 미용실 미술관 ' +
+        '박물관 도서실 어린이집 간판 자동문 세탁소 세탁물 놀이터 공원 공항 공장 공책 공부방 복분자 ' +
+        '앵두 매실 무화과 석류 감귤 천혜향 한라봉 샤인머스캣 망고 파파야 아보카도 블루베리 라즈베리 딸기 ' +
+        '살구 양상추 로메인 케일 아스파라거스 가지 애호박 오이 피클 옥수수 감자 토란 연근 우엉 ' +
+        '생강 양파 대파 쪽파 부추 미나리 쑥갓 깻잎 청경채 숙주 순두부 유부 군만두 물만두 ' +
+        '김치전 부침개 해물파전 감자전 빈대떡 순대 족발 보쌈 삼계탕 설렁탕 곰탕 육개장 감자탕 부대찌개 ' +
+        '된장찌개 순두부찌개 청국장 비빔냉면 물냉면 수제비 만둣국 떡국 잡곡밥 현미밥 콩밥 볶음밥 김치볶음밥 새우볶음밥 ' +
+        '카레라이스 오므라이스 돈가스 탕수육 깐풍기 마파두부 짬뽕 우동 소바 라멘 텐동 규동 회전초밥 오마카세 ' +
+        '스시 사시미 생선회 광어 우럭 연어 참다랑어 고등어 갈치 조기 홍합 꽃게 대게 킹크랩 ' +
+        '랍스터 문어 낙지 쭈꾸미 골뱅이 멍게 해삼 성게 미역 다시마 파래 매생이 아귀찜 코다리찜 ' +
+        '갈비찜 백김치 물김치 총각김치 깍두기 동치미 겉절이 장아찌 젓갈 액젓 된장 쌈장 참기름 들기름 ' +
+        '식용유 올리브유 케첩 머스터드 식초 계피 겨자 와사비 간장게장 양념게장 닭갈비 찜닭 목살 항정살 ' +
+        '갈비 등심 채끝 우삼겹 차돌박이 육회 편육 장조림 메추리알 계란찜 계란후라이 삶은달걀 스크램블 오믈렛 ' +
+        '프렌치토스트 와플 베이글 크루아상 마들렌 휘낭시에 티라미수 푸딩 젤리 마시멜로 캐러멜 누가바 팥빙수 아이스바 ' +
+        '소르베 젤라토 카페라떼 바닐라라떼 카푸치노 에스프레소 콜드브루 녹차라떼 밀크티 버블티 스무디 오렌지주스 사과주스 콜라 ' +
+        '맥주 막걸리 청주 와인 샴페인 위스키 칵테일 하이볼 녹차 유자차 대추차 생강차 둥굴레차 캐모마일 ' +
+        '히비스커스 루이보스 우롱차 보이차 두더지 너구리 오소리 족제비 담비 해달 물범 바다사자 혹등고래 대왕고래 ' +
+        '범고래 백상아리 고래상어 가오리 쥐가오리 복어 해마 가리비 전복 소라 고둥 불가사리 참게 민물새우 ' +
+        '플랑크톤 산호초 말미잘 카나리아 십자매 까치 까마귀 종달새 백로 왜가리 물총새 딱따구리 올빼미 독수리 ' +
+        '솔개 갈매기 에뮤 키위새 공작 칠면조 거위 청둥오리 원앙 기러기 고니 백조 홍학 플라밍고 ' +
+        '오리너구리 웜뱃 나무늘보 개미핥기 아르마딜로 알파카 라마 순록 영양 가젤 임팔라 치타 재규어 퓨마 ' +
+        '하이에나 코뿔소 물소 들소 버팔로 산양 사슴 멧돼지 반달가슴곰 북극곰 레서판다 미어캣 프레리도그 늑대 ' +
+        '스라소니 햄스터 기니피그 친칠라 청설모 박쥐 도롱뇽 맹꽁이 청개구리 살모사 방울뱀 코브라 비단뱀 도마뱀 ' +
+        '이구아나 카멜레온 앨리게이터 거북이 자라 바다거북 공룡 티라노사우루스 브라키오사우루스 트리케라톱스 꿀벌 말벌 장수말벌 잠자리 ' +
+        '실잠자리 메뚜기 방아깨비 사마귀 바퀴벌레 딱정벌레 무당벌레 사슴벌레 장수풍뎅이 풍뎅이 하늘소 반딧불이 개똥벌레 거미 ' +
+        '타란툴라 지네 노래기 달팽이 민달팽이 지렁이 매미 여치 호랑나비 수소 헬륨 산소 질소 탄소 ' +
+        '나트륨 칼륨 칼슘 마그네슘 철분 구리 아연 알루미늄 규소 중력 관성 마찰력 자기력 전압 ' +
+        '전류 저항 전력 파동 진동 주파수 초음파 레이저 스펙트럼 프리즘 렌즈 현미경 망원경 천체망원경 ' +
+        '혜성 소행성 별자리 은하계 은하수 블랙홀 우주선 우주복 인공위성 발사대 궤도 중력파 광속 원자력 ' +
+        '핵융합 방사선 반감기 동위원소 분자 원소 화합물 이산화탄소 일산화탄소 수증기 증발 응결 승화 융해 ' +
+        '응고 확산 삼투압 촉매 효소 단백질 지방 탄수화물 비타민 미네랄 호르몬 신경 뉴런 시냅스 ' +
+        '염색체 유전자 세포 세포막 미토콘드리아 엽록체 소화 순환 면역 항체 백신 세균 곰팡이 효모 ' +
+        '박테리아 아메바 짚신벌레 해캄 이끼 양치식물 겉씨식물 속씨식물 뿌리 줄기 잎맥 꽃가루 수분 발아 ' +
+        '개화 낙엽 상록수 활엽수 침엽수 소나무 은행나무 버드나무 느티나무 단풍나무 벚나무 감나무 참나무 자작나무 ' +
+        '전나무 향나무 사이프러스 메타세쿼이아 유칼립투스 야자나무 선인장 다육이 몬스테라 스투키 행운목 개운죽 튤립 백합 ' +
+        '수선화 히아신스 코스모스 봉선화 채송화 안개꽃 로즈마리 바질 민트 오레가노 파슬리 고수 셀러리 대구 ' +
+        '인천 광주 대전 울산 세종 수원 용인 성남 고양 부천 안산 안양 화성 평택 ' +
+        '시흥 파주 김포 남양주 하남 과천 군포 의왕 오산 이천 여주 양평 가평 포천 ' +
+        '동두천 춘천 원주 강릉 양양 삼척 동해 태백 정선 평창 홍천 인제 철원 화천 ' +
+        '양구 고성 충주 제천 단양 공주 부여 서산 당진 아산 천안 논산 계룡 보령 ' +
+        '서천 태안 홍성 예산 전주 군산 익산 정읍 남원 김제 완주 사천 통영 거제 ' +
+        '밀양 창원 김해 양산 포항 경주 구미 안동 영주 상주 문경 김천 경산 영천 ' +
+        '청도 고령 성주 칠곡 예천 봉화 영덕 울진 청송 의성 군위 목포 여수 순천 ' +
+        '나주 광양 담양 곡성 구례 고흥 보성 화순 장흥 강진 해남 영암 무안 함평 ' +
+        '영광 장성 완도 진도 신안 서귀포 애월 성산 한림 대정 강원도 경기도 경상도 전라도 ' +
+        '충청도 제주도 서울역 부산역 인천공항 김포공항 제주공항 광화문 창덕궁 덕수궁 종묘 남산타워 롯데타워 한강공원 ' +
+        '여의도 강남역 홍대입구 명동 동대문 남대문 북촌 인사동 성수동 이태원 압구정 잠실 판교 분당 ' +
+        '일산 산본 중동 평촌 송도 영종도 강화도 남이섬 설악산 지리산 태백산 소백산 속리산 월악산 ' +
+        '북한산 도봉산 관악산 청계산 수락산 불암산 팔공산 가야산 덕유산 계룡산 주왕산 오대산 치악산 금강산 ' +
+        '백두산 울릉도 독도 서해 남해 황해 다도해 한려수도 경포대 해운대 광안리 송정 협재 함덕 ' +
+        '우도 마라도 추자도 백령도 연평도 매트리스 커튼 블라인드 러그 안락의자 서재 책장 책꽂이 수납장 ' +
+        '서랍장 신발장 스탠드 손전등 랜턴 촛대 양초 향초 디퓨저 방향제 가습기 제습기 공기청정기 선풍기 ' +
+        '에어컨 히터 온풍기 건조기 로봇청소기 전자레인지 오븐 토스터 믹서 블렌더 커피머신 에어프라이어 냄비 뚝배기 ' +
+        '식기 그릇 접시 머그컵 텀블러 유리컵 행주 스펀지 쓰레기통 티슈 린스 컨디셔너 바디워시 치실 ' +
+        '면도크림 로션 선크림 자외선차단제 립스틱 마스카라 파우더 손톱깎이 드라이어 헤어드라이어 목욕가운 목도리 머플러 비니 ' +
+        '캡모자 선글라스 손목시계 스마트워치 달력 다이어리 일기장 메모지 포스트잇 볼펜 만년필 샤프 지우개 각도기 ' +
+        '컴퍼스 백팩 크로스백 토트백 캐리어 여행가방 파우치 열쇠고리 장바구니 쇼핑백 에코백 박스 페트병 유리병 ' +
+        '보온병 도시락통 비닐봉지 지퍼백 테이프 본드 송곳 망치 드라이버 렌치 펜치 볼트 너트 멀티탭 ' +
+        '충전기 보조배터리 케이블 어댑터 건전지 배터리 전지 랜선 공유기 라우터 스캐너 웹캠 마우스 스피커 ' +
+        '헤드폰 이어셋 데스크톱 셀카봉 삼각대 프로젝터 빔프로젝터 화이트보드 분필 마커 형광펜 교탁 사물함 게시판 ' +
+        '액자 스티커 메모판 명함 영수증 신분증 운전면허증 신용카드 체크카드 교통카드 상품권 쿠폰 지폐 수표 ' +
+        '풋살 당구 포켓볼 라켓볼 다이빙 윈드서핑 카약 카누 조정 스노보드 아이스스케이팅 피겨 쇼트트랙 스피드스케이팅 ' +
+        '컬링 아이스하키 핸드볼 럭비 미식축구 족구 발야구 피구 줄넘기 단거리 장거리 계주 높이뛰기 멀리뛰기 ' +
+        '세단뛰기 장대높이뛰기 포환던지기 창던지기 원반던지기 해머던지기 역도 파워리프팅 보디빌딩 크로스핏 필라테스 스트레칭 체조 맨손체조 ' +
+        '검도 합기도 주짓수 레슬링 킥복싱 무에타이 펜싱 궁도 사격 승마 스쿠버다이빙 프리다이빙 클라이밍 볼더링 ' +
+        '암벽등반 등산 트레킹 하이킹 백패킹 캠핑 낚시 바다낚시 민물낚시 스케이트보드 롤러스케이트 인라인스케이트 산악자전거 철인삼종 ' +
+        '패러글라이딩 스카이다이빙 번지점프 집라인 카트레이싱 이스포츠 영어 사회 역사 도덕 음악 미술 체육 가정 ' +
+        '코딩 알고리즘 데이터 확률 기하 대수 미적분 부등식 행렬 벡터 좌표 그래프 도형 오각형 ' +
+        '육각형 팔각형 원기둥 원뿔 정육면체 직육면체 사다리꼴 마름모 평행사변형 선분 직선 곡선 각도 넓이 ' +
+        '부피 둘레 높이 밑변 반지름 지름 원주율 소수 분수 정수 자연수 음수 양수 소인수 ' +
+        '약수 배수 최대공약수 최소공배수 비율 백분율 중앙값 최빈값 분산 표준편차 상관관계 인과관계 가설 실험 ' +
+        '관찰 결론 보고서 논문 참고문헌 인용 요약 개요 목차 서론 본론 떡볶이 김치찌개 김밥 ' +
+        '만두 핫도그 호떡 떡라면 컵라면';
+
+      /* ---------- v6: quiz datasets (영어 단어 · 수도 · 사자성어 · OX 상식) ---------- */
+      var EN_QUIZ = [
+        { en: 'apple', ko: '사과', hint: '빨간색 과일' },
+        { en: 'banana', ko: '바나나', hint: '노란색 길쭉한 과일' },
+        { en: 'orange', ko: '오렌지', hint: '주황색 과일' },
+        { en: 'grape', ko: '포도', hint: '송이송이 달린 보라색 과일' },
+        { en: 'strawberry', ko: '딸기', hint: '빨간색에 씨가 겉에 있는 과일' },
+        { en: 'watermelon', ko: '수박', hint: '여름에 먹는 크고 둥근 과일' },
+        { en: 'peach', ko: '복숭아', hint: '분홍색에 털이 있는 과일' },
+        { en: 'lemon', ko: '레몬', hint: '신맛이 강한 노란색 과일' },
+        { en: 'cherry', ko: '체리', hint: '작고 빨간색인 과일' },
+        { en: 'potato', ko: '감자', hint: '밭에서 나는 갈색 채소' },
+        { en: 'tomato', ko: '토마토', hint: '빨간색 채소이자 과일' },
+        { en: 'carrot', ko: '당근', hint: '주황색 뿌리 채소' },
+        { en: 'onion', ko: '양파', hint: '층층이 겹쳐 있는 채소' },
+        { en: 'cucumber', ko: '오이', hint: '여름에 먹는 아삭한 채소' },
+        { en: 'pumpkin', ko: '호박', hint: '크고 주황색인 채소' },
+        { en: 'bread', ko: '빵', hint: '밀가루로 만든 음식' },
+        { en: 'rice', ko: '쌀', hint: '밥을 짓는 곡식' },
+        { en: 'milk', ko: '우유', hint: '소에게서 얻는 흰 음료' },
+        { en: 'water', ko: '물', hint: '마시는 투명한 액체' },
+        { en: 'coffee', ko: '커피', hint: '볶은 원두로 만든 음료' },
+        { en: 'tea', ko: '차', hint: '찻잎을 우려낸 음료' },
+        { en: 'sugar', ko: '설탕', hint: '단맛을 내는 하얀 가루' },
+        { en: 'salt', ko: '소금', hint: '짠맛을 내는 가루' },
+        { en: 'egg', ko: '달걀', hint: '닭이 낳는 것' },
+        { en: 'chicken', ko: '닭고기', hint: '닭에서 얻는 고기' },
+        { en: 'beef', ko: '소고기', hint: '소에서 얻는 고기' },
+        { en: 'pork', ko: '돼지고기', hint: '돼지에서 얻는 고기' },
+        { en: 'fish', ko: '생선', hint: '물고기' },
+        { en: 'mountain', ko: '산', hint: '높이 솟은 땅' },
+        { en: 'river', ko: '강', hint: '물이 흐르는 곳' },
+        { en: 'sea', ko: '바다', hint: '넓고 짠물이 있는 곳' },
+        { en: 'sky', ko: '하늘', hint: '위로 펼쳐진 곳' },
+        { en: 'sun', ko: '태양', hint: '하늘에 있는 빛나는 별' },
+        { en: 'moon', ko: '달', hint: '밤하늘에 뜨는 것' },
+        { en: 'star', ko: '별', hint: '밤하늘에 반짝이는 것' },
+        { en: 'cloud', ko: '구름', hint: '하늘에 떠 있는 하얀 덩어리' },
+        { en: 'rain', ko: '비', hint: '하늘에서 내리는 물방울' },
+        { en: 'snow', ko: '눈', hint: '겨울에 내리는 하얀 것' },
+        { en: 'wind', ko: '바람', hint: '공기가 움직이는 것' },
+        { en: 'fire', ko: '불', hint: '타오르는 것' },
+        { en: 'tree', ko: '나무', hint: '줄기와 잎이 있는 식물' },
+        { en: 'flower', ko: '꽃', hint: '피어나는 예쁜 식물' },
+        { en: 'grass', ko: '풀', hint: '땅에 나는 초록 식물' },
+        { en: 'dog', ko: '개', hint: '멍멍 짖는 동물' },
+        { en: 'cat', ko: '고양이', hint: '야옹 우는 동물' },
+        { en: 'bird', ko: '새', hint: '날개로 날아다니는 동물' },
+        { en: 'horse', ko: '말', hint: '사람을 태우고 달리는 동물' },
+        { en: 'cow', ko: '소', hint: '젖을 주는 동물' },
+        { en: 'pig', ko: '돼지', hint: '꿀꿀 우는 동물' },
+        { en: 'rabbit', ko: '토끼', hint: '귀가 긴 동물' },
+        { en: 'tiger', ko: '호랑이', hint: '줄무늬가 있는 맹수' },
+        { en: 'lion', ko: '사자', hint: '갈기가 있는 맹수' },
+        { en: 'elephant', ko: '코끼리', hint: '코가 긴 동물' },
+        { en: 'monkey', ko: '원숭이', hint: '나무를 잘 타는 동물' },
+        { en: 'book', ko: '책', hint: '글씨가 적힌 것' },
+        { en: 'school', ko: '학교', hint: '공부하는 곳' },
+        { en: 'teacher', ko: '선생님', hint: '가르치는 사람' },
+        { en: 'student', ko: '학생', hint: '배우는 사람' },
+        { en: 'friend', ko: '친구', hint: '친하게 지내는 사람' },
+        { en: 'computer', ko: '컴퓨터', hint: '계산과 작업을 하는 기계' },
+        { en: 'phone', ko: '전화기', hint: '멀리 있는 사람과 말하는 기계' },
+        { en: 'car', ko: '자동차', hint: '바퀴 달린 탈것' },
+        { en: 'train', ko: '기차', hint: '철길 위를 달리는 탈것' },
+        { en: 'airplane', ko: '비행기', hint: '하늘을 나는 탈것' },
+        { en: 'ship', ko: '배', hint: '물 위에 뜨는 탈것' },
+        { en: 'bicycle', ko: '자전거', hint: '두 바퀴로 페달을 밟는 탈것' },
+        { en: 'hospital', ko: '병원', hint: '아플 때 가는 곳' },
+        { en: 'bank', ko: '은행', hint: '돈을 맡기는 곳' },
+        { en: 'market', ko: '시장', hint: '물건을 사고파는 곳' },
+        { en: 'park', ko: '공원', hint: '산책하고 쉬는 곳' },
+        { en: 'clock', ko: '시계', hint: '시간을 알려 주는 기계' },
+        { en: 'key', ko: '열쇠', hint: '자물쇠를 여는 것' },
+        { en: 'door', ko: '문', hint: '드나드는 곳' },
+        { en: 'window', ko: '창문', hint: '빛이 들어오는 곳' },
+        { en: 'chair', ko: '의자', hint: '앉는 가구' },
+        { en: 'table', ko: '탁자', hint: '물건을 올려놓는 가구' },
+        { en: 'bed', ko: '침대', hint: '잠자는 가구' },
+        { en: 'mirror', ko: '거울', hint: '비친 모습을 보는 것' },
+        { en: 'pencil', ko: '연필', hint: '글씨를 쓰는 도구' },
+        { en: 'paper', ko: '종이', hint: '글씨를 쓰는 재료' },
+      ];
+
+      var CAPITAL_QUIZ = [
+        { c: '대한민국', k: '서울', r: '아시아' },
+        { c: '일본', k: '도쿄', r: '아시아' },
+        { c: '중국', k: '베이징', r: '아시아' },
+        { c: '미국', k: '워싱턴', r: '북아메리카' },
+        { c: '영국', k: '런던', r: '유럽' },
+        { c: '프랑스', k: '파리', r: '유럽' },
+        { c: '독일', k: '베를린', r: '유럽' },
+        { c: '이탈리아', k: '로마', r: '유럽' },
+        { c: '스페인', k: '마드리드', r: '유럽' },
+        { c: '포르투갈', k: '리스본', r: '유럽' },
+        { c: '캐나다', k: '오타와', r: '북아메리카' },
+        { c: '멕시코', k: '멕시코시티', r: '북아메리카' },
+        { c: '브라질', k: '브라질리아', r: '남아메리카' },
+        { c: '아르헨티나', k: '부에노스아이레스', r: '남아메리카' },
+        { c: '칠레', k: '산티아고', r: '남아메리카' },
+        { c: '페루', k: '리마', r: '남아메리카' },
+        { c: '콜롬비아', k: '보고타', r: '남아메리카' },
+        { c: '호주', k: '캔버라', r: '오세아니아' },
+        { c: '뉴질랜드', k: '웰링턴', r: '오세아니아' },
+        { c: '인도', k: '뉴델리', r: '아시아' },
+        { c: '태국', k: '방콕', r: '아시아' },
+        { c: '베트남', k: '하노이', r: '아시아' },
+        { c: '인도네시아', k: '자카르타', r: '아시아' },
+        { c: '필리핀', k: '마닐라', r: '아시아' },
+        { c: '말레이시아', k: '쿠알라룸푸르', r: '아시아' },
+        { c: '싱가포르', k: '싱가포르', r: '아시아' },
+        { c: '러시아', k: '모스크바', r: '유럽' },
+        { c: '튀르키예', k: '앙카라', r: '아시아' },
+        { c: '그리스', k: '아테네', r: '유럽' },
+        { c: '스위스', k: '베른', r: '유럽' },
+        { c: '오스트리아', k: '빈', r: '유럽' },
+        { c: '네덜란드', k: '암스테르담', r: '유럽' },
+        { c: '벨기에', k: '브뤼셀', r: '유럽' },
+        { c: '스웨덴', k: '스톡홀름', r: '유럽' },
+        { c: '노르웨이', k: '오슬로', r: '유럽' },
+        { c: '덴마크', k: '코펜하겐', r: '유럽' },
+        { c: '핀란드', k: '헬싱키', r: '유럽' },
+        { c: '폴란드', k: '바르샤바', r: '유럽' },
+        { c: '체코', k: '프라하', r: '유럽' },
+        { c: '헝가리', k: '부다페스트', r: '유럽' },
+        { c: '이집트', k: '카이로', r: '아프리카' },
+        { c: '남아프리카공화국', k: '프리토리아', r: '아프리카' },
+        { c: '케냐', k: '나이로비', r: '아프리카' },
+        { c: '나이지리아', k: '아부자', r: '아프리카' },
+        { c: '모로코', k: '라바트', r: '아프리카' },
+        { c: '에티오피아', k: '아디스아바바', r: '아프리카' },
+        { c: '사우디아라비아', k: '리야드', r: '아시아' },
+        { c: '이스라엘', k: '예루살렘', r: '아시아' },
+        { c: '이란', k: '테헤란', r: '아시아' },
+        { c: '이라크', k: '바그다드', r: '아시아' },
+        { c: '아랍에미리트', k: '아부다비', r: '아시아' },
+        { c: '카타르', k: '도하', r: '아시아' },
+        { c: '카자흐스탄', k: '아스타나', r: '아시아' },
+        { c: '몽골', k: '울란바토르', r: '아시아' },
+        { c: '파키스탄', k: '이슬라마바드', r: '아시아' },
+        { c: '방글라데시', k: '다카', r: '아시아' },
+        { c: '스리랑카', k: '콜롬보', r: '아시아' },
+        { c: '네팔', k: '카트만두', r: '아시아' },
+        { c: '캄보디아', k: '프놈펜', r: '아시아' },
+        { c: '라오스', k: '비엔티안', r: '아시아' },
+        { c: '미얀마', k: '네피도', r: '아시아' },
+        { c: '쿠바', k: '아바나', r: '북아메리카' },
+        { c: '베네수엘라', k: '카라카스', r: '남아메리카' },
+        { c: '우크라이나', k: '키이우', r: '유럽' },
+        { c: '아일랜드', k: '더블린', r: '유럽' },
+        { c: '아이슬란드', k: '레이캬비크', r: '유럽' },
+        { c: '불가리아', k: '소피아', r: '유럽' },
+        { c: '크로아티아', k: '자그레브', r: '유럽' },
+        { c: '세르비아', k: '베오그라드', r: '유럽' },
+        { c: '루마니아', k: '부쿠레슈티', r: '유럽' },
+        { c: '슬로바키아', k: '브라티슬라바', r: '유럽' },
+        { c: '슬로베니아', k: '류블랴나', r: '유럽' },
+        { c: '리투아니아', k: '빌뉴스', r: '유럽' },
+        { c: '라트비아', k: '리가', r: '유럽' },
+        { c: '에스토니아', k: '탈린', r: '유럽' },
+        { c: '대만', k: '타이베이', r: '아시아' },
+        { c: '우즈베키스탄', k: '타슈켄트', r: '아시아' },
+        { c: '아제르바이잔', k: '바쿠', r: '아시아' },
+        { c: '요르단', k: '암만', r: '아시아' },
+        { c: '레바논', k: '베이루트', r: '아시아' },
+        { c: '시리아', k: '다마스쿠스', r: '아시아' },
+        { c: '아프가니스탄', k: '카불', r: '아시아' },
+        { c: '가나', k: '아크라', r: '아프리카' },
+        { c: '탄자니아', k: '도도마', r: '아프리카' },
+        { c: '우간다', k: '캄팔라', r: '아프리카' },
+        { c: '짐바브웨', k: '하라레', r: '아프리카' },
+        { c: '잠비아', k: '루사카', r: '아프리카' },
+        { c: '알제리', k: '알제', r: '아프리카' },
+        { c: '튀니지', k: '튀니스', r: '아프리카' },
+        { c: '수단', k: '하르툼', r: '아프리카' },
+        { c: '세네갈', k: '다카르', r: '아프리카' },
+        { c: '파나마', k: '파나마시티', r: '북아메리카' },
+        { c: '과테말라', k: '과테말라시티', r: '북아메리카' },
+        { c: '코스타리카', k: '산호세', r: '북아메리카' },
+        { c: '에콰도르', k: '키토', r: '남아메리카' },
+        { c: '우루과이', k: '몬테비데오', r: '남아메리카' },
+        { c: '파라과이', k: '아순시온', r: '남아메리카' },
+        { c: '볼리비아', k: '라파스', r: '남아메리카' },
+        { c: '피지', k: '수바', r: '오세아니아' },
+        { c: '파푸아뉴기니', k: '포트모르즈비', r: '오세아니아' },
+      ];
+
+      var IDIOM_QUIZ = [
+        { w: '일석이조', h: '一石二鳥', m: '돌 하나로 새 두 마리를 잡는다는 뜻으로, 한 번에 두 가지 이득을 봄' },
+        { w: '일거양득', h: '一擧兩得', m: '한 가지 일로 두 가지 이득을 봄' },
+        { w: '금상첨화', h: '錦上添花', m: '좋은 일 위에 좋은 일이 더해짐' },
+        { w: '설상가상', h: '雪上加霜', m: '어려운 일에 어려운 일이 겹침' },
+        { w: '새옹지마', h: '塞翁之馬', m: '화가 복이 되고 복이 화가 될 수 있어 인생은 예측하기 어려움' },
+        { w: '오십보백보', h: '五十步百步', m: '조금 낫고 못한 차이일 뿐 본질은 같음' },
+        { w: '고진감래', h: '苦盡甘來', m: '고생이 끝나면 즐거움이 옴' },
+        { w: '대기만성', h: '大器晩成', m: '큰 그릇은 늦게 이루어짐' },
+        { w: '유비무환', h: '有備無患', m: '미리 준비하면 걱정이 없음' },
+        { w: '안하무인', h: '眼下無人', m: '남을 업신여기고 무례하게 굶' },
+        { w: '견물생심', h: '見物生心', m: '물건을 보면 갖고 싶은 마음이 생김' },
+        { w: '부전자전', h: '父傳子傳', m: '아버지의 성격이나 솜씨가 아들에게 전해짐' },
+        { w: '청출어람', h: '靑出於藍', m: '제자가 스승보다 더 나음' },
+        { w: '백발백중', h: '百發百中', m: '백 번 쏘면 백 번 다 맞힘' },
+        { w: '다다익선', h: '多多益善', m: '많을수록 좋음' },
+        { w: '소탐대실', h: '小貪大失', m: '작은 것을 탐하다 큰 것을 잃음' },
+        { w: '중과부적', h: '衆寡不敵', m: '적은 수로 많은 수를 당할 수 없음' },
+        { w: '이심전심', h: '以心傳心', m: '말하지 않아도 마음이 통함' },
+        { w: '아전인수', h: '我田引水', m: '자기 논에만 물을 끌어댄다는 뜻으로 자기에게만 이롭게 함' },
+        { w: '온고지신', h: '溫故知新', m: '옛것을 익혀 새것을 앎' },
+        { w: '타산지석', h: '他山之石', m: '남의 잘못도 자신을 고치는 데 도움이 됨' },
+        { w: '천고마비', h: '天高馬肥', m: '하늘은 높고 말은 살찌는 가을철' },
+        { w: '호사다마', h: '好事多魔', m: '좋은 일에는 방해가 많음' },
+        { w: '구사일생', h: '九死一生', m: '아홉 번 죽을 고비에서 겨우 살아남음' },
+        { w: '십시일반', h: '十匙一飯', m: '열 숟가락이 모여 한 그릇의 밥이 됨' },
+        { w: '노심초사', h: '勞心焦思', m: '마음을 써서 몹시 애태움' },
+        { w: '동상이몽', h: '同床異夢', m: '같은 처지에서 서로 다른 생각을 함' },
+        { w: '이구동성', h: '異口同聲', m: '여러 사람의 입에서 같은 말이 나옴' },
+        { w: '우이독경', h: '牛耳讀經', m: '쇠귀에 경 읽기라는 뜻으로 아무리 말해도 소용없음' },
+        { w: '대동소이', h: '大同小異', m: '큰 차이 없이 거의 비슷함' },
+        { w: '막상막하', h: '莫上莫下', m: '낫고 못한 차별이 없이 비슷함' },
+        { w: '유명무실', h: '有名無實', m: '이름만 있고 실속이 없음' },
+        { w: '전화위복', h: '轉禍爲福', m: '화가 바뀌어 오히려 복이 됨' },
+        { w: '칠전팔기', h: '七顚八起', m: '일곱 번 넘어지고 여덟 번 일어섬' },
+        { w: '쾌도난마', h: '快刀亂麻', m: '빠른 칼로 어지러운 삼을 베듯 일을 시원하게 해결함' },
+        { w: '토사구팽', h: '兎死狗烹', m: '토끼가 죽으면 사냥개를 삶는다는 뜻으로 필요 없으면 버림' },
+        { w: '배은망덕', h: '背恩忘德', m: '은혜를 배신하고 덕을 잊음' },
+        { w: '교각살우', h: '矯角殺牛', m: '뿔을 고치려다 소를 죽인다는 뜻으로 작은 흠을 고치려다 큰 일을 망침' },
+        { w: '양두구육', h: '羊頭狗肉', m: '양의 머리를 걸어 놓고 개고기를 판다는 뜻으로 겉과 속이 다름' },
+        { w: '문전성시', h: '門前成市', m: '문 앞에 사람들이 모여 시장을 이룰 만큼 번성함' },
+        { w: '수수방관', h: '袖手傍觀', m: '소매에 손을 넣고 곁에서만 봄' },
+        { w: '어부지리', h: '漁父之利', m: '어부가 이득을 본다는 뜻으로 두 사람이 다투는 사이 제삼자가 이득을 봄' },
+        { w: '조삼모사', h: '朝三暮四', m: '아침에 세 개 저녁에 네 개라는 뜻으로 눈앞의 차이에 속음' },
+        { w: '당랑충차', h: '螳螂衝車', m: '사마귀가 수레에 맞선다는 뜻으로 약한 자가 강한 자에게 덤빔' },
+        { w: '와신상담', h: '臥薪嘗膽', m: '불편한 섶에 누워 쓸개를 맛본다는 뜻으로 원수를 갚기 위해 고생함' },
+        { w: '부화뇌동', h: '附和雷同', m: '생각 없이 남에게 따라감' },
+        { w: '연목구어', h: '緣木求魚', m: '나무에 올라 물고기를 구한다는 뜻으로 도무지 될 수 없는 일을 함' },
+        { w: '견강부회', h: '牽強附會', m: '이치에 맞지 않는 말을 억지로 끌어다 붙임' },
+        { w: '감언이설', h: '甘言利說', m: '달콤한 말과 이로운 말로 남을 꾀임' },
+        { w: '구밀복검', h: '口蜜腹劍', m: '입에는 꿀이 있고 배에는 칼이 있다는 뜻으로 겉은 다정하고 속은 해로움' },
+        { w: '다재다능', h: '多才多能', m: '여러 방면에 재능이 많음' },
+        { w: '만수무강', h: '萬壽無疆', m: '오래오래 건강하게 지냄' },
+        { w: '일취월장', h: '日就月將', m: '날로 달로 점점 나아짐' },
+        { w: '백전백승', h: '百戰百勝', m: '싸울 때마다 다 이김' },
+        { w: '역지사지', h: '易地思之', m: '처지를 바꾸어 생각함' },
+        { w: '초지일관', h: '初志一貫', m: '처음 품은 뜻을 끝까지 지킴' },
+        { w: '우공이산', h: '愚公移山', m: '우직하게 꾸준히 하면 큰일을 이룸' },
+        { w: '망연자실', h: '茫然自失', m: '정신을 잃고 멍하니 있음' },
+        { w: '자포자기', h: '自暴自棄', m: '스스로를 버리고 포기함' },
+        { w: '절치부심', h: '切齒腐心', m: '이를 갈며 뼈에 사무치게 원한을 품음' },
+      ];
+
+      var OX_QUIZ = [
+        { q: '고래는 물고기이다.', a: 'X', ex: '고래는 아가미가 아니라 폐로 숨을 쉬는 포유류예요.', hint: '고래는 새끼를 낳아 젖을 먹여요.', cat: '동물' },
+        { q: '박쥐는 포유류이다.', a: 'O', ex: '박쥐는 날 수 있는 유일한 포유류예요.', hint: '박쥐는 털이 있고 젖을 먹여요.', cat: '동물' },
+        { q: '거미는 곤충이다.', a: 'X', ex: '거미는 다리가 여덟 개라 곤충이 아니라 거미류예요.', hint: '곤충은 다리가 여섯 개예요.', cat: '동물' },
+        { q: '펭귄은 날 수 있다.', a: 'X', ex: '펭귄은 날개가 있지만 헤엄치는 데 써요.', hint: '펭귄은 물속에서 헤엄을 잘 쳐요.', cat: '동물' },
+        { q: '사람의 뼈는 어른이 되면 206개이다.', a: 'O', ex: '어른의 뼈는 206개, 갓 태어난 아기는 약 270개예요.', hint: '아기 뼈는 자라면서 붙어요.', cat: '과학' },
+        { q: '피가 붉은 이유는 철분 때문이다.', a: 'O', ex: '헤모글로빈 속 철분이 산소와 만나 붉어 보여요.', hint: '헤모글로빈에 들어 있는 금속이에요.', cat: '과학' },
+        { q: '소리는 진공에서도 전달된다.', a: 'X', ex: '소리는 공기나 물 같은 매질이 있어야 전달돼요.', hint: '우주에서는 소리가 들리지 않아요.', cat: '과학' },
+        { q: '번개는 천둥보다 먼저 보인다.', a: 'O', ex: '빛이 소리보다 빨라서 번개가 먼저 보여요.', hint: '빛은 소리보다 빠르게 이동해요.', cat: '과학' },
+        { q: '지구에서 가장 큰 사막은 사하라 사막이다.', a: 'X', ex: '가장 큰 사막은 남극 대륙이에요.', hint: '사막은 비가 거의 오지 않는 곳이에요.', cat: '지리' },
+        { q: '태평양은 지구에서 가장 큰 바다이다.', a: 'O', ex: '태평양은 지구 표면의 약 3분의 1을 차지해요.', hint: '아메리카와 아시아 사이에 있어요.', cat: '지리' },
+        { q: '호주는 나라이면서 대륙이다.', a: 'O', ex: '호주는 하나의 나라이자 하나의 대륙이에요.', hint: '캔버라가 수도예요.', cat: '지리' },
+        { q: '아마존강은 세계에서 유량이 가장 많은 강이다.', a: 'O', ex: '아마존강은 유량이 세계에서 가장 많아요.', hint: '아마존에는 큰 열대우림이 있어요.', cat: '지리' },
+        { q: '에펠탑은 프랑스 파리에 있다.', a: 'O', ex: '에펠탑은 파리의 대표 관광지예요.', hint: '와인이 유명한 나라예요.', cat: '세계' },
+        { q: '피라미드는 이집트에 있다.', a: 'O', ex: '기자의 피라미드는 이집트에 있어요.', hint: '나일강이 있는 나라예요.', cat: '세계' },
+        { q: '만리장성은 중국에 있다.', a: 'O', ex: '만리장성은 중국 북부에 길게 이어져 있어요.', hint: '베이징이 수도인 나라예요.', cat: '세계' },
+        { q: '세종대왕은 한글을 만들었다.', a: 'O', ex: '세종대왕은 1443년에 훈민정음을 창제했어요.', hint: '조선 시대 왕이에요.', cat: '역사' },
+        { q: '이순신 장군은 임진왜란 때 활약했다.', a: 'O', ex: '이순신 장군은 거북선과 학익진으로 큰 승리를 거뒀어요.', hint: '노량해전에서 순국했어요.', cat: '역사' },
+        { q: '조선의 수도는 한양이었다.', a: 'O', ex: '조선은 한양(지금의 서울)에 도읍했어요.', hint: '지금의 서울이에요.', cat: '역사' },
+        { q: '임진왜란은 7년 동안 이어졌다.', a: 'O', ex: '1592년부터 1598년까지 7년 동안 이어졌어요.', hint: '이순신 장군이 활약한 전쟁이에요.', cat: '역사' },
+        { q: '신라의 수도는 경주였다.', a: 'O', ex: '경주는 신라 천 년의 수도였어요.', hint: '불국사와 석굴암이 있는 도시예요.', cat: '역사' },
+        { q: '1년은 365일이다.', a: 'O', ex: '평년은 365일, 윤년은 366일이에요.', hint: '윤년에는 2월이 29일까지 있어요.', cat: '상식' },
+        { q: '1시간은 60분이다.', a: 'O', ex: '1시간은 60분, 1분은 60초예요.', hint: '시계의 긴바늘이 한 바퀴 돌면 1시간이에요.', cat: '상식' },
+        { q: '일주일은 7일이다.', a: 'O', ex: '일주일은 월요일부터 일요일까지 7일이에요.', hint: '달력의 한 줄이에요.', cat: '상식' },
+        { q: '1킬로그램은 1000그램이다.', a: 'O', ex: '1kg은 1000g이에요.', hint: '접두어 킬로는 1000을 뜻해요.', cat: '상식' },
+        { q: '1리터는 100밀리리터이다.', a: 'X', ex: '1리터는 1000밀리리터예요.', hint: '밀리리터는 리터의 1000분의 1이에요.', cat: '상식' },
+        { q: '물은 섭씨 100도에서 끓는다.', a: 'O', ex: '1기압에서 물은 100도에 끓어요.', hint: '산 위에서는 조금 더 낮은 온도에서 끓어요.', cat: '과학' },
+        { q: '물은 섭씨 0도에서 언다.', a: 'O', ex: '1기압에서 물은 0도에서 얼어요.', hint: '겨울에 얼음이 되는 온도예요.', cat: '과학' },
+        { q: '인간은 평생 동안 뼈가 계속 새로 만들어진다.', a: 'O', ex: '뼈는 계속 부서지고 새로 만들어져요.', hint: '골다공증을 예방하려면 칼슘을 챙겨요.', cat: '과학' },
+        { q: '심장은 하루에 약 10만 번 뛴다.', a: 'O', ex: '성인의 심장은 하루에 약 10만 번 뛰어요.', hint: '심장은 온몸에 피를 보내는 펌프예요.', cat: '과학' },
+        { q: '사람의 몸에서 가장 큰 기관은 피부이다.', a: 'O', ex: '피부는 몸을 덮는 가장 큰 기관이에요.', hint: '몸을 감싸고 있는 겉면이에요.', cat: '과학' },
+        { q: '벌은 꿀을 만들 때 꽃가루를 옮긴다.', a: 'O', ex: '꿀벌이 꽃가루를 옮겨 주어 식물이 열매를 맺어요.', hint: '꿀벌은 꽃 사이를 오가요.', cat: '자연' },
+        { q: '나비는 알에서 애벌레를 거쳐 어른이 된다.', a: 'O', ex: '나비는 알, 애벌레, 번데기, 어른 순서로 자라요.', hint: '번데기 단계를 거쳐요.', cat: '자연' },
+        { q: '개구리는 알에서 올챙이를 거쳐 자란다.', a: 'O', ex: '개구리는 알, 올챙이, 개구리 순서로 변해요.', hint: '올챙이는 아가미로 숨을 쉬어요.', cat: '자연' },
+        { q: '식물은 밤에도 숨을 쉰다.', a: 'O', ex: '식물은 밤낮없이 호흡해요.', hint: '호흡은 산소를 쓰고 이산화탄소를 내보내요.', cat: '자연' },
+        { q: '식물은 광합성으로 산소를 만든다.', a: 'O', ex: '식물은 햇빛으로 양분과 산소를 만들어요.', hint: '광합성은 햇빛이 필요해요.', cat: '자연' },
+        { q: '달에도 중력이 있다.', a: 'O', ex: '달의 중력은 지구의 약 6분의 1이에요.', hint: '그래서 달에서 몸이 가벼워져요.', cat: '우주' },
+        { q: '우주에는 소리가 없다.', a: 'O', ex: '소리를 전달할 공기가 없어 우주는 조용해요.', hint: '소리는 매질이 있어야 전달돼요.', cat: '우주' },
+        { q: '태양은 별이다.', a: 'O', ex: '태양은 스스로 빛을 내는 별이에요.', hint: '태양계의 중심에 있어요.', cat: '우주' },
+        { q: '지구는 태양 주위를 돈다.', a: 'O', ex: '지구는 태양 주위를 1년에 한 바퀴 돌아요.', hint: '그래서 계절이 바뀌어요.', cat: '우주' },
+        { q: '달은 스스로 빛을 낸다.', a: 'X', ex: '달은 태양빛을 받아서 빛나 보여요.', hint: '달에는 불이 없어요.', cat: '우주' },
+        { q: '지구에서 가장 높은 산은 에베레스트산이다.', a: 'O', ex: '에베레스트산은 높이 약 8849미터예요.', hint: '히말라야산맥에 있어요.', cat: '지리' },
+        { q: '바다는 지구 표면의 약 70퍼센트를 덮고 있다.', a: 'O', ex: '바다는 지구 표면의 약 70퍼센트를 차지해요.', hint: '지구 표면의 10분의 7이 물이에요.', cat: '지리' },
+        { q: '한라산은 제주도에 있다.', a: 'O', ex: '한라산은 제주의 중심에 우뚝 솟은 산이에요.', hint: '남한에서 가장 높은 산이에요.', cat: '지리' },
+        { q: '독도는 우리나라 영토이다.', a: 'O', ex: '독도는 우리나라 동쪽 바다에 있는 섬이에요.', hint: '울릉도 옆에 있어요.', cat: '지리' },
+        { q: '금속은 전기를 통한다.', a: 'O', ex: '구리와 철 같은 금속은 전기가 잘 통해요.', hint: '플라스틱은 전기가 통하지 않아요.', cat: '과학' },
+        { q: '자석은 같은 극끼리 서로 당긴다.', a: 'X', ex: '같은 극은 서로 밀고 다른 극은 서로 당겨요.', hint: 'N극과 S극은 서로 끌려요.', cat: '과학' },
+        { q: '무지개는 일곱 가지 색이다.', a: 'O', ex: '빨주노초파남보 일곱 빛깔이에요.', hint: '비 온 뒤 햇빛이 물방울에 꺾이며 보여요.', cat: '과학' },
+        { q: '얼음은 물에 뜬다.', a: 'O', ex: '얼음은 물보다 밀도가 작아서 떠요.', hint: '얼음의 부피는 물보다 커요.', cat: '과학' },
+        { q: '소금은 물에 녹는다.', a: 'O', ex: '소금은 물에 잘 녹아 짠맛이 퍼져요.', hint: '바닷물이 짠 이유이기도 해요.', cat: '과학' },
+        { q: '사과는 장미과에 속한다.', a: 'O', ex: '사과는 장미와 같은 과예요.', hint: '배도 같은 과에 속해요.', cat: '식물' },
+        { q: '토마토는 식물학적으로 과일이다.', a: 'O', ex: '토마토는 씨가 있어 과일로 분류돼요.', hint: '요리에서는 채소로 써요.', cat: '식물' },
+        { q: '바나나는 나무에서 열린다.', a: 'X', ex: '바나나는 나무가 아니라 큰 풀에서 열려요.', hint: '바나나 줄기는 나무가 아니라 풀 줄기예요.', cat: '식물' },
+        { q: '해바라기는 해를 따라 움직인다.', a: 'O', ex: '어린 해바라기는 해를 따라 고개를 돌려요.', hint: '노란 꽃이 크게 피어요.', cat: '식물' },
+        { q: '커피는 열매의 씨앗으로 만든다.', a: 'O', ex: '커피 원두는 커피나무 열매 속 씨앗이에요.', hint: '원두를 볶아서 갈아요.', cat: '상식' },
+        { q: '초콜릿은 카카오 열매로 만든다.', a: 'O', ex: '카카오 열매에서 초콜릿 원료를 얻어요.', hint: '카카오는 열대 지방에서 자라요.', cat: '상식' },
+        { q: '김치는 발효 음식이다.', a: 'O', ex: '김치는 유산균이 만들어지는 발효 음식이에요.', hint: '배추를 소금에 절여 담가요.', cat: '음식' },
+        { q: '쌀은 벼에서 얻는다.', a: 'O', ex: '벼의 열매가 쌀이에요.', hint: '논에서 자라요.', cat: '음식' },
+        { q: '꿀은 벌이 만든다.', a: 'O', ex: '꿀벌이 꽃의 꿀을 모아 꿀을 만들어요.', hint: '꿀벌이 꽃밭을 오가며 만들어요.', cat: '음식' },
+        { q: '대한민국의 수도는 서울이다.', a: 'O', ex: '대한민국의 수도는 서울이에요.', hint: '한강이 흐르는 도시예요.', cat: '지리' },
+        { q: '일본의 수도는 오사카이다.', a: 'X', ex: '일본의 수도는 도쿄예요.', hint: '2020년 올림픽이 열린 도시예요.', cat: '지리' },
+        { q: '프랑스의 수도는 파리이다.', a: 'O', ex: '프랑스의 수도는 파리예요.', hint: '에펠탑이 있는 도시예요.', cat: '지리' },
+        { q: '브라질의 수도는 리우데자네이루이다.', a: 'X', ex: '브라질의 수도는 브라질리아예요.', hint: '계획해서 새로 만든 도시예요.', cat: '지리' },
+        { q: '호주의 수도는 시드니이다.', a: 'X', ex: '호주의 수도는 캔버라예요.', hint: '가장 많이 알려진 도시는 시드니예요.', cat: '지리' },
+        { q: '캐나다의 수도는 토론토이다.', a: 'X', ex: '캐나다의 수도는 오타와예요.', hint: '토론토는 가장 큰 도시예요.', cat: '지리' },
+        { q: '물고기는 물속에서 아가미로 숨을 쉰다.', a: 'O', ex: '물고기는 아가미로 물속 산소를 들이마셔요.', hint: '숨을 쉬는 기관이 아가미예요.', cat: '동물' },
+        { q: '모든 뱀은 독이 있다.', a: 'X', ex: '독이 없는 뱀도 많아요.', hint: '독이 없는 뱀은 사람을 물어도 위험하지 않아요.', cat: '동물' },
+        { q: '타조는 날지 못하지만 빠르게 달린다.', a: 'O', ex: '타조는 날지 못하지만 시속 60km 넘게 달려요.', hint: '가장 큰 새예요.', cat: '동물' },
+        { q: '돌고래는 포유류이다.', a: 'O', ex: '돌고래는 물에 살지만 폐로 숨 쉬는 포유류예요.', hint: '고래와 같은 무리예요.', cat: '동물' },
+        { q: '상어는 뼈가 있다.', a: 'X', ex: '상어는 뼈 대신 연골로 되어 있어요.', hint: '연골로 된 물고기도 있어요.', cat: '동물' },
+        { q: '인간의 DNA는 부모에게서 물려받는다.', a: 'O', ex: '유전자는 부모에게서 자식에게 전해져요.', hint: '눈동자 색도 유전의 영향이에요.', cat: '과학' },
+        { q: '지문은 사람마다 다르다.', a: 'O', ex: '지문은 사람마다 달라 신분 확인에 쓰여요.', hint: '손가락 끝에 있는 무늬예요.', cat: '상식' },
+        { q: '눈을 깜빡이는 것은 눈을 보호하기 위해서다.', a: 'O', ex: '눈물이 눈을 촉촉하게 지켜 줘요.', hint: '눈을 깜빡이면 눈물이 퍼져요.', cat: '상식' },
+        { q: '뇌는 잠을 자는 동안에도 활동한다.', a: 'O', ex: '뇌는 잠자는 동안 기억을 정리해요.', hint: '꿈은 잠자는 동안 뇌가 만드는 거예요.', cat: '과학' },
+        { q: '물은 수소와 산소로 이루어져 있다.', a: 'O', ex: '물 분자는 수소 두 개와 산소 하나로 되어 있어요.', hint: '화학식은 H2O예요.', cat: '과학' },
+        { q: '공기는 대부분 질소이다.', a: 'O', ex: '공기의 약 78퍼센트는 질소예요.', hint: '산소는 약 21퍼센트예요.', cat: '과학' },
+        { q: '철은 물에 녹이 슨다.', a: 'O', ex: '철이 산소와 물을 만나면 녹이 생겨요.', hint: '오래된 자전거가 붉게 변하는 이유예요.', cat: '과학' },
+        { q: '거울에 비친 상은 좌우가 바뀐다.', a: 'O', ex: '거울은 앞뒤를 뒤집어 보여 좌우가 바뀐 듯 보여요.', hint: '거울 속 오른손은 왼손처럼 보여요.', cat: '과학' },
+        { q: '윤년은 4년에 한 번씩 온다.', a: 'O', ex: '보통 4년마다 2월이 29일까지 있어요.', hint: '올림픽도 4년마다 열려요.', cat: '상식' },
+        { q: '대한민국은 아시아에 있다.', a: 'O', ex: '대한민국은 아시아 동쪽에 있는 나라예요.', hint: '한반도에 있어요.', cat: '지리' },
+        { q: '지구는 우주의 중심이다.', a: 'X', ex: '지구는 태양 주위를 도는 행성 중 하나예요.', hint: '태양계의 중심에는 태양이 있어요.', cat: '우주' },
+        { q: '태양은 지구보다 작다.', a: 'X', ex: '태양은 지구보다 지름이 약 109배나 커요.', hint: '태양은 태양계에서 가장 큰 천체예요.', cat: '우주' },
+        { q: '달에는 공기가 풍부하다.', a: 'X', ex: '달에는 대기가 거의 없어요.', hint: '달에 간 우주인은 산소통을 메고 다녀요.', cat: '우주' },
+        { q: '식물은 햇빛 없이도 광합성을 한다.', a: 'X', ex: '광합성에는 반드시 빛이 필요해요.', hint: '식물은 빛을 이용해 양분을 만들어요.', cat: '자연' },
+        { q: '개미는 곤충이 아니다.', a: 'X', ex: '개미는 다리가 여섯 개인 곤충이에요.', hint: '곤충은 다리가 여섯 개예요.', cat: '동물' },
+        { q: '고양이는 조류이다.', a: 'X', ex: '고양이는 새끼를 낳아 젖을 먹이는 포유류예요.', hint: '조류는 깃털과 날개가 있어요.', cat: '동물' },
+        { q: '북극곰은 남극에 산다.', a: 'X', ex: '북극곰은 북극에 살아요.', hint: '펭귄은 남극에 살아요.', cat: '동물' },
+        { q: '펭귄은 북극에 산다.', a: 'X', ex: '펭귄은 주로 남극에 살아요.', hint: '북극에는 북극곰이 살아요.', cat: '동물' },
+        { q: '금은 물보다 가볍다.', a: 'X', ex: '금은 물보다 훨씬 무거워요.', hint: '배에 실으면 가라앉는 금속이에요.', cat: '과학' },
+        { q: '빛은 소리보다 느리다.', a: 'X', ex: '빛은 소리보다 훨씬 빨라요.', hint: '천둥보다 번개가 먼저 보이는 이유예요.', cat: '과학' },
+        { q: '인간은 아가미로 숨을 쉰다.', a: 'X', ex: '인간은 폐로 숨을 쉬어요.', hint: '물고기가 쓰는 호흡 기관이 아가미예요.', cat: '과학' },
+        { q: '대한민국은 섬나라이면서 대륙이다.', a: 'X', ex: '대한민국은 한반도에 있는 나라예요.', hint: '호주가 나라이면서 대륙인 경우예요.', cat: '지리' },
+        { q: '에베레스트산은 아프리카에 있다.', a: 'X', ex: '에베레스트산은 아시아의 히말라야산맥에 있어요.', hint: '세계에서 가장 높은 산이에요.', cat: '지리' },
+        { q: '나일강은 남아메리카에 있다.', a: 'X', ex: '나일강은 아프리카 북동쪽에 있어요.', hint: '이집트를 지나며 흐르는 강이에요.', cat: '지리' },
+        { q: '한글은 세종대왕이 만들지 않았다.', a: 'X', ex: '세종대왕이 1443년에 훈민정음을 창제했어요.', hint: '조선 시대 왕이에요.', cat: '역사' },
+        { q: '이순신 장군은 고려 시대 사람이다.', a: 'X', ex: '이순신 장군은 조선 시대 사람이에요.', hint: '임진왜란에서 활약했어요.', cat: '역사' },
+        { q: '신라의 수도는 서울이었다.', a: 'X', ex: '신라의 수도는 경주였어요.', hint: '불국사가 있는 도시예요.', cat: '역사' },
+        { q: '고구려는 한반도 남쪽에 있었다.', a: 'X', ex: '고구려는 한반도 북쪽과 만주 지역에 있었어요.', hint: '광개토대왕이 넓힌 나라예요.', cat: '역사' },
+        { q: '조선은 고려보다 먼저 생겼다.', a: 'X', ex: '고려가 먼저이고 조선이 그 뒤를 이었어요.', hint: '조선은 1392년에 세워졌어요.', cat: '역사' },
+        { q: '1시간은 100분이다.', a: 'X', ex: '1시간은 60분이에요.', hint: '시계의 긴바늘이 한 바퀴 돌면 1시간이에요.', cat: '상식' },
+        { q: '물은 섭씨 50도에서 끓는다.', a: 'X', ex: '1기압에서 물은 100도에 끓어요.', hint: '산 위에서는 조금 더 낮은 온도에서 끓어요.', cat: '과학' },
+        { q: '얼음은 물보다 무거워서 가라앉는다.', a: 'X', ex: '얼음은 물보다 밀도가 작아서 떠요.', hint: '얼음의 부피는 물보다 커요.', cat: '과학' },
+        { q: '태양은 스스로 빛을 내지 않는다.', a: 'X', ex: '태양은 스스로 빛을 내는 별이에요.', hint: '태양계의 중심에 있어요.', cat: '우주' },
+        { q: '피부는 몸에서 가장 작은 기관이다.', a: 'X', ex: '피부는 몸을 덮는 가장 큰 기관이에요.', hint: '몸을 감싸고 있는 겉면이에요.', cat: '과학' },
+        { q: '공기의 대부분은 산소이다.', a: 'X', ex: '공기의 약 78퍼센트는 질소예요.', hint: '산소는 약 21퍼센트예요.', cat: '과학' },
+        { q: '물은 산소만으로 이루어져 있다.', a: 'X', ex: '물은 수소와 산소가 결합한 물질이에요.', hint: '화학식은 H2O예요.', cat: '과학' },
+        { q: '자석의 N극과 S극은 서로 밀어낸다.', a: 'X', ex: '다른 극끼리는 서로 당겨요.', hint: '같은 극끼리는 서로 밀어요.', cat: '과학' },
+        { q: '과일은 모두 나무에서 열린다.', a: 'X', ex: '딸기와 수박처럼 풀에서 열리는 과일도 있어요.', hint: '딸기는 땅 가까이에서 자라요.', cat: '식물' },
+        { q: '모든 새는 날 수 있다.', a: 'X', ex: '타조와 펭귄처럼 날지 못하는 새도 있어요.', hint: '타조는 빠르게 달려요.', cat: '동물' },
+        { q: '박쥐는 조류이다.', a: 'X', ex: '박쥐는 젖을 먹여 새끼를 키우는 포유류예요.', hint: '박쥐는 털이 있고 젖을 먹여요.', cat: '동물' },
+        { q: '사람의 지문은 모두 같다.', a: 'X', ex: '지문은 사람마다 달라요.', hint: '손가락 끝에 있는 무늬예요.', cat: '상식' },
+        { q: '잠자는 동안 뇌는 완전히 쉰다.', a: 'X', ex: '뇌는 잠자는 동안에도 기억을 정리하며 활동해요.', hint: '꿈은 잠자는 동안 뇌가 만드는 거예요.', cat: '과학' },
+        { q: '윤년은 10년에 한 번씩 온다.', a: 'X', ex: '보통 4년마다 윤년이에요.', hint: '올림픽도 4년마다 열려요.', cat: '상식' },
+        { q: '대한민국은 아프리카에 있다.', a: 'X', ex: '대한민국은 아시아 동쪽에 있는 나라예요.', hint: '한반도에 있어요.', cat: '지리' },
+        { q: '피라미드는 그리스에 있다.', a: 'X', ex: '기자의 피라미드는 이집트에 있어요.', hint: '나일강이 있는 나라예요.', cat: '세계' },
+        { q: '만리장성은 일본에 있다.', a: 'X', ex: '만리장성은 중국 북부에 있어요.', hint: '베이징이 수도인 나라예요.', cat: '세계' },
+        { q: '에펠탑은 영국 런던에 있다.', a: 'X', ex: '에펠탑은 프랑스 파리에 있어요.', hint: '와인이 유명한 나라예요.', cat: '세계' },
+        { q: '임진왜란은 1년 만에 끝났다.', a: 'X', ex: '임진왜란은 1592년부터 1598년까지 7년 동안 이어졌어요.', hint: '이순신 장군이 활약한 전쟁이에요.', cat: '역사' },
+        { q: '개구리는 평생 아가미로만 숨을 쉰다.', a: 'X', ex: '개구리는 어른이 되면 폐와 피부로 숨을 쉬어요.', hint: '올챙이는 아가미로 숨을 쉬어요.', cat: '자연' },
+        { q: '식물은 밤에만 숨을 쉰다.', a: 'X', ex: '식물은 밤낮없이 호흡해요.', hint: '호흡은 산소를 쓰고 이산화탄소를 내보내요.', cat: '자연' },
+        { q: '벌은 꽃가루를 옮기지 않는다.', a: 'X', ex: '꿀벌은 꽃가루를 옮겨 식물이 열매를 맺게 도와요.', hint: '꿀벌은 꽃 사이를 오가요.', cat: '자연' },
+        { q: '뼈는 어른이 되면 더 이상 변하지 않는다.', a: 'X', ex: '뼈는 평생 계속 부서지고 새로 만들어져요.', hint: '골다공증을 예방하려면 칼슘을 챙겨요.', cat: '과학' },
+        { q: '김치는 날것으로만 먹는다.', a: 'X', ex: '김치는 배추를 소금에 절여 발효시킨 음식이에요.', hint: '유산균이 풍부해요.', cat: '음식' },
+        { q: '쌀은 감자에서 얻는다.', a: 'X', ex: '쌀은 벼의 열매예요.', hint: '논에서 자라요.', cat: '음식' },
+      ];
 
       var TWOUMS = {
         '라': '나', '나': '라', '래': '내', '내': '래', '랴': '야', '야': '랴', '래': '내',
@@ -6322,10 +7424,19 @@
         var g = memory.game;
         clearGame();
         if (!g) {
-          return say('지금 진행 중인 게임이 없어요. “끝말잇기 하자”, “업다운”, “초성 퀴즈”, “가위바위보” 중에 골라 보세요.',
-            '지금 하는 게임 없는데? “끝말잇기 하자”나 “초성 퀴즈” 해 볼래?',
-            '진행 중인 게임 없음!! “끝말잇기” 외치면 바로 시작!!',
+          return say('지금 진행 중인 게임이 없어요. “끝말잇기 하자”, “영어 단어 퀴즈”, “수도 퀴즈”, “OX 퀴즈”, “초성 퀴즈”, “가위바위보” 중에 골라 보세요.',
+            '지금 하는 게임 없는데? “끝말잇기 하자”나 “영어 단어 퀴즈” 해 볼래?',
+            '진행 중인 게임 없음!! “끝말잇기”나 “OX 퀴즈” 외치면 바로 시작!!',
             '현재 진행 중인 게임이 없어요. 원하는 게임을 말해 주세요.');
+        }
+        if (quizIsType(g.type)) {
+          var stQ = quizStatsOf(g.type);
+          return say(
+            QUIZ_NAMES[g.type] + '를 그만할게요. 이번 판 ' + g.asked + '문제 중 ' + g.correct + '개 정답! 누적 ' + stQ.played + '문제 중 ' + stQ.correct + '개 정답 · 최고 연속 ' + stQ.bestStreak + '개예요.',
+            QUIZ_NAMES[g.type] + ' 그만! 이번 판 ' + g.correct + '/' + g.asked + ' ㅎㅎ 누적 ' + stQ.played + '문제 중 ' + stQ.correct + '개 · 최고 연속 ' + stQ.bestStreak + '개!',
+            QUIZ_NAMES[g.type] + ' 종료!! 이번 판 ' + g.correct + '/' + g.asked + '!! 누적 최고 연속 ' + stQ.bestStreak + '개!!',
+            QUIZ_NAMES[g.type] + '를 종료했어요. 이번 판 ' + g.asked + '문제 중 ' + g.correct + '개 정답, 누적 ' + stQ.played + '문제 중 ' + stQ.correct + '개 정답 · 최고 연속 ' + stQ.bestStreak + '개입니다.'
+          );
         }
         if (g.type === 'wordchain') {
           return say('끝말잇기를 그만할게요. ' + g.score + '번 이어서 ' + g.used.length + '개 단어를 썼어요. 다음에 또 하세요!',
@@ -6364,7 +7475,7 @@
         var g = memory.game;
         if (!g) return null;
         if (isExitGame(compact) || compact === '그만두기') return exitGameReply();
-        if (/끝말잇기|업다운|스무고개|가위바위보|초성.*(퀴즈|게임)/.test(compact)) return null;
+        if (/끝말잇기|업다운|스무고개|가위바위보|초성.*(퀴즈|게임)|영어\s*단어\s*(?:퀴즈|게임)|영단어|수도\s*(?:퀴즈|게임|문제)|나라\s*수도|사자성어\s*(?:퀴즈|게임|문제)|한자성어\s*(?:퀴즈|게임|문제)|ox\s*퀴즈|오엑스\s*퀴즈|상식\s*ox/.test(compact)) return null;
 
         if (g.type === 'wordchain') {
           if (/힌트|모르겠|몰라/.test(compact) && !/정답/.test(compact)) {
@@ -6592,6 +7703,25 @@
           return yesNo;
         }
 
+        if (quizIsType(g.type)) {
+          if (/^(?:다음|다음문제|다음거|다음것|다음퀴즈|패스|건너뛰|건너뛰기|스킵|넘어가|넘기|몰라|모르겠어|모르겠다|모르겠어요)(?:줘|요|줘요)?$/.test(compact)) {
+            if (g.answered) return quizNextQuestion(g);
+            return quizSkipReply(g);
+          }
+          if (/힌트|도와/.test(compact) && !/정답/.test(compact)) {
+            g.hintsUsed = (g.hintsUsed || 0) + 1;
+            return say('힌트: ' + g.hint, '힌트 투척! ' + g.hint, '힌트 공개!! ' + g.hint, '힌트: ' + g.hint);
+          }
+          if (g.answered) return null;
+          var qIdx = quizChoiceIndex(text, compact, g.options);
+          if (qIdx >= 0) return quizGrade(g, qIdx);
+          if (compact.length <= 12 && !/\s/.test(text.trim())) {
+            var optLine = g.options.join(' / ');
+            return say('보기에서 골라 주세요: ' + optLine + ' (“힌트”, “그만” 가능)', '보기 중에 하나 골라 봐: ' + optLine + ' ㅎㅎ', '보기에서 골라!! ' + optLine + '!!', '보기를 골라 주세요: ' + optLine + ' (“힌트”, “그만” 가능)');
+          }
+          return null;
+        }
+
         if (g.type === 'rps') {
           var ch = compact.replace(/[.!~?？]/g, '');
           if (ch === '가위' || ch === '바위' || ch === '보') return playRps(ch);
@@ -6759,8 +7889,288 @@
           '가위바위보 전적: ' + memory.rps.w + '승 ' + memory.rps.l + '패 ' + memory.rps.d + '무입니다.');
       }
 
+      /* ---------- v6: quiz games (영어 단어 · 수도 · 사자성어 · OX 상식) ---------- */
+      var QUIZ_TYPE_KEYS = { enquiz: 'enquiz', capitalquiz: 'capital', idiomquiz: 'idiom', oxquiz: 'ox' };
+      var QUIZ_NAMES = { enquiz: '영어 단어 퀴즈', capitalquiz: '수도 퀴즈', idiomquiz: '사자성어 퀴즈', oxquiz: 'OX 상식 퀴즈' };
+      var QUIZ_TYPE_LIST = ['enquiz', 'capitalquiz', 'idiomquiz', 'oxquiz'];
+
+      function quizIsType(t) {
+        return t === 'enquiz' || t === 'capitalquiz' || t === 'idiomquiz' || t === 'oxquiz';
+      }
+
+      function quizStatsOf(type) {
+        if (!memory.quizStats) memory.quizStats = cleanQuizStats(null);
+        if (!memory.quizStats[type]) memory.quizStats[type] = { played: 0, correct: 0, bestStreak: 0 };
+        return memory.quizStats[type];
+      }
+
+      function quizRecordText(type) {
+        var s = quizStatsOf(type);
+        if (!s.played) return '누적 전적: 아직 없음 (첫 문제예요!)';
+        return '누적 전적: ' + s.played + '문제 중 ' + s.correct + '개 정답 · 최고 연속 ' + s.bestStreak + '개';
+      }
+
+      function quizBuildOptions(correct, pool, seed) {
+        var out = [correct];
+        var n = pool.length;
+        if (!n) return out;
+        var step = 1 + (seed % 3);
+        var k = 0;
+        while (out.length < 4 && k < n * 2) {
+          var v = pool[(seed + 1 + k * step) % n];
+          k++;
+          if (v && out.indexOf(v) < 0) out.push(v);
+        }
+        var rot = seed % out.length;
+        if (rot > 0) out = out.slice(rot).concat(out.slice(0, rot));
+        return out;
+      }
+
+      function quizMakeQuestion(type, idx) {
+        if (type === 'enquiz') {
+          var e = EN_QUIZ[idx % EN_QUIZ.length];
+          var ep = [];
+          for (var i = 0; i < EN_QUIZ.length; i++) if (EN_QUIZ[i].ko !== e.ko) ep.push(EN_QUIZ[i].ko);
+          return {
+            qIndex: idx % EN_QUIZ.length,
+            qKind: 'en',
+            prompt: '**' + e.en + '**의 뜻은?',
+            answer: e.ko,
+            options: quizBuildOptions(e.ko, ep, idx),
+            hint: e.hint + ' (' + e.en.length + '글자 영어 단어)',
+            explain: e.en + ' = ' + e.ko + ' — ' + e.hint
+          };
+        }
+        if (type === 'capitalquiz') {
+          var c = CAPITAL_QUIZ[idx % CAPITAL_QUIZ.length];
+          var cp = [];
+          for (var j = 0; j < CAPITAL_QUIZ.length; j++) if (CAPITAL_QUIZ[j].k !== c.k) cp.push(CAPITAL_QUIZ[j].k);
+          return {
+            qIndex: idx % CAPITAL_QUIZ.length,
+            qKind: 'capital',
+            prompt: '**' + c.c + '**의 수도는 어디일까요?',
+            answer: c.k,
+            options: quizBuildOptions(c.k, cp, idx),
+            hint: '대륙은 ' + c.r + ', 정답은 \'' + c.k.charAt(0) + '\'로 시작해요.',
+            explain: c.c + '의 수도는 ' + c.k + ' (' + c.r + ')'
+          };
+        }
+        if (type === 'idiomquiz') {
+          var d = IDIOM_QUIZ[idx % IDIOM_QUIZ.length];
+          if (idx % 2 === 0) {
+            var ip = [];
+            for (var k1 = 0; k1 < IDIOM_QUIZ.length; k1++) if (IDIOM_QUIZ[k1].w !== d.w) ip.push(IDIOM_QUIZ[k1].w);
+            return {
+              qIndex: idx % IDIOM_QUIZ.length,
+              qKind: 'idiom',
+              prompt: '다음 뜻에 해당하는 사자성어는?\n“' + d.m + '”',
+              answer: d.w,
+              options: quizBuildOptions(d.w, ip, idx),
+              hint: '한자로는 ' + d.h + ', 첫 글자는 \'' + d.w.charAt(0) + '\'예요.',
+              explain: '**' + d.w + '** (' + d.h + '): ' + d.m
+            };
+          }
+          var pos = (idx * 3 + 1) % d.w.length;
+          var blanked = d.w.slice(0, pos) + '○' + d.w.slice(pos + 1);
+          var hanjaBlank = d.h.slice(0, pos) + '○' + d.h.slice(pos + 1);
+          var chars = [];
+          for (var k2 = 0; k2 < IDIOM_QUIZ.length; k2++) {
+            for (var cc = 0; cc < IDIOM_QUIZ[k2].w.length; cc++) {
+              var ch = IDIOM_QUIZ[k2].w.charAt(cc);
+              if (ch !== d.w.charAt(pos) && chars.indexOf(ch) < 0) chars.push(ch);
+            }
+          }
+          return {
+            qIndex: idx % IDIOM_QUIZ.length,
+            qKind: 'char',
+            prompt: '빈칸에 들어갈 글자는?\n**' + blanked + '** (뜻: ' + d.m + ')',
+            answer: d.w.charAt(pos),
+            options: quizBuildOptions(d.w.charAt(pos), chars, idx),
+            hint: '한자 ' + d.h.charAt(pos) + '가 들어가는 글자예요. (사자성어 모양: ' + blanked + ', 한자: ' + hanjaBlank + ')',
+            explain: '**' + d.w + '** (' + d.h + '): ' + d.m
+          };
+        }
+        if (type === 'oxquiz') {
+          var o = OX_QUIZ[idx % OX_QUIZ.length];
+          return {
+            qIndex: idx % OX_QUIZ.length,
+            qKind: 'ox',
+            prompt: '[' + o.cat + '] ' + o.q,
+            answer: o.a,
+            options: ['O', 'X'],
+            hint: o.hint,
+            explain: o.ex
+          };
+        }
+        return { qIndex: 0, qKind: '', prompt: '', answer: '', options: [], hint: '', explain: '' };
+      }
+
+      function quizQuestionBlock(g) {
+        var lines = ['**' + QUIZ_NAMES[g.type] + '** · ' + g.asked + '번째 문제', g.prompt];
+        if (g.type !== 'oxquiz') {
+          for (var i = 0; i < g.options.length; i++) lines.push((i + 1) + '. ' + g.options[i]);
+        }
+        lines.push('');
+        lines.push(g.type === 'oxquiz' ? 'O 또는 X를 골라 보세요. (“힌트”, “그만” 가능)' : '보기 번호나 보기 칩을 누르면 바로 채점돼요. (“힌트”, “그만” 가능)');
+        return lines.join('\n');
+      }
+
+      function quizFillQuestion(g, idx) {
+        var q = quizMakeQuestion(g.type, idx);
+        g.qIndex = q.qIndex;
+        g.qKind = q.qKind;
+        g.prompt = q.prompt;
+        g.answer = q.answer;
+        g.options = q.options;
+        g.hint = q.hint;
+        g.explain = q.explain;
+        g.hintsUsed = 0;
+        g.answered = false;
+      }
+
+      function startQuiz(type) {
+        var g = { type: type, asked: 1, correct: 0, streak: 0, hintsUsed: 0, answered: false };
+        quizFillQuestion(g, nextCounter(QUIZ_TYPE_KEYS[type]));
+        memory.game = g;
+        setMeta('game', QUIZ_NAMES[type], []);
+        var block = quizQuestionBlock(g) + '\n' + quizRecordText(type);
+        return say(
+          '퀴즈를 낼게요.\n' + block,
+          '퀴즈 타임!! ㅎㅎ\n' + block,
+          '퀴즈 등장!! 🎯\n' + block,
+          '퀴즈입니다. 정답을 골라 보세요.\n' + block
+        );
+      }
+
+      function quizNextQuestion(g) {
+        g.asked++;
+        quizFillQuestion(g, nextCounter(QUIZ_TYPE_KEYS[g.type]));
+        setMeta('game', QUIZ_NAMES[g.type], []);
+        var block = quizQuestionBlock(g) + '\n' + quizRecordText(g.type);
+        return say(
+          '다음 문제예요.\n' + block,
+          '다음 문제! ㅎㅎ\n' + block,
+          '다음 문제 간다!! 🎯\n' + block,
+          '다음 문제입니다.\n' + block
+        );
+      }
+
+      function quizChoiceIndex(text, compact, options) {
+        var c = String(compact || '').replace(/[.!~?？]+/g, '');
+        c = c.replace(/^(?:정답은|정답이|정답|답은|답이|답|보기|제답은|내답은)/, '');
+        c = c.replace(/(?:이야|야|이당|이다|입니다|이에요|예요|임)$/, '');
+        var circles = { '①': '1', '②': '2', '③': '3', '④': '4' };
+        for (var ck in circles) {
+          if (c.indexOf(ck) >= 0) c = c.replace(ck, circles[ck]);
+        }
+        var nm = /^([1-4])(?:번|번째|번보기)?$/.exec(c);
+        if (nm) {
+          var ni = parseInt(nm[1], 10) - 1;
+          if (ni >= 0 && ni < options.length) return ni;
+        }
+        if (options.length === 2) {
+          if (/^(?:o|ㅇ|오|맞다|맞아|맞아요|사실|참|네|예|yes|true)$/.test(c)) return options.indexOf('O');
+          if (/^(?:x|엑스|엑|아니|아니야|아니요|거짓|틀려|틀려요|아냐|no|false)$/.test(c)) return options.indexOf('X');
+          return -1;
+        }
+        for (var i = 0; i < options.length; i++) {
+          var opt = String(options[i] || '');
+          var on = compactNorm(opt).replace(/[.!~?？]+/g, '');
+          if (!on) continue;
+          if (c === on) return i;
+          if (c === compactNorm((i + 1) + '.' + opt).replace(/[.!~?？]+/g, '')) return i;
+          if (on.length >= 2 && c.indexOf(on) >= 0 && c.length <= on.length + 6) return i;
+        }
+        return -1;
+      }
+
+      function quizGrade(g, idx) {
+        var st = quizStatsOf(g.type);
+        var chosen = g.options[idx];
+        var ok = chosen === g.answer;
+        g.answered = true;
+        st.played++;
+        if (ok) {
+          g.correct++;
+          g.streak++;
+          st.correct++;
+          if (g.streak > st.bestStreak) st.bestStreak = g.streak;
+        } else {
+          g.streak = 0;
+        }
+        setMeta('game', QUIZ_NAMES[g.type], []);
+        var ans = g.answer;
+        var exp = g.explain;
+        var statLine = '이번 판 ' + g.asked + '문제 중 ' + g.correct + '개 정답 · 연속 ' + g.streak + '개 (최고 연속 ' + st.bestStreak + '개)';
+        if (ok) {
+          return say(
+            '정답!! **' + ans + '**! 👍\n' + exp + '\n' + statLine,
+            '딩동댕!! 정답 **' + ans + '**! ㅎㅎ\n' + exp + '\n' + statLine,
+            '정답!! **' + ans + '**!! 🎯\n' + exp + '\n' + statLine,
+            '정답입니다. **' + ans + '**\n' + exp + '\n' + statLine
+          );
+        }
+        return say(
+          '아쉬워요! 정답은 **' + ans + '**예요.\n' + exp + '\n' + statLine,
+          '앗, 땡! 정답은 **' + ans + '**이야 ㅎㅎ\n' + exp + '\n' + statLine,
+          '땡!! 정답은 **' + ans + '**!!\n' + exp + '\n' + statLine,
+          '정답은 **' + ans + '**입니다.\n' + exp + '\n' + statLine
+        );
+      }
+
+      function quizSkipReply(g) {
+        var st = quizStatsOf(g.type);
+        st.played++;
+        g.streak = 0;
+        var prevAns = g.answer;
+        var prevEx = g.explain;
+        g.asked++;
+        quizFillQuestion(g, nextCounter(QUIZ_TYPE_KEYS[g.type]));
+        setMeta('game', QUIZ_NAMES[g.type], []);
+        var prefixA = '건너뛰었어요. 정답은 **' + prevAns + '**이었어요. (' + prevEx + ')';
+        var prefixF = '패스! 정답은 **' + prevAns + '**였어 ㅎㅎ (' + prevEx + ')';
+        var prefixH = '스킵!! 정답 공개: **' + prevAns + '**!! (' + prevEx + ')';
+        var prefixS = '건너뛰었어요. 정답은 ' + prevAns + '이었어요. (' + prevEx + ')';
+        var block = quizQuestionBlock(g) + '\n' + quizRecordText(g.type);
+        return say(
+          prefixA + '\n\n' + block,
+          prefixF + '\n\n' + block,
+          prefixH + '\n\n' + block,
+          prefixS + '\n\n' + block
+        );
+      }
+
+      function quizStatsReply() {
+        var lines = [];
+        var totalPlayed = 0;
+        var totalCorrect = 0;
+        var best = 0;
+        for (var i = 0; i < QUIZ_TYPE_LIST.length; i++) {
+          var t = QUIZ_TYPE_LIST[i];
+          var s = quizStatsOf(t);
+          totalPlayed += s.played;
+          totalCorrect += s.correct;
+          if (s.bestStreak > best) best = s.bestStreak;
+          lines.push('- ' + QUIZ_NAMES[t] + ': ' + s.played + '문제 중 ' + s.correct + '개 정답 · 최고 연속 ' + s.bestStreak + '개');
+        }
+        var body;
+        if (!totalPlayed) {
+          body = '아직 퀴즈 기록이 없어요. 첫 문제를 풀어 볼까요?\n' + lines.join('\n');
+        } else {
+          body = '총 ' + totalPlayed + '문제 · ' + totalCorrect + '개 정답 · 최고 연속 ' + best + '개\n' + lines.join('\n');
+        }
+        body += '\n\n영어 단어 퀴즈, 수도 퀴즈, 사자성어 퀴즈, OX 퀴즈 중에 골라서 시작해 보세요!';
+        return say('퀴즈 전적이에요. ' + body, '퀴즈 전적 공개! ' + body, '퀴즈 전적 대공개!! ' + body, '퀴즈 전적입니다. ' + body);
+      }
+
       function tryGame(text, norm, compact) {
         var t = text;
+
+        if (/퀴즈\s*(?:전적|기록|점수|성적|통계)|내\s*퀴즈\s*(?:전적|기록|점수)/.test(compact)) return quizStatsReply();
+        if (/영어\s*단어\s*(?:퀴즈|게임|문제)|영단어\s*(?:퀴즈|게임|문제)|단어\s*퀴즈|영어\s*퀴즈/.test(compact)) return startQuiz('enquiz');
+        if (/수도\s*(?:퀴즈|게임|문제)|나라\s*수도|국가\s*수도|수도\s*맞히/.test(compact)) return startQuiz('capitalquiz');
+        if (/사자성어\s*(?:퀴즈|게임|문제)|한자성어\s*(?:퀴즈|게임|문제)|사자성어\s*(?:내줘|맞히|시작|하자)|한자성어\s*(?:내줘|맞히|시작|하자)/.test(compact)) return startQuiz('idiomquiz');
+        if (/ox\s*퀴즈|오엑스\s*퀴즈|상식\s*ox|ox\s*상식|참거짓\s*퀴즈|진위\s*퀴즈/.test(compact)) return startQuiz('oxquiz');
 
         if (/가위바위보|가위\s*바위\s*보/.test(compact)) {
           if (/전적|기록|몇\s*승|승률/.test(compact)) return rpsRecordReply();
@@ -8390,6 +9800,7 @@
         var acV = parseAcrostic(text);
         var sumV = summaryAsk(text);
         var errV = findErrorGuide(text);
+        var timerV = parseTimerCmd(text, compact);
 
         var items = [];
         function add(id, score, fn) {
@@ -8484,7 +9895,14 @@
           return summaryReply(sumV);
         });
 
-        add('game', /끝말잇기|끝말잇|업다운|숫자\s*맞히|숫자\s*맞춰|스무고개|스무\s*고개|20\s*고개|초성|가위바위보|주사위|동전\s*(?:던|굴|뽑)|운세|랜덤|골라\s*줘|골라줘|뽑아\s*줘|뽑아줘|하나만\s*골라|하나\s*골라|찍어\s*줘|찍어줘/.test(text) ? 2180 : 0, function () {
+        add('timer', timerV ? 2190 : 0, function () {
+          var tTitle = memory.timer ? (memory.timer.done ? '완료' : (memory.timer.running ? '진행 중' : '일시정지')) : '타이머';
+          setMeta('timer', tTitle, []);
+          return timerCmdReply(timerV);
+        });
+
+        add('game', (/끝말잇기|끝말잇|업다운|숫자\s*맞히|숫자\s*맞춰|스무고개|스무\s*고개|20\s*고개|초성|가위바위보|주사위|동전\s*(?:던|굴|뽑)|운세|랜덤|골라\s*줘|골라줘|뽑아\s*줘|뽑아줘|하나만\s*골라|하나\s*골라|찍어\s*줘|찍어줘/.test(text) ||
+          /영어\s*단어\s*(?:퀴즈|게임|문제)|영단어\s*(?:퀴즈|게임|문제)|단어\s*퀴즈|영어\s*퀴즈|수도\s*(?:퀴즈|게임|문제)|나라\s*수도|국가\s*수도|수도\s*맞히|사자성어\s*(?:퀴즈|게임|문제|내줘|맞히|시작|하자)|한자성어\s*(?:퀴즈|게임|문제|내줘|맞히|시작|하자)|ox\s*퀴즈|오엑스\s*퀴즈|상식\s*ox|ox\s*상식|참거짓\s*퀴즈|진위\s*퀴즈|퀴즈\s*(?:전적|기록|점수|성적|통계)|내\s*퀴즈\s*(?:전적|기록|점수)/.test(compact)) ? 2180 : 0, function () {
           return tryGame(text, compact, compact);
         });
 
@@ -8763,6 +10181,44 @@
           } else if (memory.game.type === 'wordchain' || memory.game.type === 'updown' || memory.game.type === 'choseong' || memory.game.type === 'twenty') {
             add('힌트 줘', '힌트 줘');
             add('그만할래', '그만할래');
+          } else if (quizIsType(memory.game.type)) {
+            var qg = memory.game;
+            if (qg.answered) {
+              add('다음 문제', '다음 문제');
+              add('그만할래', '그만할래');
+            } else if (qg.type === 'oxquiz') {
+              add('O', 'O');
+              add('X', 'X');
+              add('힌트 줘', '힌트 줘');
+              add('그만할래', '그만할래');
+            } else {
+              for (var qci = 0; qci < qg.options.length; qci++) {
+                add((qci + 1) + '. ' + qg.options[qci], (qci + 1) + '. ' + qg.options[qci]);
+              }
+              add('힌트 줘', '힌트 줘');
+              add('그만할래', '그만할래');
+            }
+          }
+        } else if (cat === 'timer') {
+          if (memory.timer) {
+            var tt = memory.timer;
+            if (tt.done) {
+              if (tt.kind === 'focus') add('5분 휴식', '5분 휴식 타이머');
+              add('새 타이머', '25분 타이머');
+              add('닫기', '타이머 취소');
+            } else if (tt.running) {
+              add('남은 시간', '남은 시간');
+              add('일시정지', '타이머 멈춰');
+              add('타이머 취소', '타이머 취소');
+            } else {
+              add('재개', '타이머 재개');
+              add('남은 시간', '남은 시간');
+              add('타이머 취소', '타이머 취소');
+            }
+          } else {
+            add('뽀모도로 시작', '뽀모도로 시작');
+            add('25분 타이머', '25분 타이머');
+            add('5분 휴식', '5분 휴식 타이머');
           }
         } else if (cat === 'coding') {
           add('더 자세히', '더 자세히 알려줘');
@@ -8784,7 +10240,8 @@
             add('불릿 정리', '불릿으로 정리해 줘');
           }
         }
-        return chips.slice(0, 3);
+        var maxChips = (cat === 'game' && memory.game && quizIsType(memory.game.type) && !memory.game.answered) ? 6 : 3;
+        return chips.slice(0, maxChips);
       }
 
       function generateBuiltinReply(session) {
@@ -8976,6 +10433,23 @@
         wikiToggle.setAttribute('aria-checked', settingsWikiSearch ? 'true' : 'false');
       }
 
+      function renderTimerSoundToggle() {
+        timerSoundToggle.className = 'switch' + (settingsTimerSound ? ' on' : '');
+        timerSoundToggle.setAttribute('aria-checked', settingsTimerSound ? 'true' : 'false');
+      }
+
+      function refreshTimerChips() {
+        var s = currentSession();
+        if (!s || !s.messages || !s.messages.length) return;
+        for (var i = s.messages.length - 1; i >= 0; i--) {
+          if (s.messages[i].role === 'model') {
+            s.messages[i].chips = buildFollowChips('timer', '타이머', 'builtin');
+            break;
+          }
+        }
+        saveChats();
+      }
+
       function updateChrome() {
         var name = cfg.aiName || '마이 AI';
         var tag = cfg.aiTagline || '';
@@ -9029,6 +10503,8 @@
 
         var html = '';
         var lastIdx = msgs.length - 1;
+        var lastModelIdx = -1;
+        for (var lm = 0; lm < msgs.length; lm++) if (msgs[lm].role === 'model') lastModelIdx = lm;
         for (var i = 0; i < msgs.length; i++) {
           var m = msgs[i];
           if (m.role === 'user') {
@@ -9036,6 +10512,7 @@
           } else if (m.role === 'model') {
             html += '<div class="msg model"><div class="bubble md">' + renderMarkdown(m.text) + '</div>' +
               '<div class="msg-meta"><button type="button" class="msg-copy" data-action="copy-msg" data-idx="' + i + '">복사</button></div>' +
+              (i === lastModelIdx ? timerCardHtml() : '') +
               (i === lastIdx ? followChipsHtml(m) : '') + '</div>';
           } else if (m.role === 'error') {
             html += '<div class="msg model"><div class="bubble error">' +
@@ -9203,6 +10680,8 @@
         renderModeChips();
         settingsWikiSearch = cfg.wikiSearch !== false;
         renderWikiToggle();
+        settingsTimerSound = cfg.timerSound !== false;
+        renderTimerSoundToggle();
         modelSelect.value = cfg.model || DEFAULT_MODEL;
         if (!modelSelect.value) modelSelect.value = DEFAULT_MODEL;
         customModelInput.value = cfg.customModel || '';
@@ -9248,6 +10727,7 @@
         cfg.personaPrompt = persona;
         cfg.responseMode = validMode(settingsMode);
         cfg.wikiSearch = settingsWikiSearch !== false;
+        cfg.timerSound = settingsTimerSound !== false;
         if (modelSelect.value === '__custom__') {
           cfg.model = '__custom__';
           cfg.customModel = model;
@@ -9696,6 +11176,27 @@
             answerBuiltinFromError();
           } else if (act === 'open-settings') {
             openSettings(true);
+          } else if (act === 'timer-pause') {
+            if (timerPauseState()) {
+              refreshTimerChips();
+              renderMessages();
+            }
+          } else if (act === 'timer-resume') {
+            if (timerResumeState()) {
+              refreshTimerChips();
+              renderMessages();
+            }
+          } else if (act === 'timer-reset') {
+            if (timerResetState()) {
+              hideTimerBanner();
+              refreshTimerChips();
+              renderMessages();
+            }
+          } else if (act === 'timer-cancel' || act === 'timer-clear') {
+            if (timerCancelState()) {
+              refreshTimerChips();
+              renderMessages();
+            }
           } else if (act === 'follow-chip') {
             var q = btn.getAttribute('data-q') || '';
             if (!q) return;
@@ -9752,6 +11253,13 @@
         wikiToggle.addEventListener('click', function () {
           settingsWikiSearch = !settingsWikiSearch;
           renderWikiToggle();
+        });
+        timerSoundToggle.addEventListener('click', function () {
+          settingsTimerSound = !settingsTimerSound;
+          renderTimerSoundToggle();
+        });
+        timerBannerClose.addEventListener('click', function () {
+          hideTimerBanner();
         });
         modelSelect.addEventListener('change', function () {
           if (modelSelect.value === '__custom__') {
@@ -9935,6 +11443,7 @@
         renderMessages();
         autoResize();
         setupPwa();
+        resumeTimerOnLoad();
       }
 
       init();
