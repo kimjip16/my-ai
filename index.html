@@ -126,10 +126,12 @@
     }
 
     .app {
+      position: relative;
       max-width: 720px;
       margin: 0 auto;
       height: 100vh;
       height: 100dvh;
+      height: var(--vvh, 100dvh);
       display: flex;
       flex-direction: column;
       background: var(--bg);
@@ -1413,7 +1415,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(108px + var(--safe-bottom));
+      bottom: calc(152px + var(--safe-bottom));
       transform: translate(-50%, 8px);
       z-index: 90;
       max-width: calc(100% - 40px);
@@ -1434,6 +1436,348 @@
     .toast.show {
       opacity: 1;
       transform: translate(-50%, 0);
+    }
+
+    /* ---------- v7: search bar · quick tone/length bar · bookmarks · voice · a11y ---------- */
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    .input:focus-visible,
+    .textarea:focus-visible {
+      outline: 2px solid var(--text-muted);
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
+
+    .composer-input:focus-visible,
+    .search-input:focus-visible {
+      outline: none;
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    /* In-chat search bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 12px 8px 12px;
+      padding: 4px 6px 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      flex: 0 0 auto;
+      animation: fadeIn 0.14s ease;
+    }
+
+    .search-bar-icon {
+      color: var(--text-muted);
+      flex: 0 0 auto;
+    }
+
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 7px 4px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-count {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .search-nav,
+    .search-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--text-sub);
+      flex: 0 0 auto;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+
+    .search-nav:hover,
+    .search-close:hover {
+      background: var(--hover);
+    }
+
+    .search-nav:disabled {
+      opacity: 0.3;
+    }
+
+    .search-hit {
+      background: rgba(255, 205, 46, 0.45);
+      color: inherit;
+      border-radius: 4px;
+      padding: 0 1px;
+    }
+
+    .search-hit.current {
+      background: #FFC53D;
+      color: #191F28;
+      box-shadow: 0 0 0 2px rgba(255, 197, 61, 0.55);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .search-hit {
+        background: rgba(255, 205, 46, 0.28);
+      }
+
+      .search-hit.current {
+        background: #FFC53D;
+        color: #191F28;
+      }
+    }
+
+    /* Brief highlight on bookmark jump */
+    .msg.msg-flash .bubble {
+      animation: msgFlash 1.5s ease;
+    }
+
+    @keyframes msgFlash {
+      0% { box-shadow: 0 0 0 3px rgba(255, 197, 61, 0.85); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 197, 61, 0); }
+    }
+
+    /* Quick tone + answer length bar above composer */
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 2px 8px;
+      flex: 0 0 auto;
+    }
+
+    .quick-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .quick-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .quick-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .quick-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      flex: 0 0 auto;
+    }
+
+    .q-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .q-chip:hover {
+      background: var(--soft);
+      border-color: var(--text-muted);
+    }
+
+    .q-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+
+    .quick-toggle {
+      flex: 0 0 auto;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .quick-toggle:hover {
+      background: var(--hover);
+      color: var(--text-sub);
+    }
+
+    /* Voice input mic button inside composer */
+    .mic-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-sub);
+      flex: 0 0 auto;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .mic-btn:hover {
+      background: var(--hover);
+    }
+
+    .mic-btn.listening {
+      background: var(--danger-bg);
+      color: var(--danger);
+      animation: micPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(240, 68, 82, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(240, 68, 82, 0); }
+    }
+
+    /* Answer message meta actions (copy / bookmark / read aloud) */
+    .msg-copy,
+    .msg-bookmark,
+    .msg-tts {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 5px;
+      border-radius: 7px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .msg-copy:hover,
+    .msg-bookmark:hover,
+    .msg-tts:hover {
+      color: var(--text-sub);
+      background: var(--hover);
+    }
+
+    .msg-bookmark.active {
+      color: #E8A100;
+    }
+
+    .msg-bookmark.active svg {
+      fill: currentColor;
+    }
+
+    .msg-tts.active {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    /* Scroll to bottom floating button */
+    .scroll-bottom {
+      position: absolute;
+      right: 18px;
+      bottom: calc(136px + var(--safe-bottom));
+      z-index: 20;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .scroll-bottom:hover {
+      background: var(--soft);
+    }
+
+    .scroll-bottom:active {
+      transform: scale(0.94);
+    }
+
+    /* Bookmarks sheet */
+    .bookmark-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .bookmark-empty {
+      margin: 18px 0;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .bookmark-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      padding: 12px 14px;
+    }
+
+    .bookmark-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .bookmark-meta {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .bookmark-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
     }
 
     /* Desktop */
@@ -1478,6 +1822,39 @@
       .sheet-head h2 {
         font-size: 20px;
       }
+
+      .search-bar {
+        margin: 0 24px 8px 24px;
+      }
+
+      .scroll-bottom {
+        right: 24px;
+        bottom: calc(142px + var(--safe-bottom));
+      }
+    }
+
+    @media (max-width: 420px) {
+      .topbar {
+        padding-left: 14px;
+        gap: 6px;
+      }
+
+      .topbar-actions {
+        gap: 0;
+      }
+
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        font-size: 15px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1505,11 +1882,33 @@
         <button type="button" class="icon-btn" id="sessionsBtn" aria-label="대화 목록" title="대화 목록">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
         </button>
+        <button type="button" class="icon-btn" id="searchBtn" aria-label="대화 내 검색" title="대화 내 검색" aria-expanded="false" aria-controls="searchBar">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="bookmarksBtn" aria-label="북마크 모아보기" title="북마크 모아보기">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.2 5.8.9-4.2 4.1 1 5.7L12 16.8l-5.2 2.7 1-5.7-4.2-4.1 5.8-.9z"/></svg>
+        </button>
         <button type="button" class="icon-btn" id="settingsBtn" aria-label="설정" title="설정">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
         </button>
       </div>
     </header>
+
+    <!-- v7: 대화 내 검색 바 -->
+    <div class="search-bar" id="searchBar" role="search" aria-label="대화 내 검색" hidden>
+      <svg class="search-bar-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input class="search-input" id="searchInput" type="text" inputmode="search" maxlength="80" placeholder="이 대화에서 검색" aria-label="대화 내 검색어 입력" autocomplete="off" enterkeyhint="search">
+      <span class="search-count" id="searchCount" aria-live="polite"></span>
+      <button type="button" class="search-nav" id="searchPrev" aria-label="이전 검색 결과" title="이전 결과 (Shift+Enter)" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
+      <button type="button" class="search-nav" id="searchNext" aria-label="다음 검색 결과" title="다음 결과 (Enter)" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      </button>
+      <button type="button" class="search-close" id="searchClose" aria-label="검색 닫기" title="검색 닫기 (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
 
     <div class="mode-bar">
       <button type="button" class="mode-badge" id="modeBadge" title="응답 모드 설정 열기">
@@ -1558,14 +1957,32 @@
       <div class="messages" id="messageList" hidden></div>
     </main>
 
+    <button type="button" class="scroll-bottom" id="scrollBottomBtn" aria-label="맨 아래로 이동" title="맨 아래로" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+    </button>
+
     <div class="timer-banner" id="timerBanner" role="alert" hidden>
       <span class="timer-banner-text" id="timerBannerText">타이머가 끝났어요!</span>
       <button type="button" class="timer-banner-btn" id="timerBannerClose">확인</button>
     </div>
 
     <footer class="composer-wrap">
+      <!-- v7: 말투 · 답변 길이 빠른 전환 바 -->
+      <div class="quick-bar" id="quickBar">
+        <div class="quick-scroll" id="quickScroll" role="group" aria-label="말투와 답변 길이 빠른 전환">
+          <span class="quick-label" aria-hidden="true">말투</span>
+          <div class="quick-group" id="quickPersonaChips" role="group" aria-label="말투 빠른 전환"></div>
+          <span class="quick-sep" aria-hidden="true"></span>
+          <span class="quick-label" aria-hidden="true">답변 길이</span>
+          <div class="quick-group" id="quickLengthChips" role="group" aria-label="답변 길이 선택"></div>
+        </div>
+        <button type="button" class="quick-toggle" id="quickBarToggle" aria-expanded="true" aria-controls="quickScroll" aria-label="빠른 전환 바 접기" title="빠른 전환 바 접기">접기</button>
+      </div>
       <div class="composer-box">
         <textarea id="input" class="composer-input" rows="1" maxlength="8000" placeholder="무엇이든 물어보세요" aria-label="메시지 입력"></textarea>
+        <button type="button" class="mic-btn" id="micBtn" aria-label="음성 입력" title="음성 입력" aria-pressed="false" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
         <button type="button" class="send-btn" id="sendBtn" aria-label="메시지 보내기" disabled>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
         </button>
@@ -1603,6 +2020,10 @@
       <div class="chips" id="presetChips" role="group" aria-label="말투 프리셋"></div>
       <textarea class="textarea" id="personaInput" rows="4" maxlength="2000" placeholder="AI가 어떤 성격과 말투로 답할지 자유롭게 적어 주세요." aria-label="성격과 말투"></textarea>
       <p class="hint">프리셋을 누르면 말투가 자동으로 채워져요. 마음대로 고쳐도 돼요.</p>
+
+      <p class="sec-title">답변 길이</p>
+      <div class="chips" id="lengthChips" role="group" aria-label="답변 길이 선택"></div>
+      <p class="hint">짧게·보통·자세히를 고르면 내장 AI와 Gemini 답변 길이가 함께 바뀌어요. 입력창 위 빠른 전환 칩과도 동기화돼요.</p>
 
       <p class="sec-title">응답 모드</p>
       <div class="chips" id="modeChips" role="group" aria-label="응답 모드 선택"></div>
@@ -1689,6 +2110,25 @@
     </section>
   </div>
 
+  <!-- 북마크 모아보기 시트 (v7) -->
+  <div class="overlay sheet-overlay" id="bookmarksOverlay" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="bookmarksTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="bookmarksTitle">북마크 모아보기</h2>
+        <button type="button" class="icon-btn" data-close="1" aria-label="북마크 닫기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="hint">AI 답변 아래 ☆ 아이콘을 누르면 저장한 답변이 여기에 모여요.</p>
+      <div class="bookmark-list" id="bookmarkList"></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-danger-text" id="clearBookmarksBtn">북마크 전체 삭제</button>
+        <button type="button" class="btn btn-soft" data-close="1">닫기</button>
+      </div>
+    </section>
+  </div>
+
   <!-- 확인 다이얼로그 -->
   <div class="overlay dialog-overlay" id="confirmOverlay" hidden>
     <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
@@ -1756,11 +2196,25 @@
 
       var BASE_RULE = '항상 한국어로 자연스럽게 답한다. 사용자가 다른 언어를 요청하면 그 언어로 답한다. **굵게**, `인라인 코드`, ```코드 블록``` 같은 간단한 마크다운은 써도 된다. 모르는 것은 지어내지 말고 모른다고 솔직하게 말한다.';
 
+      /* v7: answer length options — shared by quick bar, settings sheet, built-in AI and Gemini */
+      var LENGTH_OPTIONS = [
+        { id: 'short', name: '짧게' },
+        { id: 'normal', name: '보통' },
+        { id: 'detailed', name: '자세히' }
+      ];
+
+      var LENGTH_PROMPTS = {
+        short: '답변 길이 설정: 짧게. 핵심만 1~3문장으로 아주 간결하게 답하고, 인사말·부연 설명·반복은 넣지 않는다. 필요하면 짧은 목록 3개 이내로 정리한다.',
+        normal: '답변 길이 설정: 보통. 핵심을 2~5문장으로 정리하고, 필요하면 짧은 목록과 예시를 곁들인다.',
+        detailed: '답변 길이 설정: 자세히. 배경과 원리, 단계별 설명, 예시까지 충분히 길고 친절하게 설명한다. 필요하면 소제목과 목록을 사용한다.'
+      };
+
       var DEFAULT_CONFIG = {
         aiName: '마이 AI',
         aiTagline: '내 말투로 길들인 개인 AI',
         personaId: 'assistant',
         personaPrompt: PRESETS[0].prompt,
+        answerLength: 'normal',
         responseMode: 'auto',
         wikiSearch: true,
         timerSound: true,
@@ -1776,6 +2230,25 @@
       var newChatBtn = document.getElementById('newChatBtn');
       var sessionsBtn = document.getElementById('sessionsBtn');
       var settingsBtn = document.getElementById('settingsBtn');
+      var searchBtn = document.getElementById('searchBtn');
+      var bookmarksBtn = document.getElementById('bookmarksBtn');
+      var searchBar = document.getElementById('searchBar');
+      var searchInput = document.getElementById('searchInput');
+      var searchCount = document.getElementById('searchCount');
+      var searchPrev = document.getElementById('searchPrev');
+      var searchNext = document.getElementById('searchNext');
+      var searchClose = document.getElementById('searchClose');
+      var quickBar = document.getElementById('quickBar');
+      var quickScroll = document.getElementById('quickScroll');
+      var quickPersonaChips = document.getElementById('quickPersonaChips');
+      var quickLengthChips = document.getElementById('quickLengthChips');
+      var quickBarToggle = document.getElementById('quickBarToggle');
+      var lengthChips = document.getElementById('lengthChips');
+      var bookmarksOverlay = document.getElementById('bookmarksOverlay');
+      var bookmarkList = document.getElementById('bookmarkList');
+      var clearBookmarksBtn = document.getElementById('clearBookmarksBtn');
+      var scrollBottomBtn = document.getElementById('scrollBottomBtn');
+      var micBtn = document.getElementById('micBtn');
       var modeBadge = document.getElementById('modeBadge');
       var modeBadgeText = document.getElementById('modeBadgeText');
       var chatBar = document.getElementById('chatBar');
@@ -1829,7 +2302,7 @@
       var timerBannerClose = document.getElementById('timerBannerClose');
       var timerSoundToggle = document.getElementById('timerSoundToggle');
 
-      var overlays = [settingsOverlay, sessionsOverlay, confirmOverlay];
+      var overlays = [settingsOverlay, sessionsOverlay, bookmarksOverlay, confirmOverlay];
 
       /* ---------- State ---------- */
       var cfg = null;
@@ -1840,9 +2313,17 @@
       var settingsMode = 'auto';
       var settingsWikiSearch = true;
       var settingsTimerSound = true;
+      var settingsAnswerLength = 'normal';
       var confirmCb = null;
       var toastTimer = null;
       var memory = null;
+      var quickCollapsed = false;
+      var searchState = { open: false, query: '', matches: [], cur: -1 };
+      var bookmarks = [];
+      var ttsState = { idx: -1, token: 0 };
+      var sttState = { recog: null, listening: false };
+      var BOOKMARK_KEY = 'myai_bookmarks_v1';
+      var BOOKMARK_LIMIT = 200;
 
       /* ---------- Small helpers ---------- */
       function pad2(n) {
@@ -1888,6 +2369,34 @@
         return /^https:\/\/(?:ko|en)\.wikipedia\.org\/[A-Za-z0-9%_.~:\/\-]+(?:\?[A-Za-z0-9%_.~=&+\-]*)?$/.test(String(url || ''));
       }
 
+      /* v7: safely wrap search matches inside already-escaped HTML (tags are left untouched) */
+      function highlightSearchHtml(html, query, activeOrd) {
+        var lq = String(query || '').toLowerCase();
+        if (!lq) return html;
+        var parts = String(html || '').split(/(<[^>]+>)/);
+        var occ = 0;
+        var out = '';
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          if (!p) continue;
+          if (p.charAt(0) === '<') { out += p; continue; }
+          var low = p.toLowerCase();
+          var idx = 0;
+          var res = '';
+          while (idx < p.length) {
+            var at = low.indexOf(lq, idx);
+            if (at < 0) { res += p.slice(idx); break; }
+            res += p.slice(idx, at);
+            var cls = 'search-hit' + (occ === activeOrd ? ' current' : '');
+            res += '<mark class="' + cls + '">' + p.slice(at, at + lq.length) + '</mark>';
+            occ++;
+            idx = at + lq.length;
+          }
+          out += res;
+        }
+        return out;
+      }
+
       /* ---------- Markdown (XSS-safe) ---------- */
       function codeBlockHtml(block) {
         var lang = escapeHtml(block.lang || 'code');
@@ -1898,7 +2407,7 @@
           '<pre><code>' + escapeHtml(raw) + '</code></pre></div>';
       }
 
-      function renderMarkdown(src) {
+      function renderMarkdown(src, hl) {
         var text = String(src == null ? '' : src).replace(/\r\n?/g, '\n');
         var blocks = [];
 
@@ -1992,7 +2501,8 @@
         flushPara();
 
         var result = out.join('');
-        if (!result) return '<p>' + escapeHtml(text) + '</p>';
+        if (!result) result = '<p>' + escapeHtml(text) + '</p>';
+        if (hl && hl.query) result = highlightSearchHtml(result, hl.query, hl.active);
         return result;
       }
 
@@ -2018,6 +2528,7 @@
           aiTagline: cleanStr(c.aiTagline, DEFAULT_CONFIG.aiTagline, 60),
           personaId: cleanStr(c.personaId, '', 30),
           personaPrompt: cleanStr(c.personaPrompt, '', 2000),
+          answerLength: validLength(cleanStr(c.answerLength, 'normal', 10)),
           responseMode: validMode(cleanStr(c.responseMode, 'auto', 10)),
           wikiSearch: c.wikiSearch === false ? false : true,
           timerSound: c.timerSound === false ? false : true,
@@ -2158,6 +2669,21 @@
         return m === 'auto' || m === 'builtin' || m === 'gemini' ? m : 'auto';
       }
 
+      function validLength(l) {
+        return l === 'short' || l === 'normal' || l === 'detailed' ? l : 'normal';
+      }
+
+      function getLengthOption(id) {
+        for (var i = 0; i < LENGTH_OPTIONS.length; i++) {
+          if (LENGTH_OPTIONS[i].id === id) return LENGTH_OPTIONS[i];
+        }
+        return LENGTH_OPTIONS[1];
+      }
+
+      function answerLengthId() {
+        return validLength(cfg && cfg.answerLength);
+      }
+
       function hasKey() {
         return !!(cfg && cfg.apiKey && cfg.apiKey.length > 10);
       }
@@ -2180,6 +2706,7 @@
         if (tag) lines.push('너를 소개하는 한 줄: ' + tag);
         var persona = (cfg.personaPrompt || '').trim();
         if (persona) lines.push(persona);
+        lines.push(LENGTH_PROMPTS[answerLengthId()]);
         lines.push(BASE_RULE);
         return lines.join('\n');
       }
@@ -6733,7 +7260,7 @@
       }
 
       /* ---------- PWA: offline app (service worker + install) ---------- */
-      var SW_CACHE_VERSION = 'my-ai-v6';
+      var SW_CACHE_VERSION = 'my-ai-v7';
       var deferredInstallPrompt = null;
       var swState = 'unknown';
 
@@ -10265,24 +10792,24 @@
         }
         if (out && typeof out.then === 'function') {
           return out.then(function (reply) {
-            var r = (typeof reply === 'string' && reply) ? reply : finalFallback();
-            applyContext(text, r);
-            lastBuiltinChips = buildFollowChips(routeMeta.cat || (memory.game ? 'game' : ''), routeMeta.topic || (memory.game ? memory.game.type : ''), 'builtin');
-            saveMemory();
-            return r;
+            return finalizeBuiltin(text, reply);
           }, function () {
-            var r = finalFallback();
-            applyContext(text, r);
-            lastBuiltinChips = buildFollowChips(routeMeta.cat, routeMeta.topic, 'builtin');
-            saveMemory();
-            return r;
+            return finalizeBuiltin(text, '');
           });
         }
-        if (typeof out !== 'string' || !out) out = finalFallback();
-        applyContext(text, out);
-        lastBuiltinChips = buildFollowChips(routeMeta.cat || (memory.game ? 'game' : ''), routeMeta.topic || (memory.game ? memory.game.type : ''), 'builtin');
+        return finalizeBuiltin(text, out);
+      }
+
+      /* v7: applies the answer-length setting (짧게/보통/자세히) before saving context & chips */
+      function finalizeBuiltin(text, reply) {
+        var cat = routeMeta.cat || (memory.game ? 'game' : '');
+        var topic = routeMeta.topic || (memory.game ? memory.game.type : '');
+        var r = (typeof reply === 'string' && reply) ? reply : finalFallback();
+        r = applyAnswerLength(r, cat, topic, text);
+        applyContext(text, r);
+        lastBuiltinChips = buildFollowChips(cat, topic, 'builtin');
         saveMemory();
-        return out;
+        return r;
       }
 
       /* ---------- Gemini API ---------- */
@@ -10402,6 +10929,647 @@
         return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
       }
 
+      /* ================= v7: quick tone/length bar ================= */
+      function renderQuickBar() {
+        if (!quickPersonaChips || !quickLengthChips) return;
+        var curPreset = cfg ? cfg.personaId : '';
+        var ph = '';
+        for (var i = 0; i < PRESETS.length; i++) {
+          var p = PRESETS[i];
+          var on = curPreset === p.id;
+          ph += '<button type="button" class="q-chip' + (on ? ' active' : '') + '" data-quick-preset="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="말투: ' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</button>';
+        }
+        quickPersonaChips.innerHTML = ph;
+        var len = answerLengthId();
+        var lh = '';
+        for (var j = 0; j < LENGTH_OPTIONS.length; j++) {
+          var o = LENGTH_OPTIONS[j];
+          var lon = len === o.id;
+          lh += '<button type="button" class="q-chip q-len' + (lon ? ' active' : '') + '" data-quick-length="' + o.id + '" aria-pressed="' + (lon ? 'true' : 'false') + '" title="답변 길이: ' + escapeHtml(o.name) + '">' + escapeHtml(o.name) + '</button>';
+        }
+        quickLengthChips.innerHTML = lh;
+      }
+
+      function renderAnswerLengthChips() {
+        if (!lengthChips) return;
+        var html = '';
+        for (var i = 0; i < LENGTH_OPTIONS.length; i++) {
+          var o = LENGTH_OPTIONS[i];
+          var on = validLength(settingsAnswerLength) === o.id;
+          html += '<button type="button" class="chip' + (on ? ' active' : '') + '" data-length="' + o.id + '">' + escapeHtml(o.name) + '</button>';
+        }
+        lengthChips.innerHTML = html;
+      }
+
+      function setQuickPersona(id) {
+        var p = getPreset(id);
+        if (!p) return;
+        if (cfg.personaId === p.id && cfg.personaPrompt === p.prompt) return;
+        cfg.personaId = p.id;
+        cfg.personaPrompt = p.prompt;
+        settingsPersonaId = p.id;
+        saveConfig();
+        renderQuickBar();
+        toast('말투를 “' + p.name + '”로 바꿨어요.');
+      }
+
+      function setQuickLength(id) {
+        var o = getLengthOption(id);
+        if (answerLengthId() === o.id) return;
+        cfg.answerLength = o.id;
+        settingsAnswerLength = o.id;
+        saveConfig();
+        renderQuickBar();
+        renderAnswerLengthChips();
+        toast('답변 길이를 “' + o.name + '”로 바꿨어요.');
+      }
+
+      function toggleQuickBar() {
+        quickCollapsed = !quickCollapsed;
+        if (quickScroll) quickScroll.hidden = quickCollapsed;
+        if (quickBar) quickBar.className = 'quick-bar' + (quickCollapsed ? ' collapsed' : '');
+        if (quickBarToggle) {
+          quickBarToggle.setAttribute('aria-expanded', quickCollapsed ? 'false' : 'true');
+          quickBarToggle.setAttribute('aria-label', quickCollapsed ? '빠른 전환 바 펼치기' : '빠른 전환 바 접기');
+          quickBarToggle.title = quickCollapsed ? '빠른 전환 바 펼치기' : '빠른 전환 바 접기';
+          quickBarToggle.textContent = quickCollapsed ? '말투·길이 ▾' : '접기';
+        }
+      }
+
+      /* ================= v7: answer length for built-in AI ================= */
+      var LENGTH_DETAIL_TIPS = {
+        calc: '검산할 때는 거꾸로 계산해 보거나 자릿수를 한 번 더 확인해 보세요. “거기에 …”처럼 이어서 계산할 수도 있어요.',
+        coding: '코드를 직접 실행해 보고, 중간 값은 console.log로 찍어 확인해 보세요. 오류가 나면 메시지 첫 줄과 줄 번호부터 보면 원인을 빨리 찾을 수 있어요.',
+        english: '소리 내어 두세 번 따라 말해 보고, 상황을 바꿔 내 문장으로 한 번 더 만들어 보세요. “다른 예문”·“비슷한 표현”으로 더 연습할 수 있어요.',
+        writing: '목적(누구에게·무엇을·어떤 톤으로)에 맞춰 한두 문장만 바꿔 써 보세요. 필요하면 “정중하게”·“친구한테”로 말투를 바꿔 다시 받을 수 있어요.',
+        health: '수치는 어디까지나 참고용이에요. 몸 상태가 걱정되면 전문가와 상담해 보세요.',
+        summary: '중요한 내용을 한 번 더 자기 말로 정리해 보세요. 원문을 붙여 넣고 “체크리스트로”·“3줄 요약”으로 다른 형태로도 바꿀 수 있어요.'
+      };
+
+      function trimToSentences(str, maxLen) {
+        var t = String(str || '').replace(/\s+/g, ' ').trim();
+        if (t.length <= maxLen) return t;
+        var parts = t.match(/[^.!?。\n]+[.!?。]*/g) || [t];
+        var out = '';
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i].trim();
+          if (!p) continue;
+          if (out && out.length + p.length > maxLen) break;
+          out += (out ? ' ' : '') + p;
+          if (out.length >= maxLen - 20) break;
+        }
+        if (!out) out = t.slice(0, maxLen).trim();
+        if (out.length < t.length) out = out.replace(/[.\s]+$/, '') + '…';
+        return out;
+      }
+
+      function shortenAnswerText(text) {
+        var t = String(text || '').replace(/\r\n?/g, '\n').trim();
+        if (!t) return t;
+        var flatLen = t.replace(/\s+/g, ' ').length;
+        var paras = t.split(/\n\s*\n/);
+        var out = paras[0].trim();
+        if (out.length < 45 && paras.length > 1) {
+          var nextLines = paras[1].split('\n');
+          var add = nextLines[0].trim();
+          if (add) out += '\n' + add;
+          if (nextLines.length > 1) {
+            var second = nextLines[1].trim();
+            if (/^(?:\d+\.|[-*•]|예[:：])/.test(second)) out += '\n' + second;
+          }
+        }
+        if (out.length > 120) out = trimToSentences(out, 110);
+        var outFlat = out.replace(/\s+/g, ' ').length;
+        if (outFlat < flatLen - 8 && !/…$/.test(out)) out += ' …';
+        return out;
+      }
+
+      function expandAnswerText(text, cat, topic) {
+        var t = String(text || '').trim();
+        if (!t) return t;
+        if (t.indexOf('**더 자세히**') >= 0) return t;
+        if (/^(?:더 자세히|더 자세한 설명|오케이, 더 깊게|심화 설명)/.test(t)) return t;
+        if (cat === 'explain' && topic) {
+          var e = findKbByTopic(topic);
+          if (e) {
+            var extra = [];
+            if (e.detail && t.indexOf(String(e.detail).slice(0, 16)) < 0) extra.push('**배경·원리** — ' + e.detail);
+            if (e.example && t.indexOf(String(e.example).slice(0, 12)) < 0) extra.push('**예시** — ' + String(e.example).replace(/^예:\s*/, ''));
+            if (e.why && t.indexOf(String(e.why).slice(0, 10)) < 0) extra.push('**왜 중요한가** — ' + e.why);
+            if (e.rel && e.rel.length) extra.push('**함께 알면 좋은 주제** — ' + e.rel.map(function (r) { return '**' + r + '**'; }).join(', '));
+            if (extra.length) return t + '\n\n**더 자세히**\n' + extra.join('\n\n');
+          }
+        }
+        if (cat === 'wiki') {
+          return t + '\n\n**더 자세히**\n아래 “더 자세히” 칩을 누르면 위키백과 원문 요약을 더 길게 가져와요. 궁금한 부분을 좁혀 다시 물어봐도 좋아요.';
+        }
+        var tip = LENGTH_DETAIL_TIPS[cat];
+        if (tip) return t + '\n\n**더 자세히**\n' + tip;
+        return t;
+      }
+
+      function applyAnswerLength(text, cat, topic, userText) {
+        var t = String(text || '');
+        if (!t) return t;
+        var mode = answerLengthId();
+        if (mode === 'normal') return t;
+        if (cat === 'game' || cat === 'timer' || cat === 'crisis' || cat === 'teach' || cat === 'taught' || cat === 'memory' || cat === 'explainSuggest') return t;
+        var ut = compactText(String(userText || ''));
+        var asksDetailed = /더자세|자세히|자세하게|길게|구체적으로|풀어서|더알려|더설명/.test(ut);
+        var asksShort = /짧게|간단히|간단하게|한줄로|한문장|요약/.test(ut);
+        if (mode === 'short') {
+          if (asksDetailed) return t;
+          return shortenAnswerText(t);
+        }
+        if (mode === 'detailed') {
+          if (asksShort) return t;
+          return expandAnswerText(t, cat, topic);
+        }
+        return t;
+      }
+
+      /* ================= v7: in-chat search ================= */
+      function searchActive() {
+        return searchState.open && searchState.query.length > 0;
+      }
+
+      function computeSearchMatches() {
+        var out = [];
+        var q = searchState.query;
+        if (!q) return out;
+        var s = currentSession();
+        var lq = q.toLowerCase();
+        var ql = lq.length;
+        for (var i = 0; i < s.messages.length; i++) {
+          var m = s.messages[i];
+          if (!m || (m.role !== 'user' && m.role !== 'model')) continue;
+          var low = String(m.text || '').toLowerCase();
+          var from = 0;
+          var n = 0;
+          while (from <= low.length - ql) {
+            var at = low.indexOf(lq, from);
+            if (at < 0) break;
+            out.push({ mi: i, n: n });
+            n++;
+            from = at + ql;
+          }
+        }
+        return out;
+      }
+
+      function updateSearchCount() {
+        if (!searchCount) return;
+        var total = searchState.matches.length;
+        if (!searchState.query) searchCount.textContent = '';
+        else if (!total) searchCount.textContent = '결과 없음';
+        else searchCount.textContent = (searchState.cur + 1) + ' / ' + total;
+        if (searchPrev) searchPrev.disabled = total === 0;
+        if (searchNext) searchNext.disabled = total === 0;
+      }
+
+      function refreshSearch(resetCur) {
+        searchState.query = String(searchInput.value || '').trim().slice(0, 80);
+        searchState.matches = computeSearchMatches();
+        if (resetCur || searchState.cur < 0 || searchState.cur >= searchState.matches.length) {
+          searchState.cur = searchState.matches.length ? 0 : -1;
+        }
+        updateSearchCount();
+        renderMessages({ keepScroll: true });
+        scrollToCurrentMatch();
+      }
+
+      function syncSearchMatches() {
+        if (!searchActive()) return;
+        searchState.matches = computeSearchMatches();
+        if (!searchState.matches.length) searchState.cur = -1;
+        else if (searchState.cur < 0 || searchState.cur >= searchState.matches.length) searchState.cur = 0;
+        updateSearchCount();
+      }
+
+      function stepSearch(delta) {
+        var total = searchState.matches.length;
+        if (!total) return;
+        searchState.cur = (searchState.cur + delta + total) % total;
+        updateSearchCount();
+        renderMessages({ keepScroll: true });
+        scrollToCurrentMatch();
+      }
+
+      function scrollToMessage(idx) {
+        var el = document.getElementById('msg-' + idx);
+        if (!el) return;
+        try {
+          if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          else if (typeof el.offsetTop === 'number') scroller.scrollTop = Math.max(0, el.offsetTop - 90);
+        } catch (e) { /* ignore */ }
+      }
+
+      function scrollToCurrentMatch() {
+        if (!searchState.matches.length || searchState.cur < 0) return;
+        scrollToMessage(searchState.matches[searchState.cur].mi);
+      }
+
+      function openSearch() {
+        searchState.open = true;
+        if (searchBar) searchBar.hidden = false;
+        if (searchBtn) {
+          searchBtn.setAttribute('aria-expanded', 'true');
+          searchBtn.classList.add('active');
+        }
+        if (searchInput) searchInput.value = '';
+        searchState.query = '';
+        searchState.matches = [];
+        searchState.cur = -1;
+        updateSearchCount();
+        try { if (searchInput && searchInput.focus) searchInput.focus(); } catch (e) { /* ignore */ }
+      }
+
+      function closeSearch() {
+        if (!searchState.open) return;
+        searchState.open = false;
+        searchState.query = '';
+        searchState.matches = [];
+        searchState.cur = -1;
+        if (searchBar) searchBar.hidden = true;
+        if (searchInput) searchInput.value = '';
+        if (searchBtn) {
+          searchBtn.setAttribute('aria-expanded', 'false');
+          searchBtn.classList.remove('active');
+        }
+        updateSearchCount();
+        var keep = scroller.scrollTop;
+        renderMessages({ keepScroll: true });
+        scroller.scrollTop = keep;
+      }
+
+      function resetSearchForSession() {
+        if (!searchState.open) return;
+        searchState.matches = computeSearchMatches();
+        searchState.cur = searchState.matches.length ? 0 : -1;
+        updateSearchCount();
+      }
+
+      /* ================= v7: answer bookmarks ================= */
+      function hashStr(s) {
+        var h = 5381;
+        for (var i = 0; i < s.length; i++) h = ((h * 33) + s.charCodeAt(i)) >>> 0;
+        return h.toString(36);
+      }
+
+      function bookmarkKey(sessionId, msg) {
+        var at = (msg && typeof msg.at === 'number') ? msg.at : 0;
+        return 'b' + hashStr(String(sessionId || '') + '|' + at + '|' + String((msg && msg.text) || '')) + '_' + at.toString(36);
+      }
+
+      function loadBookmarks() {
+        var raw = null;
+        try { raw = window.localStorage.getItem(BOOKMARK_KEY); } catch (e) { raw = null; }
+        var out = [];
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (Object.prototype.toString.call(parsed) === '[object Array]') {
+              for (var i = 0; i < parsed.length && out.length < BOOKMARK_LIMIT; i++) {
+                var b = parsed[i];
+                if (!b || typeof b !== 'object') continue;
+                if (typeof b.id !== 'string' || typeof b.text !== 'string') continue;
+                var id = b.id.replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 80);
+                var btext = b.text.slice(0, 40000);
+                if (!id || !btext.trim()) continue;
+                var dup = false;
+                for (var j = 0; j < out.length; j++) if (out[j].id === id) dup = true;
+                if (dup) continue;
+                out.push({
+                  id: id,
+                  sessionId: typeof b.sessionId === 'string' ? b.sessionId.slice(0, 80) : '',
+                  at: typeof b.at === 'number' ? b.at : 0,
+                  text: btext,
+                  savedAt: typeof b.savedAt === 'number' ? b.savedAt : 0
+                });
+              }
+            }
+          } catch (e2) { out = []; }
+        }
+        bookmarks = out;
+        return out;
+      }
+
+      function saveBookmarks() {
+        try {
+          window.localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bookmarks.slice(0, BOOKMARK_LIMIT)));
+        } catch (e) { /* storage full or blocked */ }
+      }
+
+      function isBookmarked(sessionId, msg) {
+        if (!msg || msg.role !== 'model') return false;
+        var id = bookmarkKey(sessionId, msg);
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) return true;
+        }
+        return false;
+      }
+
+      function toggleBookmark(sessionId, msg) {
+        if (!msg || msg.role !== 'model' || typeof msg.text !== 'string' || !msg.text) return false;
+        var id = bookmarkKey(sessionId, msg);
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) {
+            bookmarks.splice(i, 1);
+            saveBookmarks();
+            return false;
+          }
+        }
+        bookmarks.unshift({
+          id: id,
+          sessionId: String(sessionId || ''),
+          at: typeof msg.at === 'number' ? msg.at : 0,
+          text: msg.text.slice(0, 40000),
+          savedAt: Date.now()
+        });
+        if (bookmarks.length > BOOKMARK_LIMIT) bookmarks = bookmarks.slice(0, BOOKMARK_LIMIT);
+        saveBookmarks();
+        return true;
+      }
+
+      function getBookmark(id) {
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) return bookmarks[i];
+        }
+        return null;
+      }
+
+      function bookmarkSnippet(text) {
+        var t = String(text || '').replace(/```[\s\S]*?```/g, ' (코드) ');
+        t = t.replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+        if (t.length > 90) t = t.slice(0, 90) + '…';
+        return t;
+      }
+
+      function renderBookmarks() {
+        if (!bookmarkList) return;
+        if (clearBookmarksBtn) clearBookmarksBtn.disabled = !bookmarks.length;
+        if (!bookmarks.length) {
+          bookmarkList.innerHTML = '<p class="bookmark-empty">아직 저장한 답변이 없어요. AI 답변 아래 ☆ 아이콘을 누르면 여기에 모여요.</p>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < bookmarks.length; i++) {
+          var b = bookmarks[i];
+          html += '<div class="bookmark-item">' +
+            '<div class="bookmark-text">' + escapeHtml(bookmarkSnippet(b.text)) + '</div>' +
+            '<div class="bookmark-meta">' + escapeHtml(formatDate(b.savedAt || b.at || Date.now())) + '</div>' +
+            '<div class="bookmark-actions">' +
+            '<button type="button" class="btn btn-soft btn-sm" data-action="bookmark-open" data-id="' + escapeHtml(b.id) + '">원문 보기</button>' +
+            '<button type="button" class="btn btn-soft btn-sm" data-action="bookmark-copy" data-id="' + escapeHtml(b.id) + '">복사</button>' +
+            '<button type="button" class="btn btn-danger-text btn-sm" data-action="bookmark-del" data-id="' + escapeHtml(b.id) + '">삭제</button>' +
+            '</div></div>';
+        }
+        bookmarkList.innerHTML = html;
+      }
+
+      function flashMessage(idx) {
+        var el = document.getElementById('msg-' + idx);
+        if (el && el.classList) {
+          el.classList.add('msg-flash');
+          setTimeout(function () {
+            try { el.classList.remove('msg-flash'); } catch (e) { /* ignore */ }
+          }, 1600);
+        }
+      }
+
+      function openBookmarkTarget(id) {
+        var b = getBookmark(id);
+        if (!b) return;
+        var sess = null;
+        for (var i = 0; i < chats.sessions.length; i++) if (chats.sessions[i].id === b.sessionId) sess = chats.sessions[i];
+        if (!sess) { toast('원문 대화를 찾을 수 없어요. 대화가 삭제됐을 수 있어요.'); return; }
+        var msgIdx = -1;
+        for (var j = 0; j < sess.messages.length; j++) {
+          var m = sess.messages[j];
+          if (m.role === 'model' && bookmarkKey(sess.id, m) === b.id) { msgIdx = j; break; }
+        }
+        if (msgIdx < 0) {
+          for (var k = 0; k < sess.messages.length; k++) {
+            if (sess.messages[k].role === 'model' && sess.messages[k].text === b.text) { msgIdx = k; break; }
+          }
+        }
+        if (msgIdx < 0) { toast('원문 답변을 찾을 수 없어요.'); return; }
+        closeAllOverlays();
+        chats.currentId = sess.id;
+        saveChats();
+        resetSearchForSession();
+        renderMessages();
+        updateChrome();
+        scrollToMessage(msgIdx);
+        flashMessage(msgIdx);
+        toast('북마크한 답변으로 이동했어요.');
+      }
+
+      function deleteBookmarkById(id) {
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) {
+            bookmarks.splice(i, 1);
+            saveBookmarks();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      /* ================= v7: read-aloud (TTS) ================= */
+      function ttsSupported() {
+        try {
+          return typeof window !== 'undefined' && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
+        } catch (e) { return false; }
+      }
+
+      function cleanTextForSpeech(text) {
+        var t = String(text || '').replace(/\r\n?/g, '\n');
+        t = t.replace(/```[^\n`]*\n?([\s\S]*?)```/g, function (m, code) {
+          var c = String(code || '').replace(/[`*#_>]/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!c) return ' ';
+          if (c.length > 120) c = c.slice(0, 120) + '…';
+          return ' 코드 예시: ' + c + '. ';
+        });
+        t = t.replace(/\[([^\]\n]{1,80})\]\((https?:\/\/[^\s)]+)\)/g, '$1');
+        t = t.replace(/`([^`\n]+)`/g, '$1');
+        t = t.replace(/\*\*([^*\n]+)\*\*/g, '$1');
+        t = t.replace(/^#{1,3}\s+/gm, '');
+        t = t.replace(/^\s*[-*•]\s+/gm, '');
+        t = t.replace(/[>*_#`~]/g, ' ');
+        t = t.replace(/\s+/g, ' ').trim();
+        if (t.length > 1800) t = t.slice(0, 1800) + '…';
+        return t;
+      }
+
+      function stopTts() {
+        if (ttsSupported()) {
+          try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+        }
+        ttsState.idx = -1;
+        ttsState.token = 0;
+        rerenderKeepScroll();
+      }
+
+      function speakMessage(idx) {
+        if (!ttsSupported()) {
+          toast('이 브라우저는 답변 읽어주기를 지원하지 않아요.');
+          return;
+        }
+        var s = currentSession();
+        var m = s.messages[idx];
+        if (!m || m.role !== 'model') return;
+        if (ttsState.idx === idx) {
+          stopTts();
+          toast('읽기를 멈췄어요.');
+          return;
+        }
+        var clean = cleanTextForSpeech(m.text);
+        if (!clean) { toast('읽을 내용이 없어요.'); return; }
+        try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+        var u;
+        try {
+          u = new window.SpeechSynthesisUtterance(clean);
+        } catch (e2) {
+          toast('읽어주지 못했어요.');
+          return;
+        }
+        u.lang = 'ko-KR';
+        u.rate = 1;
+        var token = ttsState.token + 1;
+        ttsState.token = token;
+        ttsState.idx = idx;
+        u.onend = function () {
+          if (ttsState.token !== token) return;
+          ttsState.idx = -1;
+          ttsState.token = 0;
+          rerenderKeepScroll();
+        };
+        u.onerror = u.onend;
+        try {
+          window.speechSynthesis.speak(u);
+        } catch (e3) {
+          ttsState.idx = -1;
+          toast('읽어주지 못했어요.');
+          return;
+        }
+        rerenderKeepScroll();
+        toast('답변을 한국어로 읽어주는 중이에요. 다시 누르면 멈춰요.');
+      }
+
+      /* ================= v7: voice input (STT) ================= */
+      function sttSupported() {
+        try {
+          return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+        } catch (e) { return false; }
+      }
+
+      function updateMicUi() {
+        if (!micBtn) return;
+        if (sttState.listening) micBtn.classList.add('listening');
+        else micBtn.classList.remove('listening');
+        micBtn.setAttribute('aria-pressed', sttState.listening ? 'true' : 'false');
+        micBtn.setAttribute('aria-label', sttState.listening ? '음성 입력 멈추기' : '음성 입력');
+        micBtn.title = sttState.listening ? '음성 입력 멈추기' : '음성 입력';
+      }
+
+      function toggleVoiceInput() {
+        if (!sttSupported()) {
+          toast('이 브라우저는 음성 입력을 지원하지 않아요. 크롬·엣지·사파리 최신 버전에서 써 보세요.');
+          return;
+        }
+        if (sttState.listening && sttState.recog) {
+          try { sttState.recog.stop(); } catch (e) { /* ignore */ }
+          return;
+        }
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var rec;
+        try {
+          rec = new SR();
+        } catch (e2) {
+          toast('음성 입력을 시작하지 못했어요.');
+          return;
+        }
+        rec.lang = 'ko-KR';
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        var baseText = inputEl.value.trim();
+        var finalText = '';
+        rec.onresult = function (ev) {
+          var interim = '';
+          var results = (ev && ev.results) || [];
+          var start = (ev && typeof ev.resultIndex === 'number') ? ev.resultIndex : 0;
+          for (var i = start; i < results.length; i++) {
+            var res = results[i];
+            if (!res) continue;
+            var t = res[0] ? String(res[0].transcript || '') : '';
+            if (res.isFinal) finalText += t;
+            else interim += t;
+          }
+          var spoken = String(finalText + interim).trim();
+          inputEl.value = (baseText ? baseText + ' ' : '') + spoken;
+          autoResize();
+          updateSendState();
+        };
+        rec.onerror = function (ev) {
+          var code = ev && ev.error ? ev.error : '';
+          if (code === 'not-allowed' || code === 'service-not-allowed') toast('마이크 권한을 허용해 주세요.');
+          else if (code === 'no-speech') toast('음성이 들리지 않았어요. 다시 눌러 말해 보세요.');
+          else if (code === 'network') toast('음성 인식 서버에 연결하지 못했어요.');
+          else if (code !== 'aborted') toast('음성 인식을 하지 못했어요.');
+        };
+        rec.onend = function () {
+          sttState.listening = false;
+          sttState.recog = null;
+          updateMicUi();
+        };
+        try {
+          rec.start();
+        } catch (e3) {
+          toast('음성 입력을 시작하지 못했어요.');
+          return;
+        }
+        sttState.recog = rec;
+        sttState.listening = true;
+        updateMicUi();
+        toast('듣고 있어요. 말씀하세요 (확인 후 직접 전송해요).');
+      }
+
+      /* ================= v7: mobile viewport & scroll-to-bottom ================= */
+      function setupViewport() {
+        try {
+          if (typeof window === 'undefined' || !window.visualViewport) return;
+          var vv = window.visualViewport;
+          var apply = function () {
+            var h = Math.round(vv.height || 0);
+            if (h > 0 && document.documentElement && document.documentElement.style && document.documentElement.style.setProperty) {
+              document.documentElement.style.setProperty('--vvh', h + 'px');
+            }
+          };
+          if (vv.addEventListener) {
+            vv.addEventListener('resize', apply);
+            vv.addEventListener('scroll', apply);
+          }
+          apply();
+        } catch (e) { /* ignore */ }
+      }
+
+      function updateScrollBottomBtn() {
+        if (!scrollBottomBtn) return;
+        var sh = scroller.scrollHeight || 0;
+        var st = scroller.scrollTop || 0;
+        var ch = scroller.clientHeight || 0;
+        scrollBottomBtn.hidden = !(sh - st - ch > 240);
+      }
+
+      function rerenderKeepScroll() {
+        var keep = scroller.scrollTop;
+        renderMessages({ keepScroll: true });
+        scroller.scrollTop = keep;
+        updateScrollBottomBtn();
+      }
+
       function renderPresetChips() {
         var html = '';
         for (var i = 0; i < PRESETS.length; i++) {
@@ -10482,10 +11650,11 @@
         emptyNote.textContent = usingGemini
           ? 'Enter로 보내고, Shift+Enter로 줄을 바꿔요.'
           : '키 없이 내장 AI와 바로 대화해요. “배워: 질문 => 답변”으로 가르칠 수도 있어요.';
+        renderQuickBar();
         updateSendState();
       }
 
-      function renderMessages() {
+      function renderMessages(opts) {
         var s = currentSession();
         var msgs = s.messages;
         removeTyping();
@@ -10494,12 +11663,16 @@
           messageList.innerHTML = '';
           emptyEl.hidden = false;
           chatBar.hidden = true;
+          if (scrollBottomBtn) scrollBottomBtn.hidden = true;
           return;
         }
         emptyEl.hidden = true;
         messageList.hidden = false;
         chatBar.hidden = false;
         chatTitle.textContent = s.title || '새 대화';
+
+        var hlQuery = searchActive() ? searchState.query : '';
+        var activeMatch = (hlQuery && searchState.cur >= 0 && searchState.matches[searchState.cur]) ? searchState.matches[searchState.cur] : null;
 
         var html = '';
         var lastIdx = msgs.length - 1;
@@ -10508,14 +11681,27 @@
         for (var i = 0; i < msgs.length; i++) {
           var m = msgs[i];
           if (m.role === 'user') {
-            html += '<div class="msg user"><div class="bubble">' + escapeHtml(m.text) + '</div></div>';
+            var uh = escapeHtml(m.text);
+            if (hlQuery) uh = highlightSearchHtml(uh, hlQuery, (activeMatch && activeMatch.mi === i) ? activeMatch.n : -1);
+            html += '<div class="msg user" id="msg-' + i + '"><div class="bubble">' + uh + '</div></div>';
           } else if (m.role === 'model') {
-            html += '<div class="msg model"><div class="bubble md">' + renderMarkdown(m.text) + '</div>' +
-              '<div class="msg-meta"><button type="button" class="msg-copy" data-action="copy-msg" data-idx="' + i + '">복사</button></div>' +
+            var hl = hlQuery ? { query: hlQuery, active: (activeMatch && activeMatch.mi === i) ? activeMatch.n : -1 } : null;
+            var bm = isBookmarked(s.id, m);
+            var speaking = ttsSupported() && ttsState.idx === i;
+            html += '<div class="msg model" id="msg-' + i + '"><div class="bubble md">' + renderMarkdown(m.text, hl) + '</div>' +
+              '<div class="msg-meta">' +
+              '<button type="button" class="msg-copy" data-action="copy-msg" data-idx="' + i + '" aria-label="답변 복사">복사</button>' +
+              '<button type="button" class="msg-bookmark' + (bm ? ' active' : '') + '" data-action="bookmark-msg" data-idx="' + i + '" aria-pressed="' + (bm ? 'true' : 'false') + '" aria-label="' + (bm ? '북마크 해제' : '답변 북마크') + '" title="' + (bm ? '북마크 해제' : '답변 북마크') + '">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.2 5.8.9-4.2 4.1 1 5.7L12 16.8l-5.2 2.7 1-5.7-4.2-4.1 5.8-.9z"/></svg>' +
+              '</button>' +
+              (ttsSupported() ? '<button type="button" class="msg-tts' + (speaking ? ' active' : '') + '" data-action="tts-msg" data-idx="' + i + '" aria-pressed="' + (speaking ? 'true' : 'false') + '" aria-label="' + (speaking ? '읽기 멈추기' : '답변 읽어주기') + '" title="' + (speaking ? '읽기 멈추기' : '답변 읽어주기') + '">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>' +
+                '</button>' : '') +
+              '</div>' +
               (i === lastModelIdx ? timerCardHtml() : '') +
               (i === lastIdx ? followChipsHtml(m) : '') + '</div>';
           } else if (m.role === 'error') {
-            html += '<div class="msg model"><div class="bubble error">' +
+            html += '<div class="msg model" id="msg-' + i + '"><div class="bubble error">' +
               '<div class="err-title">답변을 받지 못했어요</div>' +
               '<div class="err-text">' + escapeHtml(m.text) + '</div>' +
               (m.detail ? '<div class="err-detail">' + escapeHtml(m.detail) + '</div>' : '') +
@@ -10527,7 +11713,8 @@
           }
         }
         messageList.innerHTML = html;
-        scrollToBottom();
+        if (!(opts && opts.keepScroll)) scrollToBottom();
+        else updateScrollBottomBtn();
       }
 
       /* v4: follow-up chips are rendered only on the most recent model reply */
@@ -10545,6 +11732,7 @@
 
       function scrollToBottom() {
         scroller.scrollTop = scroller.scrollHeight;
+        if (scrollBottomBtn) scrollBottomBtn.hidden = true;
       }
 
       function appendTyping() {
@@ -10676,6 +11864,8 @@
         if (!pr || pr.prompt !== cfg.personaPrompt) settingsPersonaId = '';
         personaInput.value = cfg.personaPrompt || '';
         renderPresetChips();
+        settingsAnswerLength = validLength(cfg.answerLength);
+        renderAnswerLengthChips();
         settingsMode = validMode(cfg.responseMode);
         renderModeChips();
         settingsWikiSearch = cfg.wikiSearch !== false;
@@ -10725,6 +11915,7 @@
         cfg.aiTagline = tag;
         cfg.personaId = settingsPersonaId;
         cfg.personaPrompt = persona;
+        cfg.answerLength = validLength(settingsAnswerLength);
         cfg.responseMode = validMode(settingsMode);
         cfg.wikiSearch = settingsWikiSearch !== false;
         cfg.timerSound = settingsTimerSound !== false;
@@ -10805,6 +11996,7 @@
           }
           session.updatedAt = Date.now();
           trimMessages(session);
+          if (session.id === chats.currentId) syncSearchMatches();
           saveChats();
           if (session.id === chats.currentId) renderMessages();
           else updateChrome();
@@ -10821,6 +12013,7 @@
           });
           session.updatedAt = Date.now();
           trimMessages(session);
+          if (session.id === chats.currentId) syncSearchMatches();
           saveChats();
           if (session.id === chats.currentId) renderMessages();
         });
@@ -10850,6 +12043,7 @@
           session.messages.push({ role: 'model', text: replyText, detail: '', at: Date.now(), chips: chipsOut });
           session.updatedAt = Date.now();
           trimMessages(session);
+          if (session.id === chats.currentId) syncSearchMatches();
           saveChats();
           if (session.id === chats.currentId) renderMessages();
           else updateChrome();
@@ -10909,6 +12103,7 @@
         if (!s.messages.length) s.title = makeTitle(text);
         s.messages.push({ role: 'user', text: text, detail: '', at: Date.now() });
         s.updatedAt = Date.now();
+        syncSearchMatches();
         inputEl.value = '';
         autoResize();
         updateSendState();
@@ -10965,6 +12160,7 @@
         }
         chats.currentId = fresh.id;
         saveChats();
+        resetSearchForSession();
         renderMessages();
         updateChrome();
         try {
@@ -10981,6 +12177,7 @@
         chats.currentId = id;
         saveChats();
         closeOverlay(sessionsOverlay);
+        resetSearchForSession();
         renderMessages();
         updateChrome();
       }
@@ -11009,6 +12206,7 @@
         saveChats();
         renderSessions();
         if (wasCurrent) {
+          resetSearchForSession();
           renderMessages();
           updateChrome();
         }
@@ -11032,6 +12230,7 @@
             cur.title = '';
             cur.updatedAt = Date.now();
             saveChats();
+            resetSearchForSession();
             renderMessages();
             updateChrome();
             toast('대화를 초기화했어요.');
@@ -11124,6 +12323,28 @@
         settingsBtn.addEventListener('click', function () {
           openSettings(false);
         });
+        searchBtn.addEventListener('click', function () {
+          if (searchState.open) closeSearch();
+          else openSearch();
+        });
+        searchClose.addEventListener('click', closeSearch);
+        searchPrev.addEventListener('click', function () { stepSearch(-1); });
+        searchNext.addEventListener('click', function () { stepSearch(1); });
+        searchInput.addEventListener('input', function () { refreshSearch(true); });
+        searchInput.addEventListener('keydown', function (e) {
+          if (e.isComposing || e.keyCode === 229) return;
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (searchState.query) stepSearch(e.shiftKey ? -1 : 1);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeSearch();
+          }
+        });
+        bookmarksBtn.addEventListener('click', function () {
+          renderBookmarks();
+          showOverlay(bookmarksOverlay);
+        });
         modeBadge.addEventListener('click', function () {
           openSettings(!hasKey());
         });
@@ -11170,6 +12391,17 @@
                 toast(ok ? '답변을 복사했어요.' : '복사하지 못했어요.');
               });
             }
+          } else if (act === 'bookmark-msg') {
+            var bIdx = Number(btn.getAttribute('data-idx'));
+            var bs = currentSession();
+            if (bs && bs.messages[bIdx] && bs.messages[bIdx].role === 'model') {
+              var added = toggleBookmark(bs.id, bs.messages[bIdx]);
+              rerenderKeepScroll();
+              toast(added ? '답변을 북마크했어요. 상단 ★ 버튼의 북마크 모아보기에서 볼 수 있어요.' : '북마크를 해제했어요.');
+            }
+          } else if (act === 'tts-msg') {
+            var tIdx = Number(btn.getAttribute('data-idx'));
+            speakMessage(tIdx);
           } else if (act === 'retry') {
             retryLast();
           } else if (act === 'answer-builtin') {
@@ -11221,6 +12453,51 @@
         });
         sendBtn.addEventListener('click', handleSend);
 
+        /* v7: quick tone/length bar, voice input, scroll button, bookmarks sheet */
+        quickBar.addEventListener('click', function (e) {
+          var pb = closestAttr(e.target, 'data-quick-preset');
+          if (pb) { setQuickPersona(pb.getAttribute('data-quick-preset') || ''); return; }
+          var lb = closestAttr(e.target, 'data-quick-length');
+          if (lb) { setQuickLength(lb.getAttribute('data-quick-length') || ''); return; }
+        });
+        quickBarToggle.addEventListener('click', toggleQuickBar);
+        if (micBtn) micBtn.addEventListener('click', toggleVoiceInput);
+        if (scrollBottomBtn) scrollBottomBtn.addEventListener('click', function () { scrollToBottom(); });
+        if (scroller.addEventListener) scroller.addEventListener('scroll', updateScrollBottomBtn);
+        bookmarkList.addEventListener('click', function (e) {
+          var btn = closestAttr(e.target, 'data-action');
+          if (!btn) return;
+          var act = btn.getAttribute('data-action');
+          var id = btn.getAttribute('data-id') || '';
+          if (act === 'bookmark-open') {
+            openBookmarkTarget(id);
+          } else if (act === 'bookmark-copy') {
+            var bmk = getBookmark(id);
+            if (bmk) copyText(bmk.text).then(function (ok) { toast(ok ? '북마크한 답변을 복사했어요.' : '복사하지 못했어요.'); });
+          } else if (act === 'bookmark-del') {
+            if (deleteBookmarkById(id)) {
+              renderBookmarks();
+              rerenderKeepScroll();
+              toast('북마크를 삭제했어요.');
+            }
+          }
+        });
+        clearBookmarksBtn.addEventListener('click', function () {
+          if (!bookmarks.length) return;
+          openConfirm({
+            title: '북마크를 모두 삭제할까요?',
+            body: '저장한 답변 북마크 ' + bookmarks.length + '개가 지워져요. 되돌릴 수 없어요.',
+            okText: '전체 삭제',
+            onOk: function () {
+              bookmarks = [];
+              saveBookmarks();
+              renderBookmarks();
+              rerenderKeepScroll();
+              toast('북마크를 모두 지웠어요.');
+            }
+          });
+        });
+
         /* settings sheet */
         presetChips.addEventListener('click', function (e) {
           var b = closestAttr(e.target, 'data-preset');
@@ -11237,6 +12514,12 @@
             settingsPersonaId = '';
             renderPresetChips();
           }
+        });
+        lengthChips.addEventListener('click', function (e) {
+          var b = closestAttr(e.target, 'data-length');
+          if (!b) return;
+          settingsAnswerLength = validLength(b.getAttribute('data-length'));
+          renderAnswerLengthChips();
         });
         modeChips.addEventListener('click', function (e) {
           var b = closestAttr(e.target, 'data-mode');
@@ -11414,11 +12697,20 @@
         }
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
+            var closedOverlay = false;
             for (var j = overlays.length - 1; j >= 0; j--) {
               if (!overlays[j].hidden) {
                 if (overlays[j] === confirmOverlay) confirmCb = null;
                 overlays[j].hidden = true;
+                closedOverlay = true;
                 break;
+              }
+            }
+            if (!closedOverlay) {
+              if (searchState.open) {
+                closeSearch();
+              } else if (ttsState.idx >= 0) {
+                stopTts();
               }
             }
           }
@@ -11438,12 +12730,18 @@
         cfg = loadConfig();
         loadMemory();
         loadChats();
+        loadBookmarks();
         bindEvents();
+        if (micBtn) micBtn.hidden = !sttSupported();
+        updateMicUi();
+        if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
         updateChrome();
         renderMessages();
         autoResize();
         setupPwa();
+        setupViewport();
         resumeTimerOnLoad();
+        updateScrollBottomBtn();
       }
 
       init();
