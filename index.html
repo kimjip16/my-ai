@@ -7592,7 +7592,8 @@
           var mLines2 = [];
           for (var r = 0; r < 3 && r < list.length; r++) {
             var pp = list[(start + r) % list.length];
-            mLines2.push((r + 1) + '. ' + pp.ex[0][0] + ' — ' + pp.ex[0][1] + ' (' + pp.key + ')');
+            var pe = pp.ex.length > 1 ? pp.ex[1] : pp.ex[0];
+            mLines2.push((r + 1) + '. **' + pe[0] + '** — ' + pe[1] + ' (' + pp.key + ')');
           }
           var mBody2 = '**' + sit + '** 영어 다른 예문\n' + mLines2.join('\n');
           return say(
