@@ -11376,17 +11376,17 @@
         { id: '평균자책점', re: /평균자책점?|자책점|방어율|era/, tx: /평균자책|자책|era/i, kbo: 'PitcherBasic' },
         { id: '탈삼진', re: /탈삼진/, tx: /탈삼진/, kbo: 'PitcherBasic' },
         { id: '세이브', re: /세이브/, tx: /세이브/, kbo: 'PitcherBasic' },
-        { id: '승', re: /다승|승수|총승|통산승|승리수?|몇승/, tx: /승/, kbo: 'PitcherBasic' },
+        { id: '승', re: /다승|승수|총승|통산승|승리수?|몇승/, tx: /승/, srx: /(?:^|[^가-힣])승(?:을|이|은|수|로|만|\s|:|,|$)|승(?!률|리|부|용|차|급|진|격|무)/, kbo: 'PitcherBasic' },
         { id: '이닝', re: /이닝/, tx: /이닝/, kbo: 'PitcherBasic' },
         { id: '3점슛', re: /3점슛|삼점슛/, tx: /3점슛/ },
         { id: '우승', re: /우승(?:횟수|수|개수|커리어)?/, tx: /우승/ },
-        { id: '골', re: /골(?:수|개수)?(?!키퍼|프|대|든|인)/, tx: /골/ },
+        { id: '골', re: /골(?:수|개수)?(?!키퍼|프|대|든|인)/, tx: /골/, srx: /(?:^|[^가-힣])골(?:을|이|은|수|로|만|\s|:|,|\)|]|\d|$)|골(?!키퍼|대|든|인|프)/ },
         { id: '어시스트', re: /어시스트|도움(?:수|개수)?(?!말)/, tx: /어시스트|도움/ },
         { id: '메달', re: /메달/, tx: /메달/ },
         { id: '경기', re: /출장수?|출전수?|경기수|출장경기|출전경기/, tx: /경기|출전|출장/ },
-        { id: '키', re: /신장|키(?!보드|우|워|스|메|링|친|위)/, tx: /키|신장/ },
+        { id: '키', re: /신장|키(?!보드|우|워|스|메|링|친|위)/, tx: /키|신장/, srx: /(?:^|[^가-힣])키(?:는|가|:|로|만|\s|\d|은)|신장/ },
         { id: '몸무게', re: /몸무게|체중/, tx: /몸무게|체중/ },
-        { id: '나이', re: /나이(?!지|트|스)|몇살|연세/, tx: /나이|출생/ },
+        { id: '나이', re: /나이(?!지|트|스)|몇살|연세/, tx: /나이|출생/, srx: /나이(?!지|트|스)|출생|세의/ },
         { id: '생일', re: /생일|생년월일|출생일/, tx: /출생일|생년월일|태어났/ },
         { id: '출생', re: /출생(?:지|연도|년)?/, tx: /출생/ },
         { id: '국적', re: /국적|어느나라|어디나라/, tx: /국적/ },
@@ -11745,16 +11745,26 @@
         var sents = t.match(/[^.!?。\n]+[.!?。]?/g) || [];
         var best = '';
         var bestScore = 0;
+        var attrRx = (attrDef && (attrDef.srx || attrDef.tx)) ? (attrDef.srx || attrDef.tx) : null;
         for (var i = 0; i < sents.length; i++) {
           var s = sents[i].replace(/\s+/g, ' ').trim();
           if (s.length < 8) continue;
           if (!/\d/.test(s)) continue;
+          var attrHit = false;
+          var m = null;
+          if (attrRx) {
+            m = attrRx.exec(s);
+            if (!m) continue;
+            attrHit = true;
+            var lo = Math.max(0, m.index - 22);
+            var hi = Math.min(s.length, m.index + m[0].length + 22);
+            if (!/\d/.test(s.slice(lo, hi))) continue;
+          }
           var sc = 1;
-          if (attrDef && attrDef.tx && attrDef.tx.test(s)) sc += 4;
+          if (attrHit) sc += 4;
           if (subject && subject.length >= 2 && s.indexOf(subject) >= 0) sc += 2;
-          if (s.length <= 220) sc += 1;
+          if (s.length <= 200) sc += 1;
           else if (s.length > 320) sc -= 2;
-          if (attrDef && attrDef.tx && attrDef.tx.test(s) === false && sc <= 1) continue;
           if (sc > bestScore) { bestScore = sc; best = s; }
         }
         if (!best) return '';
@@ -11770,10 +11780,18 @@
         var base = String(subject || '').trim().slice(0, 40);
         if (!base) return Promise.resolve(null);
         var q = (base + (attrLabel ? ' ' + attrLabel : '')).trim();
+        function pickOrder(list) {
+          var good = [];
+          var rest = [];
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].title.indexOf(base) >= 0) good.push(list[i]); else rest.push(list[i]);
+          }
+          return good.concat(rest).slice(0, 3);
+        }
         function tryLang(lang) {
           return wikiSearchList(q, lang).then(function (list) {
             if (!list || !list.length) return null;
-            var tries = list.slice(0, 2);
+            var tries = pickOrder(list);
             var i = 0;
             function next() {
               if (i >= tries.length) return null;
