@@ -357,15 +357,6 @@
       line-height: 1.55;
     }
 
-    .suggest {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 26px;
-      max-width: 520px;
-    }
-
     .chip {
       display: inline-flex;
       align-items: center;
@@ -470,7 +461,7 @@
     }
 
     .empty-note {
-      margin: 26px 0 0;
+      margin: 18px 0 0;
       font-size: 12.5px;
       color: var(--text-muted);
     }
@@ -1931,34 +1922,6 @@
         <div class="empty-mark" id="emptyMark" aria-hidden="true">마</div>
         <h1 class="empty-title" id="emptyTitle">마이 AI</h1>
         <p class="empty-desc" id="emptyDesc">내 말투로 길들인 개인 AI</p>
-        <div class="suggest" id="suggest">
-          <button type="button" class="chip" data-suggest="끝말잇기 하자">끝말잇기 하자</button>
-          <button type="button" class="chip" data-suggest="이순신 누구야?">이순신 누구야?</button>
-          <button type="button" class="chip" data-suggest="30평은 몇 제곱미터?">30평은 몇 제곱미터?</button>
-          <button type="button" class="chip" data-suggest="12만원 4명 더치페이">12만원 4명 더치페이</button>
-          <button type="button" class="chip" data-suggest="아인슈타인 누구야?">아인슈타인 누구야?</button>
-          <button type="button" class="chip" data-suggest="오늘의 운세 알려줘">오늘의 운세</button>
-          <button type="button" class="chip" data-suggest="초성 퀴즈 내 줘">초성 퀴즈</button>
-          <button type="button" class="chip" data-suggest="100일 뒤 날짜 알려줘">100일 뒤 날짜</button>
-          <button type="button" class="chip" data-suggest="키 175 몸무게 70 BMI">BMI 계산</button>
-          <button type="button" class="chip" data-suggest="사과 이행시">사과 이행시</button>
-          <button type="button" class="chip" data-suggest="이 문장 다듬어 줘: 어제 학교에 갔는데 날씨가 금새 추워졌어요">맞춤법 점검</button>
-          <button type="button" class="chip" data-suggest="파이썬으로 리스트 중복을 제거하는 가장 간단한 방법 알려 줘">파이썬 중복 제거</button>
-          <button type="button" class="chip" data-suggest="주식이 뭐야? 초등학생도 이해할 수 있게 설명해 줘">초등학생도 이해되게 설명</button>
-          <button type="button" class="chip" data-suggest="여행 영어">여행 영어</button>
-          <button type="button" class="chip" data-suggest="TypeError: Cannot read properties of undefined (reading 'map')">오류 메시지 해석</button>
-          <button type="button" class="chip" data-suggest="핵심만 정리해 줘: 새 프로젝트 일정은 다음 달 10일까지다. 디자인 시안은 이번 주 금요일까지 제출해야 한다. 테스트는 다음 주 화요일에 시작한다. 예산은 지난달보다 10퍼센트 줄였다.">요약·체크리스트</button>
-          <button type="button" class="chip" data-suggest="OX 퀴즈">OX 상식 퀴즈</button>
-          <button type="button" class="chip" data-suggest="영어 단어 퀴즈">영어 단어 퀴즈</button>
-          <button type="button" class="chip" data-suggest="25분 타이머">25분 타이머</button>
-          <button type="button" class="chip" data-suggest="스포츠 퀴즈">스포츠 퀴즈</button>
-          <button type="button" class="chip" data-suggest="오프사이드 뭐야?">오프사이드 뭐야?</button>
-          <button type="button" class="chip" data-suggest="에스프레소 뭐야?">에스프레소 뭐야?</button>
-          <button type="button" class="chip" data-suggest="100만원 연 5% 10년 복리">복리 계산</button>
-          <button type="button" class="chip" data-suggest="한국 오후 3시 뉴욕 몇 시">시차 계산</button>
-          <button type="button" class="chip" data-suggest="이승엽 홈런개수">이승엽 홈런개수</button>
-          <button type="button" class="chip" data-suggest="에베레스트 높이">에베레스트 높이</button>
-        </div>
         <p class="empty-note" id="emptyNote">키 없이 내장 AI와 바로 대화해요. “배워: 질문 => 답변”으로 가르칠 수도 있어요.</p>
       </div>
       <div class="messages" id="messageList" hidden></div>
@@ -2269,7 +2232,6 @@
       var emptyTitle = document.getElementById('emptyTitle');
       var emptyDesc = document.getElementById('emptyDesc');
       var emptyNote = document.getElementById('emptyNote');
-      var suggestEl = document.getElementById('suggest');
       var messageList = document.getElementById('messageList');
       var inputEl = document.getElementById('input');
       var sendBtn = document.getElementById('sendBtn');
@@ -7919,7 +7881,7 @@
       }
 
       /* ---------- PWA: offline app (service worker + install) ---------- */
-      var SW_CACHE_VERSION = 'my-ai-v10';
+      var SW_CACHE_VERSION = 'my-ai-v11';
       var deferredInstallPrompt = null;
       var swState = 'unknown';
 
@@ -14573,22 +14535,6 @@
         copyChatBtn.addEventListener('click', copyCurrentChat);
         exportChatBtn.addEventListener('click', exportCurrentChat);
         resetChatBtn.addEventListener('click', resetCurrentChat);
-
-        /* suggestion chips */
-        suggestEl.addEventListener('click', function (e) {
-          var b = closestAttr(e.target, 'data-suggest');
-          if (!b) return;
-          var q = b.getAttribute('data-suggest') || '';
-          if (!q) return;
-          if (pending) {
-            toast('답변을 쓰는 중이에요. 잠시만 기다려 주세요.');
-            return;
-          }
-          inputEl.value = q;
-          autoResize();
-          updateSendState();
-          sendMessage(q);
-        });
 
         /* message list delegation */
         messageList.addEventListener('click', function (e) {
