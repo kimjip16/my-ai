@@ -1,11 +1,11 @@
-/* 마이 AI 오프라인 앱(Service Worker) — v12
+/* 마이 AI 오프라인 앱(Service Worker) — v13
  * - 앱 껍데기(./, index.html, manifest.json, icon.svg)를 캐시해 오프라인에서도 열려요.
- * - 구버전 캐시는 새 버전 설치 시 자동 삭제해요.
+ * - 구버전 마이 AI 캐시(my-ai-*)는 새 버전 설치 시 자동 삭제해요. 같은 도메인의 다른 앱 캐시는 건드리지 않아요.
  * - 위키백과·Gemini API·글꼴 CDN 같은 외부 요청은 캐시하지 않고 네트워크로 그대로 통과시켜요.
  *   (오프라인에서 외부 요청이 실패해도 respondWith를 쓰지 않으므로 페이지가 멈추지 않아요)
  * - Service Worker를 지원하지 않는 환경(file:// 등)에서는 등록 코드가 조용히 건너뛰어요.
  */
-var CACHE_NAME = 'my-ai-v12';
+var CACHE_NAME = 'my-ai-v13';
 var CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', function (event) {
@@ -22,7 +22,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key !== CACHE_NAME) return caches.delete(key);
+        if (key !== CACHE_NAME && key.indexOf('my-ai-') === 0) return caches.delete(key);
         return null;
       }));
     }).then(function () {
