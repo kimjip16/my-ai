@@ -44,6 +44,10 @@
       --toast-text: #FFFFFF;
       --focus: #4E5968;
       --bookmark-active: #B87A00;
+      /* v16: developer notice */
+      --dev-badge-bg: #1B64DA;
+      --dev-bg: rgba(49, 130, 246, 0.07);
+      --dev-border: rgba(49, 130, 246, 0.34);
       --radius: 18px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -79,6 +83,9 @@
         --toast-text: #101013;
         --focus: #B0B8C1;
         --bookmark-active: #E8A100;
+        --dev-badge-bg: #2F6FE0;
+        --dev-bg: rgba(78, 143, 245, 0.14);
+        --dev-border: rgba(78, 143, 245, 0.42);
       }
     }
 
@@ -2031,6 +2038,152 @@
       background: var(--soft);
     }
 
+    /* ---------- v16: Firebase live sync · nickname modal · developer notice · blocked banner ---------- */
+    .blocked-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 18px 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--danger-border);
+      border-radius: 14px;
+      background: var(--danger-bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.55;
+      flex: 0 0 auto;
+    }
+
+    .blocked-banner svg {
+      flex: 0 0 auto;
+      margin-top: 1px;
+      color: var(--danger);
+    }
+
+    .blocked-banner-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .blocked-banner-title {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .blocked-reason {
+      color: var(--text-sub);
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .dialog-overlay.nick-overlay {
+      z-index: 70;
+    }
+
+    .nick-dialog {
+      max-width: 420px;
+    }
+
+    .nick-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .nick-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+
+    .nick-notice {
+      margin-top: 14px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-sub);
+    }
+
+    .nick-actions {
+      margin-top: 18px;
+    }
+
+    .nick-actions .btn {
+      min-height: 46px;
+    }
+
+    .nick-cancel {
+      flex: 0 0 auto;
+    }
+
+    .nick-input {
+      height: 46px;
+    }
+
+    /* Developer (운영자) message: unmistakably NOT the AI */
+    .msg.dev {
+      align-items: stretch;
+      margin-top: 16px;
+    }
+
+    .dev-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 2px 5px;
+    }
+
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--dev-badge-bg);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      flex: 0 0 auto;
+    }
+
+    .dev-head-note {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .msg.dev .dev-bubble {
+      max-width: 100%;
+      border: 1px solid var(--dev-border);
+      border-left: 3px solid var(--dev-badge-bg);
+      background: var(--dev-bg);
+      color: var(--text);
+      border-radius: 14px;
+      white-space: pre-wrap;
+    }
+
+    .nick-row {
+      align-items: center;
+    }
+
+    .cloud-status {
+      margin-top: 2px;
+    }
+
     /* Desktop */
     @media (min-width: 640px) {
       .topbar {
@@ -2179,6 +2332,15 @@
       </button>
     </div>
 
+    <!-- v16: 운영자 정책으로 이용 제한 안내 -->
+    <div class="blocked-banner" id="blockedBanner" role="status" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+      <div class="blocked-banner-text">
+        <span class="blocked-banner-title" id="blockedBannerTitle">이 계정은 운영자 정책에 따라 이용이 제한되었습니다.</span>
+        <span class="blocked-reason" id="blockedReason" hidden></span>
+      </div>
+    </div>
+
     <div class="chat-bar" id="chatBar" hidden>
       <span class="chat-title" id="chatTitle">새 대화</span>
       <div class="chat-tools">
@@ -2245,6 +2407,16 @@
         <button type="button" class="icon-btn" data-close="1" aria-label="설정 닫기">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
+      </div>
+
+      <p class="sec-title">내 정보</p>
+      <div class="toggle-row nick-row">
+        <div class="toggle-text">
+          <span class="toggle-label">내 닉네임</span>
+          <span class="hint" id="nickCurrentText">아직 정하지 않았어요</span>
+          <span class="hint cloud-status" id="cloudStatusText">아직 연결하지 않았어요.</span>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="nickEditBtn" aria-haspopup="dialog" aria-controls="nickOverlay">변경</button>
       </div>
 
       <p class="sec-title">AI 프로필</p>
@@ -2417,7 +2589,7 @@
             <input type="checkbox" id="feedbackIncludeInfo" checked>
             <span>환경 정보 함께 보내기</span>
           </label>
-          <p class="feedback-env-preview" id="feedbackEnvPreview">앱 버전 v15 · 내장 AI 모드 · 화면 크기</p>
+          <p class="feedback-env-preview" id="feedbackEnvPreview">앱 버전 v16 · 내장 AI 모드 · 화면 크기</p>
           <p class="hint">앱 버전, 현재 모드(내장/Gemini), 화면 크기만 포함돼요. 대화 내용과 API 키는 절대 포함되지 않아요.</p>
         </div>
 
@@ -2480,6 +2652,25 @@
         <button type="button" class="btn btn-soft" id="feedbackCloseFootBtn">닫기</button>
       </div>
     </section>
+  </div>
+
+  <!-- v16: 첫 방문 닉네임 모달 -->
+  <div class="overlay dialog-overlay nick-overlay" id="nickOverlay" hidden>
+    <div class="dialog nick-dialog" role="dialog" aria-modal="true" aria-labelledby="nickTitle" aria-describedby="nickNotice">
+      <div class="nick-mark" aria-hidden="true">마</div>
+      <h2 class="dialog-title" id="nickTitle">처음 오셨군요! 닉네임을 정해 주세요</h2>
+      <p class="nick-sub">본명은 적지 않으셔도 돼요.</p>
+      <div class="nick-notice" id="nickNotice">안전한 운영과 문의를 위해 대화 내용이 저장되며, 개발자가 확인하고 필요 시 [개발자] 이름으로 안내 메시지를 보낼 수 있어요.</div>
+      <div class="field">
+        <label class="label" for="nickInput">닉네임 (1~20자)</label>
+        <input class="input nick-input" id="nickInput" type="text" maxlength="20" placeholder="예: 마이 AI 팬" autocomplete="off" enterkeyhint="done" aria-describedby="nickError">
+        <p class="feedback-error" id="nickError" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions nick-actions">
+        <button type="button" class="btn btn-soft nick-cancel" id="nickCancelBtn" hidden>취소</button>
+        <button type="button" class="btn btn-primary" id="nickStartBtn">시작하기</button>
+      </div>
+    </div>
   </div>
 
   <!-- 확인 다이얼로그 -->
@@ -2687,6 +2878,17 @@
       var inquirySendGithub = document.getElementById('inquirySendGithub');
       var inquiryCopyBtn = document.getElementById('inquiryCopyBtn');
       var inquiryConsentHint = document.getElementById('inquiryConsentHint');
+      /* v16: Firebase · nickname · developer notice · blocked banner */
+      var nickOverlay = document.getElementById('nickOverlay');
+      var nickInput = document.getElementById('nickInput');
+      var nickError = document.getElementById('nickError');
+      var nickStartBtn = document.getElementById('nickStartBtn');
+      var nickCancelBtn = document.getElementById('nickCancelBtn');
+      var nickCurrentText = document.getElementById('nickCurrentText');
+      var nickEditBtn = document.getElementById('nickEditBtn');
+      var blockedBanner = document.getElementById('blockedBanner');
+      var blockedReasonEl = document.getElementById('blockedReason');
+      var cloudStatusText = document.getElementById('cloudStatusText');
 
       var overlays = [settingsOverlay, sessionsOverlay, bookmarksOverlay, feedbackOverlay, confirmOverlay];
 
@@ -2980,7 +3182,7 @@
               for (var j = 0; j < s.messages.length && msgs.length < MAX_MESSAGES; j++) {
                 var m = s.messages[j];
                 if (!m || typeof m !== 'object') continue;
-                if (m.role !== 'user' && m.role !== 'model' && m.role !== 'error') continue;
+                if (m.role !== 'user' && m.role !== 'model' && m.role !== 'error' && m.role !== 'developer') continue;
                 if (typeof m.text !== 'string') continue;
                 var chips = [];
                 if (Object.prototype.toString.call(m.chips) === '[object Array]') {
@@ -8599,7 +8801,7 @@
       }
 
       /* ---------- PWA: offline app (service worker + install) ---------- */
-      var SW_CACHE_VERSION = 'my-ai-v15';
+      var SW_CACHE_VERSION = 'my-ai-v16';
       var deferredInstallPrompt = null;
       var swState = 'unknown';
 
@@ -14136,7 +14338,7 @@
         var ql = lq.length;
         for (var i = 0; i < s.messages.length; i++) {
           var m = s.messages[i];
-          if (!m || (m.role !== 'user' && m.role !== 'model')) continue;
+          if (!m || (m.role !== 'user' && m.role !== 'model' && m.role !== 'developer')) continue;
           var low = String(m.text || '').toLowerCase();
           var from = 0;
           var n = 0;
@@ -14734,6 +14936,13 @@
               '</div>' +
               (i === lastModelIdx ? timerCardHtml() : '') +
               (i === lastIdx ? followChipsHtml(m) : '') + '</div>';
+          } else if (m.role === 'developer') {
+            var dvh = escapeHtml(m.text);
+            if (hlQuery) dvh = highlightSearchHtml(dvh, hlQuery, (activeMatch && activeMatch.mi === i) ? activeMatch.n : -1);
+            html += '<div class="msg dev" id="msg-' + i + '">' +
+              '<div class="dev-head"><span class="dev-badge">개발자</span><span class="dev-head-note">개발자 직접 안내 · AI 답변이 아니에요</span></div>' +
+              '<div class="bubble dev-bubble">' + dvh + '</div>' +
+              '</div>';
           } else if (m.role === 'error') {
             html += '<div class="msg model" id="msg-' + i + '"><div class="bubble error">' +
               '<div class="err-title">답변을 받지 못했어요</div>' +
@@ -14785,9 +14994,12 @@
       }
 
       function updateSendState() {
+        var blocked = !!(cloud && cloud.blocked);
         var hasText = inputEl.value.trim().length > 0;
-        sendBtn.disabled = pending || !hasText;
+        sendBtn.disabled = blocked || pending || !hasText;
+        inputEl.disabled = blocked;
         inputEl.setAttribute('aria-busy', pending ? 'true' : 'false');
+        inputEl.placeholder = blocked ? '운영자 정책으로 이용이 제한된 계정이에요' : '무엇이든 물어보세요';
       }
 
       function renderSessions() {
@@ -14885,7 +15097,7 @@
       }
 
       /* ---------- v15: 개발자에게 의견 보내기 ---------- */
-      var APP_VERSION = 'v15';
+      var APP_VERSION = 'v16';
       var FEEDBACK_ISSUES_URL = 'https://github.com/kimjip16/my-ai/issues/new';
       var FEEDBACK_MAX_LEN = 1500;
       var FEEDBACK_NICK_MAX = 20;
@@ -15407,6 +15619,8 @@
         }
         showOverlay(settingsOverlay);
         updateOfflineStatus();
+        updateNickUi();
+        updateCloudStatusUi();
         if (focusKey) {
           setTimeout(function () {
             try {
@@ -15447,6 +15661,439 @@
         }
         cfg.apiKey = key;
         return { ok: true };
+      }
+
+      /* ---------- v16: Firebase 연결 · 닉네임 · 개발자 안내 · 차단 상태 ---------- */
+      var FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyD5wH9wwLuS0oTkzqe366-tTJJPlIWAKx0',
+        authDomain: 'my-ai-app-1ab45.firebaseapp.com',
+        projectId: 'my-ai-app-1ab45',
+        storageBucket: 'my-ai-app-1ab45.firebasestorage.app',
+        messagingSenderId: '1052327112597',
+        appId: '1:1052327112597:web:bef567bd172f6a6e3c509c'
+      };
+      var FIREBASE_SDK_BASE = 'https://www.gstatic.com/firebasejs/10.14.1/';
+      var FIREBASE_SDKS = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
+      var NICK_KEY = 'myai_nickname_v1';
+      var NICK_MAX = 20;
+      var UID_FALLBACK_KEY = 'myai_uid_fallback_v1';
+      var DEV_SEEN_KEY = 'myai_devmsg_seen_v1';
+      var DEV_SEEN_LIMIT = 200;
+      var CLOUD_MSG_MAX = 4000;
+      var cloud = {
+        uid: '',
+        authUid: '',
+        status: 'idle',
+        db: null,
+        userRef: null,
+        unsubUser: null,
+        unsubMsgs: null,
+        blocked: false,
+        blockedReason: '',
+        msgCount: 0,
+        outbox: [],
+        flushing: false,
+        seen: [],
+        seenLoaded: false
+      };
+      var nickEditMode = false;
+
+      function cleanNick(v) {
+        var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+        if (s.length > NICK_MAX) s = s.slice(0, NICK_MAX);
+        return s;
+      }
+
+      function getNickname() {
+        try {
+          return cleanNick(window.localStorage.getItem(NICK_KEY) || '');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveNickname(nick) {
+        var n = cleanNick(nick);
+        if (!n) return '';
+        try {
+          window.localStorage.setItem(NICK_KEY, n);
+        } catch (e) { /* storage blocked: keep working */ }
+        return n;
+      }
+
+      function updateNickUi() {
+        var nick = getNickname();
+        if (nickCurrentText) nickCurrentText.textContent = nick ? ('현재 닉네임: ' + nick) : '아직 정하지 않았어요';
+      }
+
+      function showNickModal(edit) {
+        nickEditMode = !!edit;
+        if (!nickOverlay) return;
+        nickError.hidden = true;
+        nickError.textContent = '';
+        nickInput.value = edit ? getNickname() : '';
+        if (nickCancelBtn) nickCancelBtn.hidden = !edit;
+        if (nickStartBtn) nickStartBtn.textContent = edit ? '저장하기' : '시작하기';
+        nickOverlay.hidden = false;
+        try { nickInput.focus(); } catch (e) { /* ignore */ }
+      }
+
+      function closeNickModal() {
+        if (!nickEditMode) return;
+        if (nickOverlay) nickOverlay.hidden = true;
+        nickEditMode = false;
+      }
+
+      function setNickError(msg) {
+        if (!nickError) return;
+        nickError.textContent = msg || '';
+        nickError.hidden = !msg;
+      }
+
+      function submitNickname() {
+        var nick = cleanNick(nickInput ? nickInput.value : '');
+        if (!nick) {
+          setNickError('닉네임을 1~20자로 입력해 주세요.');
+          return;
+        }
+        var wasEdit = nickEditMode;
+        var saved = saveNickname(nick);
+        if (nickOverlay) nickOverlay.hidden = true;
+        nickEditMode = false;
+        setNickError('');
+        updateNickUi();
+        cloudOnNickname(saved);
+        toast(wasEdit ? ('닉네임을 ‘' + saved + '’(으)로 바꿨어요.') : ('환영해요, ' + saved + '님!'));
+      }
+
+      function setCloudStatus(status) {
+        cloud.status = status;
+        updateCloudStatusUi();
+      }
+
+      function updateCloudStatusUi() {
+        if (!cloudStatusText) return;
+        if (cloud.status === 'online') {
+          cloudStatusText.textContent = '연결됨 · 닉네임과 대화가 저장되고 개발자 안내를 받을 수 있어요.';
+        } else if (cloud.status === 'connecting') {
+          cloudStatusText.textContent = '연결 중… 잠시만 기다려 주세요.';
+        } else if (cloud.status === 'offline') {
+          cloudStatusText.textContent = '오프라인 · 이 기기에만 저장돼요. 내장 AI와 대화는 그대로 동작해요.';
+        } else {
+          cloudStatusText.textContent = '아직 연결하지 않았어요.';
+        }
+      }
+
+      function firebaseSdkPresent() {
+        try {
+          return !!(window.firebase && typeof window.firebase.initializeApp === 'function' &&
+            typeof window.firebase.auth === 'function' && typeof window.firebase.firestore === 'function');
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadFirebaseSdk() {
+        if (firebaseSdkPresent()) return Promise.resolve();
+        return new Promise(function (resolve, reject) {
+          var host = null;
+          try { host = document.head || document.body; } catch (e) { host = null; }
+          if (!host || typeof host.appendChild !== 'function' || typeof document.createElement !== 'function') {
+            reject(new Error('no-dom'));
+            return;
+          }
+          var idx = 0;
+          var done = false;
+          var timer = setTimeout(function () {
+            if (!done) { done = true; reject(new Error('sdk-timeout')); }
+          }, 9000);
+          function finish(err) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            if (err) reject(err); else resolve();
+          }
+          function next() {
+            if (idx >= FIREBASE_SDKS.length) { finish(null); return; }
+            var sc = document.createElement('script');
+            sc.src = FIREBASE_SDK_BASE + FIREBASE_SDKS[idx++];
+            sc.async = true;
+            sc.onload = function () { next(); };
+            sc.onerror = function () { finish(new Error('sdk-load-failed')); };
+            try { host.appendChild(sc); } catch (e) { finish(new Error('sdk-append-failed')); }
+          }
+          next();
+        });
+      }
+
+      function localFallbackUid() {
+        var stored = '';
+        try { stored = window.localStorage.getItem(UID_FALLBACK_KEY) || ''; } catch (e) { stored = ''; }
+        if (!stored || stored.indexOf('local_') !== 0) {
+          stored = 'local_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          try { window.localStorage.setItem(UID_FALLBACK_KEY, stored); } catch (e2) { /* ignore */ }
+        }
+        return stored;
+      }
+
+      function initCloud() {
+        if (cloud.status === 'connecting' || cloud.status === 'online') return;
+        try {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            cloud.uid = localFallbackUid();
+            setCloudStatus('offline');
+            return;
+          }
+        } catch (e) { /* ignore */ }
+        setCloudStatus('connecting');
+        loadFirebaseSdk().then(function () {
+          if (!firebaseSdkPresent()) throw new Error('sdk-missing');
+          try {
+            if (!window.firebase.apps || !window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
+          } catch (e2) { /* already initialized */ }
+          var auth = window.firebase.auth();
+          return auth.signInAnonymously();
+        }).then(function (cred) {
+          var user = cred && cred.user ? cred.user : null;
+          if (!user) {
+            try { user = window.firebase.auth().currentUser; } catch (e3) { user = null; }
+          }
+          var authUid = user && user.uid ? String(user.uid) : '';
+          if (!authUid) throw new Error('no-uid');
+          cloud.authUid = authUid;
+          cloud.uid = authUid;
+          cloud.db = window.firebase.firestore();
+          cloud.userRef = cloud.db.collection('users').doc(cloud.uid);
+          setCloudStatus('online');
+          cloudEnsureUser();
+          cloudAttachListeners();
+          cloudFlushOutbox();
+        }).catch(function () {
+          cloud.db = null;
+          cloud.userRef = null;
+          cloud.uid = localFallbackUid();
+          setCloudStatus('offline');
+        });
+      }
+
+      function cloudUserBase(nick) {
+        var nowIso = new Date().toISOString();
+        return {
+          uid: cloud.uid,
+          nickname: nick,
+          joinedAt: nowIso,
+          lastActiveAt: nowIso,
+          blocked: false,
+          blockedReason: '',
+          messageCount: 0,
+          appVersion: APP_VERSION
+        };
+      }
+
+      function cloudEnsureUser() {
+        if (!cloud.db || !cloud.userRef || !cloud.uid) return;
+        var ref = cloud.userRef;
+        var nowIso = new Date().toISOString();
+        var nick = getNickname();
+        try {
+          ref.get().then(function (snap) {
+            var exists = !!(snap && snap.exists);
+            if (!exists) {
+              if (!nick) return;
+              return ref.set(cloudUserBase(nick));
+            }
+            var patch = { uid: cloud.uid, lastActiveAt: nowIso, appVersion: APP_VERSION };
+            if (nick) patch.nickname = nick;
+            return ref.set(patch, { merge: true });
+          }).catch(function () { /* keep local */ });
+        } catch (e) { /* ignore */ }
+      }
+
+      function cloudOnNickname(nick) {
+        var n = cleanNick(nick);
+        if (!n || !cloud.db || !cloud.userRef || cloud.status !== 'online') return;
+        var ref = cloud.userRef;
+        var nowIso = new Date().toISOString();
+        try {
+          ref.get().then(function (snap) {
+            var p;
+            if (snap && snap.exists) {
+              p = ref.set({ nickname: n, lastActiveAt: nowIso, appVersion: APP_VERSION }, { merge: true });
+            } else {
+              p = ref.set(cloudUserBase(n));
+            }
+            if (p && typeof p.then === 'function') {
+              p.then(function () { cloudFlushOutbox(); }, function () { /* keep local */ });
+            }
+            return p;
+          }).catch(function () { /* ignore */ });
+        } catch (e) { /* ignore */ }
+      }
+
+      function cloudAttachListeners() {
+        if (!cloud.userRef) return;
+        try {
+          cloud.unsubUser = cloud.userRef.onSnapshot(function (snap) {
+            var d = {};
+            try { d = (snap && typeof snap.data === 'function') ? (snap.data() || {}) : {}; } catch (e) { d = {}; }
+            applyBlockedState(d.blocked === true, typeof d.blockedReason === 'string' ? d.blockedReason.slice(0, 200) : '');
+            if (typeof d.messageCount === 'number' && isFinite(d.messageCount)) cloud.msgCount = d.messageCount;
+            if (typeof d.nickname === 'string' && !getNickname()) {
+              var n = cleanNick(d.nickname);
+              if (n) {
+                try { window.localStorage.setItem(NICK_KEY, n); } catch (e2) { /* ignore */ }
+                updateNickUi();
+              }
+            }
+          }, function () { /* listener error: keep working locally */ });
+        } catch (e3) { /* ignore */ }
+        try {
+          var msgs = cloud.userRef.collection('messages');
+          if (msgs && typeof msgs.orderBy === 'function') {
+            cloud.unsubMsgs = msgs.orderBy('createdAt', 'asc').onSnapshot(function (qs) {
+              var changes = [];
+              try { changes = (qs && typeof qs.docChanges === 'function') ? qs.docChanges() : []; } catch (e4) { changes = []; }
+              for (var i = 0; i < changes.length; i++) {
+                var ch = changes[i];
+                if (!ch || ch.type !== 'added' || !ch.doc) continue;
+                var data = null;
+                try { data = typeof ch.doc.data === 'function' ? ch.doc.data() : null; } catch (e5) { data = null; }
+                handleDeveloperDoc(ch.doc.id, data);
+              }
+            }, function () { /* ignore */ });
+          }
+        } catch (e6) { /* ignore */ }
+      }
+
+      function devSeenLoad() {
+        if (cloud.seenLoaded) return;
+        cloud.seenLoaded = true;
+        try {
+          var raw = window.localStorage.getItem(DEV_SEEN_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          if (Object.prototype.toString.call(arr) === '[object Array]') {
+            for (var i = 0; i < arr.length && cloud.seen.length < DEV_SEEN_LIMIT; i++) {
+              if (typeof arr[i] === 'string' && arr[i]) cloud.seen.push(arr[i]);
+            }
+          }
+        } catch (e) { cloud.seen = []; }
+      }
+
+      function devSeenHas(id) {
+        devSeenLoad();
+        return cloud.seen.indexOf(id) >= 0;
+      }
+
+      function devSeenAdd(id) {
+        devSeenLoad();
+        if (cloud.seen.indexOf(id) >= 0) return;
+        cloud.seen.push(id);
+        while (cloud.seen.length > DEV_SEEN_LIMIT) cloud.seen.shift();
+        try { window.localStorage.setItem(DEV_SEEN_KEY, JSON.stringify(cloud.seen)); } catch (e) { /* ignore */ }
+      }
+
+      function handleDeveloperDoc(id, data) {
+        if (!id || !data || typeof data !== 'object') return;
+        if (data.sender !== 'developer') return;
+        if (devSeenHas(String(id))) return;
+        devSeenAdd(String(id));
+        var text = typeof data.text === 'string' ? data.text.slice(0, CLOUD_MSG_MAX) : '';
+        if (!text.trim()) return;
+        appendDeveloperMessage(text);
+      }
+
+      function appendDeveloperMessage(text) {
+        var s = currentSession();
+        s.messages.push({ role: 'developer', text: String(text).slice(0, CLOUD_MSG_MAX), detail: '', at: Date.now() });
+        s.updatedAt = Date.now();
+        trimMessages(s);
+        if (s.id === chats.currentId) {
+          syncSearchMatches();
+          saveChats();
+          renderMessages();
+        } else {
+          saveChats();
+        }
+        toast('개발자 안내 메시지가 도착했어요.');
+      }
+
+      function applyBlockedState(blocked, reason) {
+        cloud.blocked = blocked === true;
+        cloud.blockedReason = cloud.blocked ? String(reason || '').slice(0, 200) : '';
+        if (blockedBanner) {
+          blockedBanner.hidden = !cloud.blocked;
+          if (blockedReasonEl) {
+            blockedReasonEl.textContent = cloud.blockedReason ? ('사유: ' + cloud.blockedReason) : '';
+            blockedReasonEl.hidden = !cloud.blockedReason;
+          }
+        }
+        updateSendState();
+      }
+
+      function cloudQueueMessage(sender, text, mode) {
+        if (sender !== 'user' && sender !== 'ai' && sender !== 'developer') return;
+        var body = String(text == null ? '' : text).slice(0, CLOUD_MSG_MAX);
+        if (!body.trim()) return;
+        if (mode !== 'local' && mode !== 'gemini' && mode !== 'dev') mode = 'local';
+        cloud.outbox.push({ sender: sender, text: body, mode: mode, createdAt: new Date().toISOString() });
+        while (cloud.outbox.length > 60) cloud.outbox.shift();
+        cloudFlushOutbox();
+      }
+
+      function cloudFlushOutbox() {
+        if (cloud.status !== 'online' || !cloud.db || !cloud.userRef || !cloud.uid) return;
+        if (cloud.flushing || !cloud.outbox.length) return;
+        if (!getNickname()) return;
+        var entry = cloud.outbox.shift();
+        cloud.flushing = true;
+        var col;
+        try {
+          col = cloud.userRef.collection('messages');
+        } catch (e) {
+          cloud.flushing = false;
+          return;
+        }
+        try {
+          col.add({
+            sender: entry.sender,
+            text: entry.text,
+            mode: entry.mode,
+            createdAt: entry.createdAt
+          }).then(function () {
+            cloud.flushing = false;
+            cloudTouchUser();
+            cloudFlushOutbox();
+          }, function () {
+            cloud.flushing = false;
+          });
+        } catch (e2) {
+          cloud.flushing = false;
+        }
+      }
+
+      function cloudTouchUser() {
+        if (!cloud.db || !cloud.userRef) return;
+        var patch = { lastActiveAt: new Date().toISOString(), appVersion: APP_VERSION };
+        cloud.msgCount = (cloud.msgCount || 0) + 1;
+        patch.messageCount = cloud.msgCount;
+        try {
+          var fv = window.firebase && window.firebase.firestore ? window.firebase.firestore.FieldValue : null;
+          if (fv && typeof fv.increment === 'function') patch.messageCount = fv.increment(1);
+        } catch (e) { /* fall through with numeric count */ }
+        try {
+          var p = cloud.userRef.set(patch, { merge: true });
+          if (p && typeof p.catch === 'function') p.catch(function () { /* keep local */ });
+        } catch (e2) { /* ignore */ }
+      }
+
+      function bindCloudEvents() {
+        try {
+          if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('online', function () {
+              if (cloud.status === 'offline' || cloud.status === 'idle') initCloud();
+            });
+          }
+        } catch (e) { /* ignore */ }
       }
 
       /* ---------- Chat actions ---------- */
@@ -15506,6 +16153,7 @@
             var result = extractText(r.json);
             if (result.text) {
               session.messages.push({ role: 'model', text: result.text, detail: '', at: Date.now(), chips: buildFollowChips('', '', 'gemini') });
+              cloudQueueMessage('ai', result.text, 'gemini');
             } else {
               session.messages.push({ role: 'error', text: result.emptyMessage || '답변이 비어 있어요. 다시 시도해 주세요.', detail: result.detail || '', at: Date.now() });
             }
@@ -15560,6 +16208,7 @@
           var chipsOut = lastBuiltinChips.slice(0);
           lastBuiltinChips = [];
           session.messages.push({ role: 'model', text: replyText, detail: '', at: Date.now(), chips: chipsOut });
+          cloudQueueMessage('ai', replyText, 'local');
           session.updatedAt = Date.now();
           trimMessages(session);
           if (session.id === chats.currentId) syncSearchMatches();
@@ -15617,10 +16266,15 @@
           toast('답변을 쓰는 중이에요. 잠시만 기다려 주세요.');
           return;
         }
+        if (cloud && cloud.blocked) {
+          toast('이 계정은 운영자 정책에 따라 이용이 제한되었어요.');
+          return;
+        }
         if (text.length > 8000) text = text.slice(0, 8000);
         var s = currentSession();
         if (!s.messages.length) s.title = makeTitle(text);
         s.messages.push({ role: 'user', text: text, detail: '', at: Date.now() });
+        cloudQueueMessage('user', text, effectiveMode() === 'gemini' ? 'gemini' : 'local');
         s.updatedAt = Date.now();
         syncSearchMatches();
         inputEl.value = '';
@@ -15632,6 +16286,10 @@
       }
 
       function handleSend() {
+        if (cloud && cloud.blocked) {
+          toast('이 계정은 운영자 정책에 따라 이용이 제한되었어요.');
+          return;
+        }
         if (pending) return;
         var text = inputEl.value.trim();
         if (!text) return;
@@ -15933,6 +16591,34 @@
         }
         if (inquiryCopyBtn) {
           inquiryCopyBtn.addEventListener('click', copyInquiry);
+        }
+
+        /* v16: 닉네임 모달 · Firebase 실시간 연결 */
+        if (nickStartBtn) {
+          nickStartBtn.addEventListener('click', submitNickname);
+        }
+        if (nickInput) {
+          nickInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+              e.preventDefault();
+              submitNickname();
+            }
+          });
+          nickInput.addEventListener('input', function () { setNickError(''); });
+        }
+        if (nickCancelBtn) {
+          nickCancelBtn.addEventListener('click', closeNickModal);
+        }
+        if (nickEditBtn) {
+          nickEditBtn.addEventListener('click', function () {
+            closeOverlay(settingsOverlay);
+            showNickModal(true);
+          });
+        }
+        if (nickOverlay) {
+          nickOverlay.addEventListener('click', function (e) {
+            if (e.target === nickOverlay && nickEditMode) closeNickModal();
+          });
         }
 
         /* chat toolbar */
@@ -16264,6 +16950,10 @@
         }
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
+            if (nickOverlay && !nickOverlay.hidden && nickEditMode) {
+              closeNickModal();
+              return;
+            }
             var closedOverlay = false;
             for (var j = overlays.length - 1; j >= 0; j--) {
               if (!overlays[j].hidden) {
@@ -16312,6 +17002,12 @@
         updateChrome();
         renderMessages();
         autoResize();
+        updateNickUi();
+        updateCloudStatusUi();
+        applyBlockedState(false, '');
+        if (!getNickname()) showNickModal(false);
+        initCloud();
+        bindCloudEvents();
         setupPwa();
         setupViewport();
         resumeTimerOnLoad();
