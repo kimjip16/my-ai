@@ -157,6 +157,7 @@
     .mode-bar {
       display: flex;
       align-items: center;
+      gap: 8px;
       padding: 0 18px 8px;
       flex: 0 0 auto;
     }
@@ -165,6 +166,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+      flex: 0 1 auto;
       max-width: 100%;
       height: 28px;
       padding: 0 11px;
@@ -1776,6 +1779,258 @@
       margin-top: 10px;
     }
 
+    /* ---------- v15: 개발자에게 의견 보내기 ---------- */
+    .feedback-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      min-height: 44px;
+      margin-left: auto;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .feedback-btn:hover {
+      background: var(--soft);
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    .feedback-btn:active {
+      background: var(--accent-soft);
+    }
+
+    .feedback-btn svg {
+      flex: 0 0 auto;
+    }
+
+    .feedback-entry-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .feedback-entry-btn svg {
+      flex: 0 0 auto;
+    }
+
+    .feedback-sheet .sheet-head .icon-btn {
+      width: 44px;
+      height: 44px;
+    }
+
+    .feedback-sheet .chips {
+      margin-top: 8px;
+    }
+
+    .feedback-body-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .feedback-error {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--danger);
+      line-height: 1.4;
+    }
+
+    .feedback-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .feedback-count.over {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .feedback-env {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--soft);
+    }
+
+    .feedback-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .feedback-check input {
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--accent);
+    }
+
+    .feedback-env-preview {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+
+    .feedback-env-preview.is-off {
+      color: var(--text-muted);
+    }
+
+    .feedback-trunc {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border: 1px solid var(--danger-border);
+      border-radius: 12px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .feedback-status {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--soft);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .feedback-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .feedback-actions .btn {
+      width: 100%;
+    }
+
+    .feedback-note {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .feedback-recent {
+      margin-top: 18px;
+    }
+
+    .feedback-recent-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .feedback-recent-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-recent-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--soft);
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .feedback-recent-summary {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feedback-recent-meta {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .feedback-tabs {
+      display: flex;
+      gap: 4px;
+      margin-top: 14px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-sub);
+    }
+
+    .feedback-tab {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .feedback-tab:hover {
+      color: var(--text);
+    }
+
+    .feedback-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .feedback-panel {
+      margin-top: 4px;
+    }
+
+    .feedback-consent {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--soft);
+    }
+
     /* Desktop */
     @media (min-width: 640px) {
       .topbar {
@@ -1853,6 +2108,13 @@
       }
     }
 
+    @media (max-width: 420px) {
+      .feedback-btn {
+        padding: 0 11px;
+        font-size: 12.5px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important;
@@ -1910,6 +2172,10 @@
       <button type="button" class="mode-badge" id="modeBadge" title="응답 모드 설정 열기">
         <span class="mode-dot" aria-hidden="true"></span>
         <span class="mode-badge-text" id="modeBadgeText">내장 AI 모드</span>
+      </button>
+      <button type="button" class="feedback-btn" id="feedbackBtn" aria-haspopup="dialog" aria-controls="feedbackOverlay" aria-label="개발자에게 의견 보내기" title="개발자에게 의견 보내기">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5a8.5 8.5 0 1 1 17 0z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>
+        <span>의견 보내기</span>
       </button>
     </div>
 
@@ -2061,6 +2327,13 @@
         </div>
       </div>
 
+      <p class="sec-title">도움말 · 의견</p>
+      <button type="button" class="btn btn-soft feedback-entry-btn" id="feedbackFromSettingsBtn" aria-haspopup="dialog" aria-controls="feedbackOverlay">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5a8.5 8.5 0 1 1 17 0z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>
+        <span>개발자에게 의견 보내기</span>
+      </button>
+      <p class="hint">버그 제보, 기능 제안, 개선 의견을 편하게 남겨 주세요. GitHub 계정이 있으면 이슈로 바로 등록되고, 없으면 복사해서 카톡·메시지로 보낼 수 있어요.</p>
+
       <div class="sheet-foot">
         <button type="button" class="btn btn-soft" data-close="1">취소</button>
         <button type="button" class="btn btn-primary" id="saveSettingsBtn">저장하기</button>
@@ -2100,6 +2373,111 @@
       <div class="sheet-foot">
         <button type="button" class="btn btn-danger-text" id="clearBookmarksBtn">북마크 전체 삭제</button>
         <button type="button" class="btn btn-soft" data-close="1">닫기</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- v15: 개발자에게 의견 보내기 시트 (의견 보내기 / 개발자 문의방) -->
+  <div class="overlay sheet-overlay" id="feedbackOverlay" hidden>
+    <section class="sheet feedback-sheet" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" aria-describedby="feedbackIntro">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="feedbackTitle">개발자에게 의견 보내기</h2>
+        <button type="button" class="icon-btn" id="feedbackCloseBtn" aria-label="의견 보내기 닫기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="hint" id="feedbackIntro">버그 제보·기능 제안·개선 의견은 ‘의견 보내기’에서, 개발자에게 직접 물어볼 일은 ‘개발자 문의방’에서 남겨 주세요. 둘 다 GitHub 이슈로 열려요.</p>
+
+      <div class="feedback-tabs" id="feedbackTabs" role="tablist" aria-label="의견 보내기 방식">
+        <button type="button" class="feedback-tab active" id="feedbackTabOpinion" role="tab" aria-selected="true" aria-controls="feedbackPanelOpinion" data-ftab="opinion">의견 보내기</button>
+        <button type="button" class="feedback-tab" id="feedbackTabInquiry" role="tab" aria-selected="false" aria-controls="feedbackPanelInquiry" data-ftab="inquiry" tabindex="-1">개발자 문의방</button>
+      </div>
+
+      <div class="feedback-panel" id="feedbackPanelOpinion" role="tabpanel" aria-labelledby="feedbackTabOpinion">
+        <p class="sec-title">의견 유형</p>
+        <div class="chips" id="feedbackTypeChips" role="group" aria-label="의견 유형 선택"></div>
+
+        <div class="field">
+          <label class="label" for="feedbackNick">닉네임 (선택)</label>
+          <input class="input" id="feedbackNick" type="text" maxlength="20" placeholder="예: 마이 AI 팬 (비워도 돼요)" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label class="label" for="feedbackBody">의견 내용 (필수)</label>
+          <textarea class="textarea" id="feedbackBody" rows="5" maxlength="1500" placeholder="어떤 점이 불편했는지, 이랬으면 좋겠다는 점을 적어 주세요." aria-describedby="feedbackError feedbackCount"></textarea>
+          <div class="feedback-body-meta">
+            <span class="feedback-error" id="feedbackError" role="alert" hidden></span>
+            <span class="feedback-count" id="feedbackCount" aria-live="polite">0 / 1,500자</span>
+          </div>
+        </div>
+
+        <div class="feedback-env">
+          <label class="feedback-check" for="feedbackIncludeInfo">
+            <input type="checkbox" id="feedbackIncludeInfo" checked>
+            <span>환경 정보 함께 보내기</span>
+          </label>
+          <p class="feedback-env-preview" id="feedbackEnvPreview">앱 버전 v15 · 내장 AI 모드 · 화면 크기</p>
+          <p class="hint">앱 버전, 현재 모드(내장/Gemini), 화면 크기만 포함돼요. 대화 내용과 API 키는 절대 포함되지 않아요.</p>
+        </div>
+
+        <p class="feedback-trunc" id="feedbackTruncNote" role="status" hidden></p>
+        <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-primary" id="feedbackSendGithub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span>GitHub으로 의견 보내기</span>
+          </button>
+          <button type="button" class="btn btn-soft" id="feedbackCopyBtn">의견 내용 복사하기</button>
+        </div>
+        <p class="feedback-note">GitHub 계정이 있으면 바로 등록되며, 공개 이슈로 남습니다. 개인정보는 적지 마세요. GitHub 계정이 없다면 ‘의견 내용 복사하기’로 복사해 카톡·메시지 등으로 보내 주세요.</p>
+      </div>
+
+      <div class="feedback-panel" id="feedbackPanelInquiry" role="tabpanel" aria-labelledby="feedbackTabInquiry" hidden>
+        <div class="feedback-consent">
+          <label class="feedback-check" for="inquiryConsent">
+            <input type="checkbox" id="inquiryConsent">
+            <span>이 문의방의 메시지는 AI가 아닌 개발자가 직접 보고 답변합니다. 대화 내용이 공개 GitHub 이슈 스레드로 열리므로 개인정보는 적지 마세요.</span>
+          </label>
+        </div>
+        <p class="hint">이 사이트는 서버 없이 도는 정적 사이트라 실시간 채팅은 아니에요. GitHub 이슈 스레드에 남기면 개발자가 확인하는 대로 비동기로 답변해요.</p>
+
+        <div class="field">
+          <label class="label" for="inquiryNick">닉네임 (선택)</label>
+          <input class="input" id="inquiryNick" type="text" maxlength="20" placeholder="예: 마이 AI 사용자 (비워도 돼요)" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label class="label" for="inquiryBody">문의 내용 (필수)</label>
+          <textarea class="textarea" id="inquiryBody" rows="5" maxlength="1500" placeholder="개발자에게 직접 물어보고 싶은 내용을 적어 주세요." aria-describedby="inquiryError inquiryCount"></textarea>
+          <div class="feedback-body-meta">
+            <span class="feedback-error" id="inquiryError" role="alert" hidden></span>
+            <span class="feedback-count" id="inquiryCount" aria-live="polite">0 / 1,500자</span>
+          </div>
+        </div>
+
+        <p class="feedback-trunc" id="inquiryTruncNote" role="status" hidden></p>
+        <p class="feedback-status" id="inquiryStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-primary" id="inquirySendGithub" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span>개발자 문의방 열기 (GitHub)</span>
+          </button>
+          <button type="button" class="btn btn-soft" id="inquiryCopyBtn">내용 복사하기</button>
+        </div>
+        <p class="feedback-note">GitHub 계정이 있으면 바로 문의방 스레드가 열리며, 공개 이슈로 남습니다. 개인정보는 적지 마세요. GitHub 계정이 없으면 ‘내용 복사하기’로 복사해 카톡·메시지 등으로 보내 주세요.</p>
+        <p class="hint" id="inquiryConsentHint">위 안내에 동의하면 ‘개발자 문의방 열기 (GitHub)’ 버튼이 활성화돼요.</p>
+      </div>
+
+      <div class="feedback-recent" id="feedbackRecent" hidden>
+        <p class="feedback-recent-title">최근 보낸 의견</p>
+        <ul class="feedback-recent-list" id="feedbackRecentList"></ul>
+      </div>
+
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-soft" id="feedbackCloseFootBtn">닫기</button>
       </div>
     </section>
   </div>
@@ -2275,8 +2653,42 @@
       var timerBannerText = document.getElementById('timerBannerText');
       var timerBannerClose = document.getElementById('timerBannerClose');
       var timerSoundToggle = document.getElementById('timerSoundToggle');
+      /* v15: 개발자에게 의견 보내기 */
+      var feedbackBtn = document.getElementById('feedbackBtn');
+      var feedbackFromSettingsBtn = document.getElementById('feedbackFromSettingsBtn');
+      var feedbackOverlay = document.getElementById('feedbackOverlay');
+      var feedbackCloseBtn = document.getElementById('feedbackCloseBtn');
+      var feedbackCloseFootBtn = document.getElementById('feedbackCloseFootBtn');
+      var feedbackTypeChips = document.getElementById('feedbackTypeChips');
+      var feedbackNick = document.getElementById('feedbackNick');
+      var feedbackBody = document.getElementById('feedbackBody');
+      var feedbackError = document.getElementById('feedbackError');
+      var feedbackCount = document.getElementById('feedbackCount');
+      var feedbackIncludeInfo = document.getElementById('feedbackIncludeInfo');
+      var feedbackEnvPreview = document.getElementById('feedbackEnvPreview');
+      var feedbackTruncNote = document.getElementById('feedbackTruncNote');
+      var feedbackStatus = document.getElementById('feedbackStatus');
+      var feedbackSendGithub = document.getElementById('feedbackSendGithub');
+      var feedbackCopyBtn = document.getElementById('feedbackCopyBtn');
+      var feedbackRecent = document.getElementById('feedbackRecent');
+      var feedbackRecentList = document.getElementById('feedbackRecentList');
+      var feedbackTabs = document.getElementById('feedbackTabs');
+      var feedbackTabOpinion = document.getElementById('feedbackTabOpinion');
+      var feedbackTabInquiry = document.getElementById('feedbackTabInquiry');
+      var feedbackPanelOpinion = document.getElementById('feedbackPanelOpinion');
+      var feedbackPanelInquiry = document.getElementById('feedbackPanelInquiry');
+      var inquiryConsent = document.getElementById('inquiryConsent');
+      var inquiryNick = document.getElementById('inquiryNick');
+      var inquiryBody = document.getElementById('inquiryBody');
+      var inquiryError = document.getElementById('inquiryError');
+      var inquiryCount = document.getElementById('inquiryCount');
+      var inquiryTruncNote = document.getElementById('inquiryTruncNote');
+      var inquiryStatus = document.getElementById('inquiryStatus');
+      var inquirySendGithub = document.getElementById('inquirySendGithub');
+      var inquiryCopyBtn = document.getElementById('inquiryCopyBtn');
+      var inquiryConsentHint = document.getElementById('inquiryConsentHint');
 
-      var overlays = [settingsOverlay, sessionsOverlay, bookmarksOverlay, confirmOverlay];
+      var overlays = [settingsOverlay, sessionsOverlay, bookmarksOverlay, feedbackOverlay, confirmOverlay];
 
       /* ---------- State ---------- */
       var cfg = null;
@@ -8187,7 +8599,7 @@
       }
 
       /* ---------- PWA: offline app (service worker + install) ---------- */
-      var SW_CACHE_VERSION = 'my-ai-v14';
+      var SW_CACHE_VERSION = 'my-ai-v15';
       var deferredInstallPrompt = null;
       var swState = 'unknown';
 
@@ -14472,6 +14884,491 @@
         return Promise.resolve(legacyCopy(value));
       }
 
+      /* ---------- v15: 개발자에게 의견 보내기 ---------- */
+      var APP_VERSION = 'v15';
+      var FEEDBACK_ISSUES_URL = 'https://github.com/kimjip16/my-ai/issues/new';
+      var FEEDBACK_MAX_LEN = 1500;
+      var FEEDBACK_NICK_MAX = 20;
+      var FEEDBACK_URL_LIMIT = 7000;
+      var FEEDBACK_RECENT_KEY = 'myai_feedback_v1';
+      var FEEDBACK_RECENT_LIMIT = 5;
+      var FEEDBACK_TYPES = [
+        { id: 'bug', label: '버그 제보' },
+        { id: 'feature', label: '기능 제안' },
+        { id: 'improve', label: '개선 의견' },
+        { id: 'other', label: '기타' }
+      ];
+      var feedbackType = 'bug';
+      var feedbackTab = 'opinion';
+
+      function feedbackTypeLabel(id) {
+        for (var i = 0; i < FEEDBACK_TYPES.length; i++) {
+          if (FEEDBACK_TYPES[i].id === id) return FEEDBACK_TYPES[i].label;
+        }
+        return FEEDBACK_TYPES[0].label;
+      }
+
+      function feedbackModeLabel() {
+        return effectiveMode() === 'gemini' ? 'Gemini' : '내장 AI';
+      }
+
+      function feedbackScreenLabel() {
+        var w = 0;
+        var h = 0;
+        try {
+          w = Math.round(Number(window.innerWidth) || 0);
+          h = Math.round(Number(window.innerHeight) || 0);
+        } catch (e) {
+          w = 0;
+          h = 0;
+        }
+        if (w <= 0 || h <= 0) return '알 수 없음';
+        return w + '×' + h;
+      }
+
+      function feedbackEnvLines() {
+        return [
+          '앱 버전: ' + APP_VERSION,
+          '응답 모드: ' + feedbackModeLabel(),
+          '화면 크기: ' + feedbackScreenLabel()
+        ];
+      }
+
+      function feedbackPreviewText() {
+        if (feedbackIncludeInfo && !feedbackIncludeInfo.checked) return '환경 정보를 보내지 않아요.';
+        return '앱 버전 ' + APP_VERSION + ' · ' + feedbackModeLabel() + ' 모드 · 화면 ' + feedbackScreenLabel();
+      }
+
+      function feedbackNumber(n) {
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+
+      function feedbackReadBody() {
+        var raw = feedbackBody ? String(feedbackBody.value || '') : '';
+        raw = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        if (raw.length > FEEDBACK_MAX_LEN) raw = raw.slice(0, FEEDBACK_MAX_LEN);
+        return raw;
+      }
+
+      function feedbackReadNick() {
+        if (!feedbackNick) return '';
+        return String(feedbackNick.value || '').replace(/\s+/g, ' ').trim().slice(0, FEEDBACK_NICK_MAX);
+      }
+
+      function feedbackSummary(body) {
+        var lines = String(body || '').split('\n');
+        var line = '';
+        for (var i = 0; i < lines.length; i++) {
+          var t = lines[i].replace(/\s+/g, ' ').trim();
+          if (t) { line = t; break; }
+        }
+        if (line.length > 40) line = line.slice(0, 39) + '…';
+        return line;
+      }
+
+      function feedbackIssueTitle(typeLabel, body) {
+        return '[의견][' + typeLabel + '] ' + feedbackSummary(body);
+      }
+
+      function feedbackIssueParts(typeLabel, nick, body, includeEnv) {
+        var head = '### 의견 유형\n' + typeLabel + '\n\n';
+        if (nick) head += '### 닉네임\n' + nick + '\n\n';
+        head += '### 의견 내용\n';
+        var tail = '\n\n';
+        if (includeEnv) {
+          var env = feedbackEnvLines();
+          tail += '### 환경 정보\n';
+          for (var i = 0; i < env.length; i++) tail += '- ' + env[i] + '\n';
+          tail += '\n';
+        }
+        tail += '---\n마이 AI ' + APP_VERSION + ' 의견 보내기에서 작성됨';
+        return { head: head, content: body, tail: tail };
+      }
+
+      function feedbackIssueBody(typeLabel, nick, body, includeEnv) {
+        var p = feedbackIssueParts(typeLabel, nick, body, includeEnv);
+        return p.head + p.content + p.tail;
+      }
+
+      /* URL 길이 제한에 맞춰 '의견 내용'만 잘라내고 머리말·환경 정보·꼬리말은 그대로 남긴다 */
+      function feedbackIssueUrl(title, parts) {
+        var head = (parts && typeof parts === 'object') ? String(parts.head || '') : '';
+        var content = (parts && typeof parts === 'object') ? String(parts.content || '') : String(parts == null ? '' : parts);
+        var tail = (parts && typeof parts === 'object') ? String(parts.tail || '') : '';
+        var base = FEEDBACK_ISSUES_URL + '?title=' + encodeURIComponent(title) + '&body=';
+        var full = base + encodeURIComponent(head + content + tail);
+        if (full.length <= FEEDBACK_URL_LIMIT) return { url: full, truncated: false };
+        var note = '\n\n…(글자가 많아 GitHub 이슈 본문에서는 여기서 잘렸어요. 전체 내용은 ‘의견 내용 복사하기’로 복사해 함께 보내 주세요.)';
+        var lo = 0;
+        var hi = content.length;
+        while (lo < hi) {
+          var mid = Math.ceil((lo + hi) / 2);
+          var t = content.slice(0, mid);
+          if (/[\uD800-\uDBFF]$/.test(t)) t = t.slice(0, -1);
+          if ((base + encodeURIComponent(head + t + note + tail)).length <= FEEDBACK_URL_LIMIT) lo = mid;
+          else hi = mid - 1;
+        }
+        var cut = content.slice(0, lo);
+        if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
+        cut = cut.replace(/\s+$/, '');
+        return { url: base + encodeURIComponent(head + cut + note + tail), truncated: true };
+      }
+
+      function feedbackCopyText(typeLabel, nick, body, includeEnv) {
+        var out = '[마이 AI 의견] [' + typeLabel + ']\n';
+        if (nick) out += '닉네임: ' + nick + '\n';
+        out += '\n' + body + '\n';
+        if (includeEnv) {
+          var env = feedbackEnvLines();
+          out += '\n[환경 정보]\n';
+          for (var i = 0; i < env.length; i++) out += '- ' + env[i] + '\n';
+        }
+        out += '\n— 마이 AI ' + APP_VERSION + ' 의견 보내기';
+        return out;
+      }
+
+      function setFeedbackError(msg) {
+        if (!feedbackError) return;
+        if (msg) {
+          feedbackError.textContent = msg;
+          feedbackError.hidden = false;
+        } else {
+          feedbackError.textContent = '';
+          feedbackError.hidden = true;
+        }
+      }
+
+      function setFeedbackStatus(el, msg) {
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.hidden = false;
+        } else {
+          el.textContent = '';
+          el.hidden = true;
+        }
+      }
+
+      function renderFeedbackTypeChips() {
+        if (!feedbackTypeChips) return;
+        var html = '';
+        for (var i = 0; i < FEEDBACK_TYPES.length; i++) {
+          var t = FEEDBACK_TYPES[i];
+          var on = t.id === feedbackType;
+          html += '<button type="button" class="chip' + (on ? ' active' : '') + '" data-ftype="' + t.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escapeHtml(t.label) + '</button>';
+        }
+        feedbackTypeChips.innerHTML = html;
+      }
+
+      function renderFeedbackEnv() {
+        if (!feedbackEnvPreview) return;
+        feedbackEnvPreview.textContent = feedbackPreviewText();
+        var off = !!(feedbackIncludeInfo && !feedbackIncludeInfo.checked);
+        if (feedbackEnvPreview.classList) feedbackEnvPreview.classList.toggle('is-off', off);
+      }
+
+      function updateFeedbackCount() {
+        if (!feedbackBody || !feedbackCount) return;
+        var len = String(feedbackBody.value || '').length;
+        if (len > FEEDBACK_MAX_LEN) {
+          feedbackBody.value = String(feedbackBody.value || '').slice(0, FEEDBACK_MAX_LEN);
+          len = FEEDBACK_MAX_LEN;
+        }
+        feedbackCount.textContent = feedbackNumber(len) + ' / ' + feedbackNumber(FEEDBACK_MAX_LEN) + '자';
+        if (feedbackCount.classList) feedbackCount.classList.toggle('over', len > FEEDBACK_MAX_LEN);
+      }
+
+      function loadFeedbackRecent() {
+        try {
+          var raw = localStorage.getItem(FEEDBACK_RECENT_KEY);
+          if (!raw) return [];
+          var arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) return [];
+          var out = [];
+          for (var i = 0; i < arr.length && out.length < FEEDBACK_RECENT_LIMIT; i++) {
+            var it = arr[i];
+            if (!it || typeof it !== 'object') continue;
+            var summary = typeof it.summary === 'string' ? it.summary.slice(0, 60) : '';
+            var type = typeof it.type === 'string' ? it.type.slice(0, 20) : '의견';
+            if (!summary) continue;
+            out.push({
+              at: Number(it.at) || 0,
+              type: type,
+              summary: summary,
+              via: it.via === 'github' ? 'github' : 'copy'
+            });
+          }
+          return out;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveFeedbackRecent(entry) {
+        try {
+          var list = loadFeedbackRecent();
+          list.unshift(entry);
+          if (list.length > FEEDBACK_RECENT_LIMIT) list = list.slice(0, FEEDBACK_RECENT_LIMIT);
+          localStorage.setItem(FEEDBACK_RECENT_KEY, JSON.stringify(list));
+        } catch (e) { /* ignore */ }
+      }
+
+      function renderFeedbackRecent() {
+        if (!feedbackRecent || !feedbackRecentList) return;
+        var list = loadFeedbackRecent();
+        if (!list.length) {
+          feedbackRecent.hidden = true;
+          feedbackRecentList.innerHTML = '';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          var via = it.via === 'github' ? 'GitHub' : '복사';
+          html += '<li class="feedback-recent-item">' +
+            '<span class="feedback-recent-summary">' + escapeHtml(it.summary) + '</span>' +
+            '<span class="feedback-recent-meta">' + escapeHtml(it.type + ' · ' + via) + '</span>' +
+            '</li>';
+        }
+        feedbackRecentList.innerHTML = html;
+        feedbackRecent.hidden = false;
+      }
+
+      function openFeedback(fromSettings) {
+        if (fromSettings && settingsOverlay && !settingsOverlay.hidden) closeOverlay(settingsOverlay);
+        setFeedbackError('');
+        setFeedbackStatus(feedbackTruncNote, '');
+        setFeedbackStatus(feedbackStatus, '');
+        renderFeedbackTypeChips();
+        renderFeedbackEnv();
+        updateFeedbackCount();
+        updateInquiryCount();
+        updateInquiryConsent();
+        feedbackSetTab('opinion');
+        renderFeedbackRecent();
+        showOverlay(feedbackOverlay);
+        setTimeout(function () {
+          try {
+            if (feedbackBody) feedbackBody.focus();
+          } catch (e) { /* ignore */ }
+        }, 260);
+      }
+
+      function collectFeedback() {
+        var body = feedbackReadBody();
+        var trimmed = body.replace(/^\s+|\s+$/g, '');
+        if (!trimmed) {
+          setFeedbackError('의견 내용을 입력해 주세요.');
+          try {
+            if (feedbackBody) feedbackBody.focus();
+          } catch (e) { /* ignore */ }
+          return null;
+        }
+        if (feedbackBody && feedbackBody.value.length > FEEDBACK_MAX_LEN) feedbackBody.value = body;
+        setFeedbackError('');
+        return {
+          typeLabel: feedbackTypeLabel(feedbackType),
+          nick: feedbackReadNick(),
+          body: trimmed,
+          includeEnv: !!(feedbackIncludeInfo && feedbackIncludeInfo.checked)
+        };
+      }
+
+      function feedbackRecord(typeLabel, summary, via) {
+        saveFeedbackRecent({ at: Date.now(), type: typeLabel, summary: summary, via: via });
+        renderFeedbackRecent();
+      }
+
+      function sendFeedbackGithub() {
+        var f = collectFeedback();
+        if (!f) return;
+        var title = feedbackIssueTitle(f.typeLabel, f.body);
+        var parts = feedbackIssueParts(f.typeLabel, f.nick, f.body, f.includeEnv);
+        var built = feedbackIssueUrl(title, parts);
+        setFeedbackStatus(feedbackStatus, '');
+        setFeedbackStatus(feedbackTruncNote, '');
+        if (built.truncated) {
+          setFeedbackStatus(feedbackTruncNote, '내용이 길어 GitHub 이슈 본문은 일부가 잘려요. 전체 내용은 ‘의견 내용 복사하기’로 복사해 함께 보내 주세요.');
+        }
+        var opened = null;
+        try {
+          opened = window.open(built.url, '_blank');
+        } catch (e) {
+          opened = null;
+        }
+        if (opened) {
+          try { opened.opener = null; } catch (e2) { /* ignore */ }
+        }
+        feedbackRecord(f.typeLabel, feedbackSummary(f.body), 'github');
+        setFeedbackStatus(feedbackStatus, 'GitHub 이슈 작성 페이지를 새 창으로 열었어요. 창이 열리지 않으면 팝업 차단을 풀거나 ‘의견 내용 복사하기’를 이용해 주세요.');
+      }
+
+      function copyFeedback() {
+        var f = collectFeedback();
+        if (!f) return;
+        var text = feedbackCopyText(f.typeLabel, f.nick, f.body, f.includeEnv);
+        copyText(text).then(function (ok) {
+          if (ok) {
+            feedbackRecord(f.typeLabel, feedbackSummary(f.body), 'copy');
+            toast('의견 내용을 복사했어요. 카톡·메시지로 붙여넣어 보내 주세요.');
+          } else {
+            toast('복사하지 못했어요. 내용을 길게 눌러 직접 복사해 주세요.');
+          }
+        });
+      }
+
+      function setInquiryError(msg) {
+        if (!inquiryError) return;
+        if (msg) {
+          inquiryError.textContent = msg;
+          inquiryError.hidden = false;
+        } else {
+          inquiryError.textContent = '';
+          inquiryError.hidden = true;
+        }
+      }
+
+      function feedbackSetTab(tab) {
+        feedbackTab = tab === 'inquiry' ? 'inquiry' : 'opinion';
+        var onInquiry = feedbackTab === 'inquiry';
+        if (feedbackPanelOpinion) feedbackPanelOpinion.hidden = onInquiry;
+        if (feedbackPanelInquiry) feedbackPanelInquiry.hidden = !onInquiry;
+        if (feedbackTabOpinion) {
+          feedbackTabOpinion.className = 'feedback-tab' + (onInquiry ? '' : ' active');
+          feedbackTabOpinion.setAttribute('aria-selected', onInquiry ? 'false' : 'true');
+          feedbackTabOpinion.setAttribute('tabindex', onInquiry ? '-1' : '0');
+        }
+        if (feedbackTabInquiry) {
+          feedbackTabInquiry.className = 'feedback-tab' + (onInquiry ? ' active' : '');
+          feedbackTabInquiry.setAttribute('aria-selected', onInquiry ? 'true' : 'false');
+          feedbackTabInquiry.setAttribute('tabindex', onInquiry ? '0' : '-1');
+        }
+        setFeedbackError('');
+        setFeedbackStatus(feedbackTruncNote, '');
+        setFeedbackStatus(feedbackStatus, '');
+        setInquiryError('');
+        setFeedbackStatus(inquiryTruncNote, '');
+        setFeedbackStatus(inquiryStatus, '');
+        updateInquiryConsent();
+      }
+
+      function updateInquiryConsent() {
+        var ok = !!(inquiryConsent && inquiryConsent.checked);
+        if (inquirySendGithub) inquirySendGithub.disabled = !ok;
+        if (inquiryConsentHint) inquiryConsentHint.hidden = ok;
+      }
+
+      function inquiryReadBody() {
+        var raw = inquiryBody ? String(inquiryBody.value || '') : '';
+        raw = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        if (raw.length > FEEDBACK_MAX_LEN) raw = raw.slice(0, FEEDBACK_MAX_LEN);
+        return raw;
+      }
+
+      function inquiryReadNick() {
+        if (!inquiryNick) return '';
+        return String(inquiryNick.value || '').replace(/\s+/g, ' ').trim().slice(0, FEEDBACK_NICK_MAX);
+      }
+
+      function updateInquiryCount() {
+        if (!inquiryBody || !inquiryCount) return;
+        var len = String(inquiryBody.value || '').length;
+        if (len > FEEDBACK_MAX_LEN) {
+          inquiryBody.value = String(inquiryBody.value || '').slice(0, FEEDBACK_MAX_LEN);
+          len = FEEDBACK_MAX_LEN;
+        }
+        inquiryCount.textContent = feedbackNumber(len) + ' / ' + feedbackNumber(FEEDBACK_MAX_LEN) + '자';
+        if (inquiryCount.classList) inquiryCount.classList.toggle('over', len > FEEDBACK_MAX_LEN);
+      }
+
+      function inquiryIssueTitle(body) {
+        return '[문의방] ' + feedbackSummary(body);
+      }
+
+      function inquiryIssueParts(nick, body) {
+        var head = '### 개발자 문의방\n';
+        if (nick) head += '닉네임: ' + nick + '\n';
+        head += '\n### 문의 내용\n';
+        var env = feedbackEnvLines();
+        var tail = '\n\n### 환경 정보\n';
+        for (var i = 0; i < env.length; i++) tail += '- ' + env[i] + '\n';
+        tail += '\n---\n마이 AI ' + APP_VERSION + ' 개발자 문의방 (GitHub 이슈 스레드 기반 · 비동기 문의)';
+        return { head: head, content: body, tail: tail };
+      }
+
+      function inquiryIssueBody(nick, body) {
+        var p = inquiryIssueParts(nick, body);
+        return p.head + p.content + p.tail;
+      }
+
+      function inquiryCopyText(nick, body) {
+        var out = '[마이 AI 개발자 문의방]\n';
+        if (nick) out += '닉네임: ' + nick + '\n';
+        out += '\n' + body + '\n';
+        var env = feedbackEnvLines();
+        out += '\n[환경 정보]\n';
+        for (var i = 0; i < env.length; i++) out += '- ' + env[i] + '\n';
+        out += '\n— 마이 AI ' + APP_VERSION + ' 개발자 문의방 (GitHub 이슈 스레드 기반 · 비동기)';
+        return out;
+      }
+
+      function collectInquiry(requireConsent) {
+        if (requireConsent && !(inquiryConsent && inquiryConsent.checked)) {
+          setInquiryError('위 안내를 읽고 동의 체크를 먼저 해 주세요.');
+          return null;
+        }
+        var body = inquiryReadBody();
+        var trimmed = body.replace(/^\s+|\s+$/g, '');
+        if (!trimmed) {
+          setInquiryError('문의 내용을 입력해 주세요.');
+          try {
+            if (inquiryBody) inquiryBody.focus();
+          } catch (e) { /* ignore */ }
+          return null;
+        }
+        if (inquiryBody && inquiryBody.value.length > FEEDBACK_MAX_LEN) inquiryBody.value = body;
+        setInquiryError('');
+        return { nick: inquiryReadNick(), body: trimmed };
+      }
+
+      function sendInquiryGithub() {
+        var f = collectInquiry(true);
+        if (!f) return;
+        var title = inquiryIssueTitle(f.body);
+        var parts = inquiryIssueParts(f.nick, f.body);
+        var built = feedbackIssueUrl(title, parts);
+        setFeedbackStatus(inquiryStatus, '');
+        setFeedbackStatus(inquiryTruncNote, '');
+        if (built.truncated) {
+          setFeedbackStatus(inquiryTruncNote, '내용이 길어 GitHub 이슈 본문은 일부가 잘려요. 전체 내용은 ‘내용 복사하기’로 복사해 함께 보내 주세요.');
+        }
+        var opened = null;
+        try {
+          opened = window.open(built.url, '_blank');
+        } catch (e) {
+          opened = null;
+        }
+        if (opened) {
+          try { opened.opener = null; } catch (e2) { /* ignore */ }
+        }
+        feedbackRecord('문의방', feedbackSummary(f.body), 'github');
+        setFeedbackStatus(inquiryStatus, 'GitHub 이슈 작성 페이지를 새 창으로 열었어요. 이슈를 등록하면 개발자가 확인하는 대로 그 스레드에서 비동기로 답변해요.');
+      }
+
+      function copyInquiry() {
+        var f = collectInquiry(true);
+        if (!f) return;
+        var text = inquiryCopyText(f.nick, f.body);
+        copyText(text).then(function (ok) {
+          if (ok) {
+            feedbackRecord('문의방', feedbackSummary(f.body), 'copy');
+            toast('문의 내용을 복사했어요. 카톡·메시지나 GitHub 이슈로 보내 주세요.');
+          } else {
+            toast('복사하지 못했어요. 내용을 길게 눌러 직접 복사해 주세요.');
+          }
+        });
+      }
+
       /* ---------- Settings sheet ---------- */
       function setKeyStatus(kind, text) {
         keyStatus.className = kind ? ('status ' + kind) : 'status';
@@ -14974,6 +15871,70 @@
           openSettings(!hasKey());
         });
 
+        /* v15: 개발자에게 의견 보내기 */
+        if (feedbackBtn) {
+          feedbackBtn.addEventListener('click', function () { openFeedback(false); });
+        }
+        if (feedbackFromSettingsBtn) {
+          feedbackFromSettingsBtn.addEventListener('click', function () { openFeedback(true); });
+        }
+        if (feedbackCloseBtn) {
+          feedbackCloseBtn.addEventListener('click', function () { closeOverlay(feedbackOverlay); });
+        }
+        if (feedbackCloseFootBtn) {
+          feedbackCloseFootBtn.addEventListener('click', function () { closeOverlay(feedbackOverlay); });
+        }
+        if (feedbackTypeChips) {
+          feedbackTypeChips.addEventListener('click', function (e) {
+            var chip = closestAttr(e.target, 'data-ftype');
+            if (!chip) return;
+            feedbackType = chip.getAttribute('data-ftype') || 'bug';
+            renderFeedbackTypeChips();
+          });
+        }
+        if (feedbackBody) {
+          feedbackBody.addEventListener('input', function () {
+            updateFeedbackCount();
+            setFeedbackError('');
+            setFeedbackStatus(feedbackTruncNote, '');
+          });
+        }
+        if (feedbackIncludeInfo) {
+          feedbackIncludeInfo.addEventListener('change', renderFeedbackEnv);
+        }
+        if (feedbackSendGithub) {
+          feedbackSendGithub.addEventListener('click', sendFeedbackGithub);
+        }
+        if (feedbackCopyBtn) {
+          feedbackCopyBtn.addEventListener('click', copyFeedback);
+        }
+        /* v15: 의견 보내기 / 개발자 문의방 탭 */
+        if (feedbackTabOpinion) {
+          feedbackTabOpinion.addEventListener('click', function () { feedbackSetTab('opinion'); });
+        }
+        if (feedbackTabInquiry) {
+          feedbackTabInquiry.addEventListener('click', function () { feedbackSetTab('inquiry'); });
+        }
+        if (inquiryConsent) {
+          inquiryConsent.addEventListener('change', function () {
+            updateInquiryConsent();
+            setInquiryError('');
+          });
+        }
+        if (inquiryBody) {
+          inquiryBody.addEventListener('input', function () {
+            updateInquiryCount();
+            setInquiryError('');
+            setFeedbackStatus(inquiryTruncNote, '');
+          });
+        }
+        if (inquirySendGithub) {
+          inquirySendGithub.addEventListener('click', sendInquiryGithub);
+        }
+        if (inquiryCopyBtn) {
+          inquiryCopyBtn.addEventListener('click', copyInquiry);
+        }
+
         /* chat toolbar */
         copyChatBtn.addEventListener('click', copyCurrentChat);
         exportChatBtn.addEventListener('click', exportCurrentChat);
@@ -15338,6 +16299,13 @@
         loadChats();
         loadBookmarks();
         bindEvents();
+        renderFeedbackTypeChips();
+        renderFeedbackEnv();
+        updateFeedbackCount();
+        updateInquiryCount();
+        updateInquiryConsent();
+        feedbackSetTab('opinion');
+        renderFeedbackRecent();
         if (micBtn) micBtn.hidden = !sttSupported();
         updateMicUi();
         if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
