@@ -2038,6 +2038,234 @@
       background: var(--soft);
     }
 
+    /* ---------- v17: Firestore 의견함 · 개발자 문의방 ---------- */
+    .inquiry-my {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--soft);
+    }
+
+    .inquiry-my-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .inquiry-my-head .sec-title {
+      margin: 0;
+    }
+
+    .inquiry-my-head .btn {
+      min-height: 44px;
+      padding: 0 14px;
+    }
+
+    .inquiry-list-note {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+
+    .inquiry-thread-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inquiry-thread-item {
+      margin: 0;
+      padding: 0;
+    }
+
+    .inquiry-thread-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .inquiry-thread-btn:hover {
+      background: var(--surface-sub);
+      border-color: var(--text-muted);
+    }
+
+    .inquiry-thread-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .inquiry-thread-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .inquiry-thread-status {
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--dev-bg);
+      border: 1px solid var(--dev-border);
+      color: var(--dev-badge-bg);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .inquiry-thread-status.is-closed {
+      background: var(--surface-sub);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .inquiry-thread-preview {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .inquiry-thread-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .inquiry-room-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .inquiry-room-head .btn {
+      min-height: 44px;
+      padding: 0 14px;
+    }
+
+    .inquiry-room-status {
+      flex: 0 0 auto;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--dev-bg);
+      border: 1px solid var(--dev-border);
+      color: var(--dev-badge-bg);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .inquiry-room-title {
+      margin: 12px 0 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .inquiry-room-note {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+
+    .inquiry-msgs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      margin-top: 12px;
+      padding: 2px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .inquiry-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 92%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .inquiry-msg.is-me {
+      align-self: flex-end;
+      background: var(--bubble-user);
+      color: var(--bubble-user-text);
+      border-bottom-right-radius: 6px;
+    }
+
+    .inquiry-msg.is-dev {
+      align-self: flex-start;
+      background: var(--dev-bg);
+      border: 1px solid var(--dev-border);
+      border-left: 3px solid var(--dev-badge-bg);
+      color: var(--text);
+      border-bottom-left-radius: 6px;
+    }
+
+    .inquiry-msg-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .inquiry-me-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .inquiry-msg-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .inquiry-msg-time {
+      font-size: 11px;
+      opacity: 0.7;
+      color: inherit;
+    }
+
+    .inquiry-msg.is-dev .inquiry-msg-time {
+      color: var(--text-muted);
+    }
+
+    .inquiry-msg-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     /* ---------- v16: Firebase live sync · nickname modal · developer notice · blocked banner ---------- */
     .blocked-banner {
       display: flex;
@@ -2504,7 +2732,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5a8.5 8.5 0 1 1 17 0z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>
         <span>개발자에게 의견 보내기</span>
       </button>
-      <p class="hint">버그 제보, 기능 제안, 개선 의견을 편하게 남겨 주세요. GitHub 계정이 있으면 이슈로 바로 등록되고, 없으면 복사해서 카톡·메시지로 보낼 수 있어요.</p>
+      <p class="hint">버그 제보, 기능 제안, 개선 의견을 편하게 남겨 주세요. GitHub 가입 없이 개발자에게 바로 전송돼요.</p>
 
       <div class="sheet-foot">
         <button type="button" class="btn btn-soft" data-close="1">취소</button>
@@ -2549,7 +2777,7 @@
     </section>
   </div>
 
-  <!-- v15: 개발자에게 의견 보내기 시트 (의견 보내기 / 개발자 문의방) -->
+  <!-- v17: 개발자에게 의견 보내기 시트 (의견 보내기 / 개발자 문의방) — Firestore 바로 전송 -->
   <div class="overlay sheet-overlay" id="feedbackOverlay" hidden>
     <section class="sheet feedback-sheet" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" aria-describedby="feedbackIntro">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -2559,7 +2787,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <p class="hint" id="feedbackIntro">버그 제보·기능 제안·개선 의견은 ‘의견 보내기’에서, 개발자에게 직접 물어볼 일은 ‘개발자 문의방’에서 남겨 주세요. 둘 다 GitHub 이슈로 열려요.</p>
+      <p class="hint" id="feedbackIntro">버그 제보·기능 제안·개선 의견은 ‘의견 보내기’에서, 개발자에게 직접 물어볼 일은 ‘개발자 문의방’에서 남겨 주세요. GitHub 가입 없이 개발자에게 바로 전송돼요.</p>
 
       <div class="feedback-tabs" id="feedbackTabs" role="tablist" aria-label="의견 보내기 방식">
         <button type="button" class="feedback-tab active" id="feedbackTabOpinion" role="tab" aria-selected="true" aria-controls="feedbackPanelOpinion" data-ftab="opinion">의견 보내기</button>
@@ -2589,58 +2817,92 @@
             <input type="checkbox" id="feedbackIncludeInfo" checked>
             <span>환경 정보 함께 보내기</span>
           </label>
-          <p class="feedback-env-preview" id="feedbackEnvPreview">앱 버전 v16 · 내장 AI 모드 · 화면 크기</p>
+          <p class="feedback-env-preview" id="feedbackEnvPreview">앱 버전 v17 · 내장 AI 모드 · 화면 크기</p>
           <p class="hint">앱 버전, 현재 모드(내장/Gemini), 화면 크기만 포함돼요. 대화 내용과 API 키는 절대 포함되지 않아요.</p>
         </div>
 
-        <p class="feedback-trunc" id="feedbackTruncNote" role="status" hidden></p>
         <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite" hidden></p>
 
         <div class="feedback-actions">
-          <button type="button" class="btn btn-primary" id="feedbackSendGithub">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            <span>GitHub으로 의견 보내기</span>
+          <button type="button" class="btn btn-primary" id="feedbackSendBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span id="feedbackSendLabel">의견 보내기</span>
           </button>
           <button type="button" class="btn btn-soft" id="feedbackCopyBtn">의견 내용 복사하기</button>
         </div>
-        <p class="feedback-note">GitHub 계정이 있으면 바로 등록되며, 공개 이슈로 남습니다. 개인정보는 적지 마세요. GitHub 계정이 없다면 ‘의견 내용 복사하기’로 복사해 카톡·메시지 등으로 보내 주세요.</p>
+        <p class="feedback-note">보내는 즉시 개발자에게 전달돼요. GitHub 가입은 필요 없어요. 개인정보는 적지 마세요. 답장이 필요하면 ‘개발자 문의방’을 이용해 주세요.</p>
       </div>
 
       <div class="feedback-panel" id="feedbackPanelInquiry" role="tabpanel" aria-labelledby="feedbackTabInquiry" hidden>
-        <div class="feedback-consent">
-          <label class="feedback-check" for="inquiryConsent">
-            <input type="checkbox" id="inquiryConsent">
-            <span>이 문의방의 메시지는 AI가 아닌 개발자가 직접 보고 답변합니다. 대화 내용이 공개 GitHub 이슈 스레드로 열리므로 개인정보는 적지 마세요.</span>
-          </label>
-        </div>
-        <p class="hint">이 사이트는 서버 없이 도는 정적 사이트라 실시간 채팅은 아니에요. GitHub 이슈 스레드에 남기면 개발자가 확인하는 대로 비동기로 답변해요.</p>
-
-        <div class="field">
-          <label class="label" for="inquiryNick">닉네임 (선택)</label>
-          <input class="input" id="inquiryNick" type="text" maxlength="20" placeholder="예: 마이 AI 사용자 (비워도 돼요)" autocomplete="off">
-        </div>
-
-        <div class="field">
-          <label class="label" for="inquiryBody">문의 내용 (필수)</label>
-          <textarea class="textarea" id="inquiryBody" rows="5" maxlength="1500" placeholder="개발자에게 직접 물어보고 싶은 내용을 적어 주세요." aria-describedby="inquiryError inquiryCount"></textarea>
-          <div class="feedback-body-meta">
-            <span class="feedback-error" id="inquiryError" role="alert" hidden></span>
-            <span class="feedback-count" id="inquiryCount" aria-live="polite">0 / 1,500자</span>
+        <div id="inquiryHome">
+          <div class="feedback-consent">
+            <label class="feedback-check" for="inquiryConsent">
+              <input type="checkbox" id="inquiryConsent">
+              <span>이 문의방의 메시지는 AI가 아닌 개발자가 직접 보고 답변합니다. 대화 내용은 개발자에게만 저장되므로 개인정보는 적지 마세요.</span>
+            </label>
           </div>
+          <p class="hint">메시지를 보내면 개발자에게 바로 전달되고, 개발자가 답장하면 이 화면에 실시간으로 표시돼요.</p>
+
+          <div class="inquiry-my" id="inquiryThreadsBox" hidden>
+            <div class="inquiry-my-head">
+              <p class="sec-title">내 문의방</p>
+              <button type="button" class="btn btn-soft btn-sm" id="inquiryRefreshBtn">새로고침</button>
+            </div>
+            <p class="inquiry-list-note" id="inquiryListNote" role="status" aria-live="polite" hidden></p>
+            <ul class="inquiry-thread-list" id="inquiryThreadList"></ul>
+          </div>
+
+          <div class="field">
+            <label class="label" for="inquiryNick">닉네임 (선택)</label>
+            <input class="input" id="inquiryNick" type="text" maxlength="20" placeholder="예: 마이 AI 사용자 (비워도 돼요)" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label class="label" for="inquiryBody">문의 내용 (필수)</label>
+            <textarea class="textarea" id="inquiryBody" rows="5" maxlength="1500" placeholder="개발자에게 직접 물어보고 싶은 내용을 적어 주세요." aria-describedby="inquiryError inquiryCount"></textarea>
+            <div class="feedback-body-meta">
+              <span class="feedback-error" id="inquiryError" role="alert" hidden></span>
+              <span class="feedback-count" id="inquiryCount" aria-live="polite">0 / 1,500자</span>
+            </div>
+          </div>
+
+          <p class="feedback-status" id="inquiryStatus" role="status" aria-live="polite" hidden></p>
+
+          <div class="feedback-actions">
+            <button type="button" class="btn btn-primary" id="inquirySendBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5a8.5 8.5 0 1 1 17 0z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>
+              <span id="inquirySendLabel">문의 보내기</span>
+            </button>
+            <button type="button" class="btn btn-soft" id="inquiryCopyBtn">내용 복사하기</button>
+          </div>
+          <p class="feedback-note">보낸 문의는 위 ‘내 문의방’에서 다시 보고 이어서 대화할 수 있어요. 개인정보는 적지 마세요.</p>
+          <p class="hint" id="inquiryConsentHint">위 안내에 동의하면 ‘문의 보내기’ 버튼이 활성화돼요.</p>
         </div>
 
-        <p class="feedback-trunc" id="inquiryTruncNote" role="status" hidden></p>
-        <p class="feedback-status" id="inquiryStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="feedback-actions">
-          <button type="button" class="btn btn-primary" id="inquirySendGithub" disabled>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            <span>개발자 문의방 열기 (GitHub)</span>
-          </button>
-          <button type="button" class="btn btn-soft" id="inquiryCopyBtn">내용 복사하기</button>
+        <div id="inquiryRoom" hidden>
+          <div class="inquiry-room-head">
+            <button type="button" class="btn btn-soft btn-sm" id="inquiryBackBtn">← 내 문의방 목록</button>
+            <span class="inquiry-room-status" id="inquiryRoomStatus"></span>
+          </div>
+          <p class="inquiry-room-title" id="inquiryRoomTitle"></p>
+          <p class="inquiry-room-note" id="inquiryRoomNote" role="status" aria-live="polite" hidden></p>
+          <div class="inquiry-msgs" id="inquiryMessages" aria-live="polite"></div>
+          <div class="field">
+            <label class="label" for="inquiryReplyBody">메시지 추가</label>
+            <textarea class="textarea" id="inquiryReplyBody" rows="3" maxlength="1500" placeholder="개발자에게 이어서 남길 메시지를 적어 주세요." aria-describedby="inquiryReplyError inquiryReplyCount"></textarea>
+            <div class="feedback-body-meta">
+              <span class="feedback-error" id="inquiryReplyError" role="alert" hidden></span>
+              <span class="feedback-count" id="inquiryReplyCount" aria-live="polite">0 / 1,500자</span>
+            </div>
+          </div>
+          <p class="feedback-status" id="inquiryReplyStatus" role="status" aria-live="polite" hidden></p>
+          <div class="feedback-actions">
+            <button type="button" class="btn btn-primary" id="inquiryReplySendBtn">
+              <span id="inquiryReplySendLabel">메시지 보내기</span>
+            </button>
+          </div>
+          <p class="feedback-note">이 방의 메시지는 ‘개발자’가 직접 답장해요. AI가 대신 답하지 않아요.</p>
         </div>
-        <p class="feedback-note">GitHub 계정이 있으면 바로 문의방 스레드가 열리며, 공개 이슈로 남습니다. 개인정보는 적지 마세요. GitHub 계정이 없으면 ‘내용 복사하기’로 복사해 카톡·메시지 등으로 보내 주세요.</p>
-        <p class="hint" id="inquiryConsentHint">위 안내에 동의하면 ‘개발자 문의방 열기 (GitHub)’ 버튼이 활성화돼요.</p>
       </div>
 
       <div class="feedback-recent" id="feedbackRecent" hidden>
@@ -2844,7 +3106,7 @@
       var timerBannerText = document.getElementById('timerBannerText');
       var timerBannerClose = document.getElementById('timerBannerClose');
       var timerSoundToggle = document.getElementById('timerSoundToggle');
-      /* v15: 개발자에게 의견 보내기 */
+      /* v15→v17: 개발자에게 의견 보내기 · Firestore 문의방 */
       var feedbackBtn = document.getElementById('feedbackBtn');
       var feedbackFromSettingsBtn = document.getElementById('feedbackFromSettingsBtn');
       var feedbackOverlay = document.getElementById('feedbackOverlay');
@@ -2857,9 +3119,9 @@
       var feedbackCount = document.getElementById('feedbackCount');
       var feedbackIncludeInfo = document.getElementById('feedbackIncludeInfo');
       var feedbackEnvPreview = document.getElementById('feedbackEnvPreview');
-      var feedbackTruncNote = document.getElementById('feedbackTruncNote');
       var feedbackStatus = document.getElementById('feedbackStatus');
-      var feedbackSendGithub = document.getElementById('feedbackSendGithub');
+      var feedbackSendBtn = document.getElementById('feedbackSendBtn');
+      var feedbackSendLabel = document.getElementById('feedbackSendLabel');
       var feedbackCopyBtn = document.getElementById('feedbackCopyBtn');
       var feedbackRecent = document.getElementById('feedbackRecent');
       var feedbackRecentList = document.getElementById('feedbackRecentList');
@@ -2868,16 +3130,33 @@
       var feedbackTabInquiry = document.getElementById('feedbackTabInquiry');
       var feedbackPanelOpinion = document.getElementById('feedbackPanelOpinion');
       var feedbackPanelInquiry = document.getElementById('feedbackPanelInquiry');
+      var inquiryHome = document.getElementById('inquiryHome');
+      var inquiryRoom = document.getElementById('inquiryRoom');
       var inquiryConsent = document.getElementById('inquiryConsent');
       var inquiryNick = document.getElementById('inquiryNick');
       var inquiryBody = document.getElementById('inquiryBody');
       var inquiryError = document.getElementById('inquiryError');
       var inquiryCount = document.getElementById('inquiryCount');
-      var inquiryTruncNote = document.getElementById('inquiryTruncNote');
       var inquiryStatus = document.getElementById('inquiryStatus');
-      var inquirySendGithub = document.getElementById('inquirySendGithub');
+      var inquirySendBtn = document.getElementById('inquirySendBtn');
+      var inquirySendLabel = document.getElementById('inquirySendLabel');
       var inquiryCopyBtn = document.getElementById('inquiryCopyBtn');
       var inquiryConsentHint = document.getElementById('inquiryConsentHint');
+      var inquiryThreadsBox = document.getElementById('inquiryThreadsBox');
+      var inquiryThreadList = document.getElementById('inquiryThreadList');
+      var inquiryListNote = document.getElementById('inquiryListNote');
+      var inquiryRefreshBtn = document.getElementById('inquiryRefreshBtn');
+      var inquiryBackBtn = document.getElementById('inquiryBackBtn');
+      var inquiryRoomStatus = document.getElementById('inquiryRoomStatus');
+      var inquiryRoomTitle = document.getElementById('inquiryRoomTitle');
+      var inquiryRoomNote = document.getElementById('inquiryRoomNote');
+      var inquiryMessages = document.getElementById('inquiryMessages');
+      var inquiryReplyBody = document.getElementById('inquiryReplyBody');
+      var inquiryReplyError = document.getElementById('inquiryReplyError');
+      var inquiryReplyCount = document.getElementById('inquiryReplyCount');
+      var inquiryReplyStatus = document.getElementById('inquiryReplyStatus');
+      var inquiryReplySendBtn = document.getElementById('inquiryReplySendBtn');
+      var inquiryReplySendLabel = document.getElementById('inquiryReplySendLabel');
       /* v16: Firebase · nickname · developer notice · blocked banner */
       var nickOverlay = document.getElementById('nickOverlay');
       var nickInput = document.getElementById('nickInput');
@@ -8801,7 +9080,7 @@
       }
 
       /* ---------- PWA: offline app (service worker + install) ---------- */
-      var SW_CACHE_VERSION = 'my-ai-v16';
+      var SW_CACHE_VERSION = 'my-ai-v17';
       var deferredInstallPrompt = null;
       var swState = 'unknown';
 
@@ -15096,12 +15375,10 @@
         return Promise.resolve(legacyCopy(value));
       }
 
-      /* ---------- v15: 개발자에게 의견 보내기 ---------- */
-      var APP_VERSION = 'v16';
-      var FEEDBACK_ISSUES_URL = 'https://github.com/kimjip16/my-ai/issues/new';
+      /* ---------- v15→v17: 개발자에게 의견 보내기 (Firestore 바로 저장·실시간 문의방) ---------- */
+      var APP_VERSION = 'v17';
       var FEEDBACK_MAX_LEN = 1500;
       var FEEDBACK_NICK_MAX = 20;
-      var FEEDBACK_URL_LIMIT = 7000;
       var FEEDBACK_RECENT_KEY = 'myai_feedback_v1';
       var FEEDBACK_RECENT_LIMIT = 5;
       var FEEDBACK_TYPES = [
@@ -15112,6 +15389,24 @@
       ];
       var feedbackType = 'bug';
       var feedbackTab = 'opinion';
+      var feedbackSending = false;
+
+      var inquiryState = {
+        sending: false,
+        replying: false,
+        threads: [],
+        threadsLoaded: false,
+        threadsLoading: false,
+        threadsError: '',
+        activeId: '',
+        activeThread: null,
+        messages: [],
+        unsubs: [],
+        roomLoading: false,
+        roomLoaded: false,
+        devCount: 0,
+        roomError: ''
+      };
 
       function feedbackTypeLabel(id) {
         for (var i = 0; i < FEEDBACK_TYPES.length; i++) {
@@ -15122,6 +15417,20 @@
 
       function feedbackModeLabel() {
         return effectiveMode() === 'gemini' ? 'Gemini' : '내장 AI';
+      }
+
+      function feedbackViewportValue() {
+        var w = 0;
+        var h = 0;
+        try {
+          w = Math.round(Number(window.innerWidth) || 0);
+          h = Math.round(Number(window.innerHeight) || 0);
+        } catch (e) {
+          w = 0;
+          h = 0;
+        }
+        if (w <= 0 || h <= 0) return 'unknown';
+        return w + 'x' + h;
       }
 
       function feedbackScreenLabel() {
@@ -15176,54 +15485,6 @@
         }
         if (line.length > 40) line = line.slice(0, 39) + '…';
         return line;
-      }
-
-      function feedbackIssueTitle(typeLabel, body) {
-        return '[의견][' + typeLabel + '] ' + feedbackSummary(body);
-      }
-
-      function feedbackIssueParts(typeLabel, nick, body, includeEnv) {
-        var head = '### 의견 유형\n' + typeLabel + '\n\n';
-        if (nick) head += '### 닉네임\n' + nick + '\n\n';
-        head += '### 의견 내용\n';
-        var tail = '\n\n';
-        if (includeEnv) {
-          var env = feedbackEnvLines();
-          tail += '### 환경 정보\n';
-          for (var i = 0; i < env.length; i++) tail += '- ' + env[i] + '\n';
-          tail += '\n';
-        }
-        tail += '---\n마이 AI ' + APP_VERSION + ' 의견 보내기에서 작성됨';
-        return { head: head, content: body, tail: tail };
-      }
-
-      function feedbackIssueBody(typeLabel, nick, body, includeEnv) {
-        var p = feedbackIssueParts(typeLabel, nick, body, includeEnv);
-        return p.head + p.content + p.tail;
-      }
-
-      /* URL 길이 제한에 맞춰 '의견 내용'만 잘라내고 머리말·환경 정보·꼬리말은 그대로 남긴다 */
-      function feedbackIssueUrl(title, parts) {
-        var head = (parts && typeof parts === 'object') ? String(parts.head || '') : '';
-        var content = (parts && typeof parts === 'object') ? String(parts.content || '') : String(parts == null ? '' : parts);
-        var tail = (parts && typeof parts === 'object') ? String(parts.tail || '') : '';
-        var base = FEEDBACK_ISSUES_URL + '?title=' + encodeURIComponent(title) + '&body=';
-        var full = base + encodeURIComponent(head + content + tail);
-        if (full.length <= FEEDBACK_URL_LIMIT) return { url: full, truncated: false };
-        var note = '\n\n…(글자가 많아 GitHub 이슈 본문에서는 여기서 잘렸어요. 전체 내용은 ‘의견 내용 복사하기’로 복사해 함께 보내 주세요.)';
-        var lo = 0;
-        var hi = content.length;
-        while (lo < hi) {
-          var mid = Math.ceil((lo + hi) / 2);
-          var t = content.slice(0, mid);
-          if (/[\uD800-\uDBFF]$/.test(t)) t = t.slice(0, -1);
-          if ((base + encodeURIComponent(head + t + note + tail)).length <= FEEDBACK_URL_LIMIT) lo = mid;
-          else hi = mid - 1;
-        }
-        var cut = content.slice(0, lo);
-        if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
-        cut = cut.replace(/\s+$/, '');
-        return { url: base + encodeURIComponent(head + cut + note + tail), truncated: true };
       }
 
       function feedbackCopyText(typeLabel, nick, body, includeEnv) {
@@ -15307,7 +15568,7 @@
               at: Number(it.at) || 0,
               type: type,
               summary: summary,
-              via: it.via === 'github' ? 'github' : 'copy'
+              via: it.via === 'copy' ? 'copy' : 'send'
             });
           }
           return out;
@@ -15336,7 +15597,7 @@
         var html = '';
         for (var i = 0; i < list.length; i++) {
           var it = list[i];
-          var via = it.via === 'github' ? 'GitHub' : '복사';
+          var via = it.via === 'copy' ? '복사' : '전송됨';
           html += '<li class="feedback-recent-item">' +
             '<span class="feedback-recent-summary">' + escapeHtml(it.summary) + '</span>' +
             '<span class="feedback-recent-meta">' + escapeHtml(it.type + ' · ' + via) + '</span>' +
@@ -15346,16 +15607,29 @@
         feedbackRecent.hidden = false;
       }
 
+      function closeFeedback() {
+        inquiryUnsub();
+        closeOverlay(feedbackOverlay);
+      }
+
       function openFeedback(fromSettings) {
         if (fromSettings && settingsOverlay && !settingsOverlay.hidden) closeOverlay(settingsOverlay);
         setFeedbackError('');
-        setFeedbackStatus(feedbackTruncNote, '');
+        setInquiryError('');
+        setInquiryReplyError('');
         setFeedbackStatus(feedbackStatus, '');
+        setFeedbackStatus(inquiryStatus, '');
+        setFeedbackStatus(inquiryReplyStatus, '');
+        var savedNick = getNickname();
+        if (feedbackNick && !feedbackNick.value && savedNick) feedbackNick.value = savedNick;
+        if (inquiryNick && !inquiryNick.value && savedNick) inquiryNick.value = savedNick;
         renderFeedbackTypeChips();
         renderFeedbackEnv();
         updateFeedbackCount();
         updateInquiryCount();
+        updateInquiryReplyCount();
         updateInquiryConsent();
+        updateInquiryReplyUi();
         feedbackSetTab('opinion');
         renderFeedbackRecent();
         showOverlay(feedbackOverlay);
@@ -15387,32 +15661,62 @@
       }
 
       function feedbackRecord(typeLabel, summary, via) {
-        saveFeedbackRecent({ at: Date.now(), type: typeLabel, summary: summary, via: via });
+        saveFeedbackRecent({ at: Date.now(), type: typeLabel, summary: summary, via: via === 'copy' ? 'copy' : 'send' });
         renderFeedbackRecent();
       }
 
-      function sendFeedbackGithub() {
+      function feedbackSetSending(on) {
+        feedbackSending = !!on;
+        if (feedbackSendBtn) {
+          feedbackSendBtn.disabled = !!on;
+          feedbackSendBtn.setAttribute('aria-busy', on ? 'true' : 'false');
+        }
+        if (feedbackSendLabel) feedbackSendLabel.textContent = on ? '보내는 중…' : '의견 보내기';
+      }
+
+      function sendFeedback() {
+        if (feedbackSending) return;
         var f = collectFeedback();
         if (!f) return;
-        var title = feedbackIssueTitle(f.typeLabel, f.body);
-        var parts = feedbackIssueParts(f.typeLabel, f.nick, f.body, f.includeEnv);
-        var built = feedbackIssueUrl(title, parts);
         setFeedbackStatus(feedbackStatus, '');
-        setFeedbackStatus(feedbackTruncNote, '');
-        if (built.truncated) {
-          setFeedbackStatus(feedbackTruncNote, '내용이 길어 GitHub 이슈 본문은 일부가 잘려요. 전체 내용은 ‘의견 내용 복사하기’로 복사해 함께 보내 주세요.');
-        }
-        var opened = null;
-        try {
-          opened = window.open(built.url, '_blank');
-        } catch (e) {
-          opened = null;
-        }
-        if (opened) {
-          try { opened.opener = null; } catch (e2) { /* ignore */ }
-        }
-        feedbackRecord(f.typeLabel, feedbackSummary(f.body), 'github');
-        setFeedbackStatus(feedbackStatus, 'GitHub 이슈 작성 페이지를 새 창으로 열었어요. 창이 열리지 않으면 팝업 차단을 풀거나 ‘의견 내용 복사하기’를 이용해 주세요.');
+        feedbackSetSending(true);
+        setFeedbackStatus(feedbackStatus, '개발자에게 보내는 중…');
+        var savedNick = getNickname();
+        whenCloudReady(8000).then(function (ok) {
+          if (!ok || !cloud.db || !cloud.uid) throw new Error('offline');
+          var nowIso = new Date().toISOString();
+          var env = {};
+          if (f.includeEnv) {
+            env = {
+              appVersion: APP_VERSION,
+              mode: effectiveMode() === 'gemini' ? 'gemini' : 'local',
+              viewport: feedbackViewportValue()
+            };
+          }
+          var doc = {
+            uid: cloud.uid,
+            nickname: f.nick || savedNick || '익명',
+            type: f.typeLabel,
+            title: feedbackSummary(f.body),
+            body: f.body,
+            env: env,
+            status: 'new',
+            note: '',
+            createdAt: nowIso,
+            updatedAt: nowIso
+          };
+          return cloud.db.collection('feedback').add(doc).then(function () { return doc; });
+        }).then(function (doc) {
+          feedbackSetSending(false);
+          if (feedbackBody) feedbackBody.value = '';
+          updateFeedbackCount();
+          feedbackRecord(doc.type, doc.title, 'send');
+          setFeedbackStatus(feedbackStatus, '의견을 개발자에게 보냈어요. 소중한 의견 감사합니다!');
+          toast('의견을 보냈어요. 감사합니다!');
+        }).catch(function () {
+          feedbackSetSending(false);
+          setFeedbackStatus(feedbackStatus, '전송하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 입력한 내용은 그대로 남아 있어요.');
+        });
       }
 
       function copyFeedback() {
@@ -15440,6 +15744,68 @@
         }
       }
 
+      function setInquiryReplyError(msg) {
+        if (!inquiryReplyError) return;
+        if (msg) {
+          inquiryReplyError.textContent = msg;
+          inquiryReplyError.hidden = false;
+        } else {
+          inquiryReplyError.textContent = '';
+          inquiryReplyError.hidden = true;
+        }
+      }
+
+      function cloudSettle(ok) {
+        var list = (cloud.waiters || []).slice(0);
+        cloud.waiters = [];
+        for (var i = 0; i < list.length; i++) {
+          try { list[i](!!ok); } catch (e) { /* ignore */ }
+        }
+      }
+
+      function whenCloudReady(timeoutMs) {
+        if (cloud.status === 'online' && cloud.db && cloud.uid) return Promise.resolve(true);
+        return new Promise(function (resolve) {
+          var done = false;
+          var timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            resolve(false);
+          }, timeoutMs || 8000);
+          cloud.waiters.push(function (ok) {
+            if (done) return;
+            done = true;
+            try { clearTimeout(timer); } catch (e) { /* ignore */ }
+            resolve(!!ok && cloud.status === 'online' && !!cloud.db && !!cloud.uid);
+          });
+          if (cloud.status === 'idle' || cloud.status === 'offline') initCloud();
+        });
+      }
+
+      function cloudIncrement(n) {
+        try {
+          var fv = window.firebase && window.firebase.firestore ? window.firebase.firestore.FieldValue : null;
+          if (fv && typeof fv.increment === 'function') return fv.increment(n);
+        } catch (e) { /* fall through */ }
+        return null;
+      }
+
+      function snapshotDocs(qs) {
+        var out = [];
+        if (!qs) return out;
+        var list = null;
+        try { list = qs.docs; } catch (e) { list = null; }
+        if (!list || typeof list.length !== 'number') return out;
+        for (var i = 0; i < list.length; i++) {
+          var d = list[i];
+          if (!d) continue;
+          var data = null;
+          try { data = typeof d.data === 'function' ? d.data() : null; } catch (e2) { data = null; }
+          if (data && typeof data === 'object') out.push({ id: String(d.id || ''), data: data });
+        }
+        return out;
+      }
+
       function feedbackSetTab(tab) {
         feedbackTab = tab === 'inquiry' ? 'inquiry' : 'opinion';
         var onInquiry = feedbackTab === 'inquiry';
@@ -15456,18 +15822,30 @@
           feedbackTabInquiry.setAttribute('tabindex', onInquiry ? '0' : '-1');
         }
         setFeedbackError('');
-        setFeedbackStatus(feedbackTruncNote, '');
-        setFeedbackStatus(feedbackStatus, '');
         setInquiryError('');
-        setFeedbackStatus(inquiryTruncNote, '');
+        setInquiryReplyError('');
+        setFeedbackStatus(feedbackStatus, '');
         setFeedbackStatus(inquiryStatus, '');
+        setFeedbackStatus(inquiryReplyStatus, '');
+        inquiryUnsub();
+        inquiryState.activeId = '';
+        inquiryState.activeThread = null;
+        inquiryState.messages = [];
+        inquiryState.roomLoaded = false;
+        inquiryState.devCount = 0;
+        inquiryState.roomError = '';
+        inquiryState.roomLoading = false;
+        inquiryShowRoom(false);
         updateInquiryConsent();
+        updateInquiryReplyUi();
+        renderInquiryRoom();
+        if (onInquiry) inquiryLoadThreads();
       }
 
       function updateInquiryConsent() {
         var ok = !!(inquiryConsent && inquiryConsent.checked);
-        if (inquirySendGithub) inquirySendGithub.disabled = !ok;
-        if (inquiryConsentHint) inquiryConsentHint.hidden = ok;
+        if (inquirySendBtn) inquirySendBtn.disabled = !ok || inquiryState.sending;
+        if (inquiryConsentHint) inquiryConsentHint.hidden = ok || inquiryState.sending;
       }
 
       function inquiryReadBody() {
@@ -15493,26 +15871,6 @@
         if (inquiryCount.classList) inquiryCount.classList.toggle('over', len > FEEDBACK_MAX_LEN);
       }
 
-      function inquiryIssueTitle(body) {
-        return '[문의방] ' + feedbackSummary(body);
-      }
-
-      function inquiryIssueParts(nick, body) {
-        var head = '### 개발자 문의방\n';
-        if (nick) head += '닉네임: ' + nick + '\n';
-        head += '\n### 문의 내용\n';
-        var env = feedbackEnvLines();
-        var tail = '\n\n### 환경 정보\n';
-        for (var i = 0; i < env.length; i++) tail += '- ' + env[i] + '\n';
-        tail += '\n---\n마이 AI ' + APP_VERSION + ' 개발자 문의방 (GitHub 이슈 스레드 기반 · 비동기 문의)';
-        return { head: head, content: body, tail: tail };
-      }
-
-      function inquiryIssueBody(nick, body) {
-        var p = inquiryIssueParts(nick, body);
-        return p.head + p.content + p.tail;
-      }
-
       function inquiryCopyText(nick, body) {
         var out = '[마이 AI 개발자 문의방]\n';
         if (nick) out += '닉네임: ' + nick + '\n';
@@ -15520,7 +15878,7 @@
         var env = feedbackEnvLines();
         out += '\n[환경 정보]\n';
         for (var i = 0; i < env.length; i++) out += '- ' + env[i] + '\n';
-        out += '\n— 마이 AI ' + APP_VERSION + ' 개발자 문의방 (GitHub 이슈 스레드 기반 · 비동기)';
+        out += '\n— 마이 AI ' + APP_VERSION + ' 개발자 문의방';
         return out;
       }
 
@@ -15543,28 +15901,71 @@
         return { nick: inquiryReadNick(), body: trimmed };
       }
 
-      function sendInquiryGithub() {
+      function inquirySetSending(on) {
+        inquiryState.sending = !!on;
+        if (inquirySendLabel) inquirySendLabel.textContent = on ? '보내는 중…' : '문의 보내기';
+        if (inquirySendBtn) inquirySendBtn.setAttribute('aria-busy', on ? 'true' : 'false');
+        updateInquiryConsent();
+      }
+
+      function sendInquiry() {
+        if (inquiryState.sending) return;
         var f = collectInquiry(true);
         if (!f) return;
-        var title = inquiryIssueTitle(f.body);
-        var parts = inquiryIssueParts(f.nick, f.body);
-        var built = feedbackIssueUrl(title, parts);
         setFeedbackStatus(inquiryStatus, '');
-        setFeedbackStatus(inquiryTruncNote, '');
-        if (built.truncated) {
-          setFeedbackStatus(inquiryTruncNote, '내용이 길어 GitHub 이슈 본문은 일부가 잘려요. 전체 내용은 ‘내용 복사하기’로 복사해 함께 보내 주세요.');
-        }
-        var opened = null;
-        try {
-          opened = window.open(built.url, '_blank');
-        } catch (e) {
-          opened = null;
-        }
-        if (opened) {
-          try { opened.opener = null; } catch (e2) { /* ignore */ }
-        }
-        feedbackRecord('문의방', feedbackSummary(f.body), 'github');
-        setFeedbackStatus(inquiryStatus, 'GitHub 이슈 작성 페이지를 새 창으로 열었어요. 이슈를 등록하면 개발자가 확인하는 대로 그 스레드에서 비동기로 답변해요.');
+        inquirySetSending(true);
+        setFeedbackStatus(inquiryStatus, '문의방을 여는 중…');
+        var savedNick = getNickname();
+        var nick = f.nick || savedNick || '익명';
+        whenCloudReady(8000).then(function (ok) {
+          if (!ok || !cloud.db || !cloud.uid) throw new Error('offline');
+          var threadRef = cloud.db.collection('inquiries').doc();
+          var threadId = String(threadRef.id || '');
+          if (!threadId) throw new Error('no-thread-id');
+          var msgRef = threadRef.collection('messages').doc();
+          var nowIso = new Date().toISOString();
+          var thread = {
+            uid: cloud.uid,
+            nickname: nick,
+            title: feedbackSummary(f.body),
+            consent: true,
+            status: 'open',
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            lastMessage: f.body.slice(0, 100),
+            lastSender: 'user',
+            messageCount: 1
+          };
+          var msg = {
+            sender: 'user',
+            senderName: nick,
+            text: f.body,
+            createdAt: nowIso
+          };
+          var batch = cloud.db.batch();
+          batch.set(threadRef, thread);
+          batch.set(msgRef, msg);
+          return batch.commit().then(function () { return { id: threadId, thread: thread }; });
+        }).then(function (res) {
+          inquirySetSending(false);
+          if (inquiryBody) inquiryBody.value = '';
+          updateInquiryCount();
+          feedbackRecord('문의방', res.thread.title, 'send');
+          var rest = [];
+          for (var i = 0; i < inquiryState.threads.length; i++) {
+            if (inquiryState.threads[i] && inquiryState.threads[i].id !== res.id) rest.push(inquiryState.threads[i]);
+          }
+          inquiryState.threads = [{ id: res.id, data: res.thread }].concat(rest);
+          inquiryState.threadsLoaded = true;
+          inquiryState.threadsError = '';
+          inquiryState.threadsLoading = false;
+          renderInquiryThreads();
+          inquiryOpenThread(res.id, res.thread);
+          toast('문의를 보냈어요. 답장이 오면 실시간으로 표시돼요.');
+        }).catch(function () {
+          inquirySetSending(false);
+          setFeedbackStatus(inquiryStatus, '문의를 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 입력한 내용은 그대로 남아 있어요.');
+        });
       }
 
       function copyInquiry() {
@@ -15574,10 +15975,336 @@
         copyText(text).then(function (ok) {
           if (ok) {
             feedbackRecord('문의방', feedbackSummary(f.body), 'copy');
-            toast('문의 내용을 복사했어요. 카톡·메시지나 GitHub 이슈로 보내 주세요.');
+            toast('문의 내용을 복사했어요. 카톡·메시지로 붙여넣어 보내 주세요.');
           } else {
             toast('복사하지 못했어요. 내용을 길게 눌러 직접 복사해 주세요.');
           }
+        });
+      }
+
+      /* ---------- v17: 내 문의방 목록 · 실시간 대화방 ---------- */
+      function inquiryUnsub() {
+        var list = inquiryState.unsubs || [];
+        for (var i = 0; i < list.length; i++) {
+          try { if (typeof list[i] === 'function') list[i](); } catch (e) { /* ignore */ }
+        }
+        inquiryState.unsubs = [];
+      }
+
+      function inquiryShowRoom(on) {
+        if (inquiryHome) inquiryHome.hidden = !!on;
+        if (inquiryRoom) inquiryRoom.hidden = !on;
+      }
+
+      function inquiryFindThread(id) {
+        var list = inquiryState.threads || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id === id) return list[i].data || null;
+        }
+        return null;
+      }
+
+      function inquiryTimeLabel(iso) {
+        var s = String(iso || '');
+        if (!s) return '';
+        var d = null;
+        try { d = new Date(s); } catch (e) { d = null; }
+        if (!d) return '';
+        var t = 0;
+        try { t = d.getTime(); } catch (e2) { t = 0; }
+        if (!t && t !== 0) return '';
+        if (isNaN(t)) return '';
+        var hh = d.getHours();
+        var mm = d.getMinutes();
+        return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+      }
+
+      function renderInquiryThreads() {
+        if (!inquiryThreadsBox || !inquiryThreadList) return;
+        var list = inquiryState.threads || [];
+        var loading = !!inquiryState.threadsLoading;
+        var err = inquiryState.threadsError || '';
+        if (!list.length && !loading && !err) {
+          inquiryThreadsBox.hidden = true;
+          inquiryThreadList.innerHTML = '';
+          if (inquiryListNote) {
+            inquiryListNote.hidden = true;
+            inquiryListNote.textContent = '';
+          }
+          return;
+        }
+        inquiryThreadsBox.hidden = false;
+        if (err) {
+          if (inquiryListNote) {
+            inquiryListNote.textContent = err;
+            inquiryListNote.hidden = false;
+          }
+        } else if (loading && !list.length) {
+          if (inquiryListNote) {
+            inquiryListNote.textContent = '내 문의방을 불러오는 중…';
+            inquiryListNote.hidden = false;
+          }
+        } else if (inquiryListNote) {
+          inquiryListNote.textContent = '';
+          inquiryListNote.hidden = true;
+        }
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var th = list[i] || {};
+          var d = th.data || {};
+          var title = String(d.title || '문의');
+          var last = String(d.lastMessage || '');
+          if (last.length > 100) last = last.slice(0, 100);
+          var lastSender = d.lastSender === 'developer' ? '개발자 답장' : '내 메시지';
+          var when = inquiryTimeLabel(d.updatedAt || d.createdAt);
+          var closed = d.status === 'closed';
+          var statusLabel = closed ? '닫힘' : '진행 중';
+          var metaParts = [lastSender];
+          if (when) metaParts.push(when);
+          metaParts.push('메시지 ' + (Number(d.messageCount) || 0) + '개');
+          html += '<li class="inquiry-thread-item">' +
+            '<button type="button" class="inquiry-thread-btn" data-inquiry-open="' + escapeHtml(String(th.id || '')) + '" aria-label="' + escapeHtml('문의방 열기: ' + title) + '">' +
+            '<span class="inquiry-thread-top"><span class="inquiry-thread-title">' + escapeHtml(title) + '</span>' +
+            '<span class="inquiry-thread-status' + (closed ? ' is-closed' : '') + '">' + escapeHtml(statusLabel) + '</span></span>' +
+            '<span class="inquiry-thread-preview">' + escapeHtml(last) + '</span>' +
+            '<span class="inquiry-thread-meta">' + escapeHtml(metaParts.join(' · ')) + '</span>' +
+            '</button></li>';
+        }
+        inquiryThreadList.innerHTML = html;
+      }
+
+      function inquiryLoadThreads() {
+        if (inquiryState.threadsLoading) return;
+        inquiryState.threadsLoading = true;
+        inquiryState.threadsError = '';
+        renderInquiryThreads();
+        whenCloudReady(8000).then(function (ok) {
+          if (!ok || !cloud.db || !cloud.uid) throw new Error('offline');
+          return cloud.db.collection('inquiries').where('uid', '==', cloud.uid).get();
+        }).then(function (qs) {
+          var docs = snapshotDocs(qs);
+          var list = [];
+          for (var i = 0; i < docs.length; i++) {
+            var d = docs[i];
+            if (!d || !d.id || !d.data) continue;
+            list.push({ id: d.id, data: d.data });
+          }
+          list.sort(function (a, b) {
+            var at = String((a.data && (a.data.updatedAt || a.data.createdAt)) || '');
+            var bt = String((b.data && (b.data.updatedAt || b.data.createdAt)) || '');
+            if (at < bt) return 1;
+            if (at > bt) return -1;
+            return 0;
+          });
+          inquiryState.threads = list;
+          inquiryState.threadsLoaded = true;
+          inquiryState.threadsLoading = false;
+          inquiryState.threadsError = '';
+          renderInquiryThreads();
+        }).catch(function () {
+          inquiryState.threadsLoading = false;
+          inquiryState.threadsError = '내 문의 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 ‘새로고침’을 눌러 주세요.';
+          renderInquiryThreads();
+        });
+      }
+
+      function updateInquiryReplyCount() {
+        if (!inquiryReplyBody || !inquiryReplyCount) return;
+        var len = String(inquiryReplyBody.value || '').length;
+        if (len > FEEDBACK_MAX_LEN) {
+          inquiryReplyBody.value = String(inquiryReplyBody.value || '').slice(0, FEEDBACK_MAX_LEN);
+          len = FEEDBACK_MAX_LEN;
+        }
+        inquiryReplyCount.textContent = feedbackNumber(len) + ' / ' + feedbackNumber(FEEDBACK_MAX_LEN) + '자';
+        if (inquiryReplyCount.classList) inquiryReplyCount.classList.toggle('over', len > FEEDBACK_MAX_LEN);
+      }
+
+      function updateInquiryReplyUi() {
+        if (inquiryReplySendBtn) {
+          inquiryReplySendBtn.disabled = !!inquiryState.replying;
+          inquiryReplySendBtn.setAttribute('aria-busy', inquiryState.replying ? 'true' : 'false');
+        }
+        if (inquiryReplySendLabel) inquiryReplySendLabel.textContent = inquiryState.replying ? '보내는 중…' : '메시지 보내기';
+      }
+
+      function renderInquiryRoom() {
+        if (!inquiryRoom) return;
+        var th = inquiryState.activeThread || {};
+        if (inquiryRoomTitle) inquiryRoomTitle.textContent = String(th.title || '문의방');
+        if (inquiryRoomStatus) inquiryRoomStatus.textContent = th.status === 'closed' ? '닫힘' : '진행 중';
+        var note = inquiryState.roomError ? inquiryState.roomError : (inquiryState.roomLoading ? '대화 내용을 불러오는 중…' : '');
+        if (inquiryRoomNote) {
+          inquiryRoomNote.textContent = note;
+          inquiryRoomNote.hidden = !note;
+        }
+        if (inquiryMessages) {
+          var msgs = inquiryState.messages || [];
+          var html = '';
+          for (var i = 0; i < msgs.length; i++) {
+            var m = msgs[i] || {};
+            var isDev = m.sender === 'developer';
+            var who = isDev ? '개발자' : String(m.senderName || '나');
+            var when = inquiryTimeLabel(m.createdAt);
+            html += '<div class="inquiry-msg ' + (isDev ? 'is-dev' : 'is-me') + '">' +
+              '<div class="inquiry-msg-head">' +
+              (isDev
+                ? '<span class="dev-badge">개발자</span><span class="inquiry-msg-note">직접 답장 · AI 답변이 아니에요</span>'
+                : '<span class="inquiry-me-badge">' + escapeHtml(who) + '</span>') +
+              (when ? '<span class="inquiry-msg-time">' + escapeHtml(when) + '</span>' : '') +
+              '</div>' +
+              '<div class="inquiry-msg-text">' + escapeHtml(String(m.text == null ? '' : m.text)) + '</div>' +
+              '</div>';
+          }
+          if (!html && !inquiryState.roomLoading && !inquiryState.roomError) {
+            html = '<p class="hint">아직 메시지가 없어요.</p>';
+          }
+          inquiryMessages.innerHTML = html;
+        }
+        updateInquiryReplyUi();
+      }
+
+      function inquiryOpenThread(threadId, meta) {
+        var id = String(threadId || '');
+        if (!id) return;
+        inquiryUnsub();
+        inquiryState.activeId = id;
+        inquiryState.activeThread = meta || inquiryFindThread(id) || { title: '문의방', status: 'open' };
+        inquiryState.messages = [];
+        inquiryState.roomError = '';
+        inquiryState.roomLoading = true;
+        inquiryState.roomLoaded = false;
+        inquiryState.devCount = 0;
+        inquiryShowRoom(true);
+        renderInquiryRoom();
+        var ref = null;
+        try { ref = cloud.db ? cloud.db.collection('inquiries').doc(id) : null; } catch (e) { ref = null; }
+        if (!ref) {
+          inquiryState.roomLoading = false;
+          inquiryState.roomError = '지금은 연결할 수 없어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요.';
+          renderInquiryRoom();
+          return;
+        }
+        try {
+          inquiryState.unsubs.push(ref.onSnapshot(function (snap) {
+            if (inquiryState.activeId !== id) return;
+            var d = null;
+            try { d = snap && typeof snap.data === 'function' ? snap.data() : null; } catch (e2) { d = null; }
+            if (!d || typeof d !== 'object') return;
+            inquiryState.activeThread = d;
+            for (var i = 0; i < inquiryState.threads.length; i++) {
+              if (inquiryState.threads[i] && inquiryState.threads[i].id === id) inquiryState.threads[i].data = d;
+            }
+            renderInquiryRoom();
+            renderInquiryThreads();
+          }, function () { /* keep */ }));
+        } catch (e3) { /* ignore */ }
+        try {
+          var msgs = ref.collection('messages');
+          inquiryState.unsubs.push(msgs.orderBy('createdAt', 'asc').onSnapshot(function (qs) {
+            if (inquiryState.activeId !== id) return;
+            var docs = snapshotDocs(qs);
+            var list = [];
+            var devCount = 0;
+            for (var i = 0; i < docs.length; i++) {
+              var m = docs[i].data || {};
+              var isDev = m.sender === 'developer';
+              if (isDev) devCount++;
+              list.push({
+                id: docs[i].id,
+                sender: isDev ? 'developer' : 'user',
+                senderName: String(m.senderName || ''),
+                text: String(m.text == null ? '' : m.text),
+                createdAt: String(m.createdAt || '')
+              });
+            }
+            var wasLoaded = inquiryState.roomLoaded;
+            var prevDev = inquiryState.devCount;
+            inquiryState.messages = list;
+            inquiryState.roomLoading = false;
+            inquiryState.roomError = '';
+            inquiryState.roomLoaded = true;
+            inquiryState.devCount = devCount;
+            renderInquiryRoom();
+            var lastMsg = list.length ? list[list.length - 1] : null;
+            if (wasLoaded && devCount > prevDev && lastMsg && lastMsg.sender === 'developer') {
+              toast('개발자 답장이 도착했어요.');
+            }
+          }, function () {
+            if (inquiryState.activeId !== id) return;
+            inquiryState.roomLoading = false;
+            inquiryState.roomError = '메시지를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+            renderInquiryRoom();
+          }));
+        } catch (e4) { /* ignore */ }
+      }
+
+      function inquiryBackToList() {
+        inquiryUnsub();
+        inquiryState.activeId = '';
+        inquiryState.activeThread = null;
+        inquiryState.messages = [];
+        inquiryState.roomLoaded = false;
+        inquiryState.devCount = 0;
+        inquiryState.roomError = '';
+        inquiryShowRoom(false);
+        renderInquiryRoom();
+        inquiryLoadThreads();
+      }
+
+      function inquiryReplyReadBody() {
+        var raw = inquiryReplyBody ? String(inquiryReplyBody.value || '') : '';
+        raw = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        if (raw.length > FEEDBACK_MAX_LEN) raw = raw.slice(0, FEEDBACK_MAX_LEN);
+        return raw;
+      }
+
+      function inquirySendReply() {
+        if (inquiryState.replying) return;
+        var id = inquiryState.activeId;
+        if (!id) {
+          setInquiryReplyError('먼저 문의방을 열어 주세요.');
+          return;
+        }
+        var raw = inquiryReplyReadBody();
+        var text = raw.replace(/^\s+|\s+$/g, '');
+        if (!text) {
+          setInquiryReplyError('메시지 내용을 입력해 주세요.');
+          try {
+            if (inquiryReplyBody) inquiryReplyBody.focus();
+          } catch (e) { /* ignore */ }
+          return;
+        }
+        if (inquiryReplyBody && inquiryReplyBody.value.length > FEEDBACK_MAX_LEN) inquiryReplyBody.value = raw;
+        setInquiryReplyError('');
+        setFeedbackStatus(inquiryReplyStatus, '');
+        inquiryState.replying = true;
+        updateInquiryReplyUi();
+        setFeedbackStatus(inquiryReplyStatus, '메시지를 보내는 중…');
+        var th = inquiryState.activeThread || {};
+        var nick = getNickname() || (typeof th.nickname === 'string' && th.nickname ? th.nickname : '') || '익명';
+        whenCloudReady(8000).then(function (ok) {
+          if (!ok || !cloud.db || !cloud.uid) throw new Error('offline');
+          var ref = cloud.db.collection('inquiries').doc(id);
+          var msgRef = ref.collection('messages').doc();
+          var nowIso = new Date().toISOString();
+          var msg = { sender: 'user', senderName: nick, text: text, createdAt: nowIso };
+          var patch = { updatedAt: nowIso, lastMessage: text.slice(0, 100), lastSender: 'user' };
+          var inc = cloudIncrement(1);
+          patch.messageCount = inc !== null ? inc : ((Number(th.messageCount) || 0) + 1);
+          var batch = cloud.db.batch();
+          batch.set(msgRef, msg);
+          batch.update(ref, patch);
+          return batch.commit();
+        }).then(function () {
+          inquiryState.replying = false;
+          updateInquiryReplyUi();
+          if (inquiryReplyBody) inquiryReplyBody.value = '';
+          updateInquiryReplyCount();
+          setFeedbackStatus(inquiryReplyStatus, '메시지를 보냈어요. 개발자가 확인하면 이 방에 답장해요.');
+        }).catch(function () {
+          inquiryState.replying = false;
+          updateInquiryReplyUi();
+          setFeedbackStatus(inquiryReplyStatus, '메시지를 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 입력한 내용은 그대로 남아 있어요.');
         });
       }
 
@@ -15694,7 +16421,8 @@
         outbox: [],
         flushing: false,
         seen: [],
-        seenLoaded: false
+        seenLoaded: false,
+        waiters: []
       };
       var nickEditMode = false;
 
@@ -15842,6 +16570,7 @@
           if (typeof navigator !== 'undefined' && navigator.onLine === false) {
             cloud.uid = localFallbackUid();
             setCloudStatus('offline');
+            cloudSettle(false);
             return;
           }
         } catch (e) { /* ignore */ }
@@ -15868,11 +16597,13 @@
           cloudEnsureUser();
           cloudAttachListeners();
           cloudFlushOutbox();
+          cloudSettle(true);
         }).catch(function () {
           cloud.db = null;
           cloud.userRef = null;
           cloud.uid = localFallbackUid();
           setCloudStatus('offline');
+          cloudSettle(false);
         });
       }
 
@@ -16529,7 +17260,7 @@
           openSettings(!hasKey());
         });
 
-        /* v15: 개발자에게 의견 보내기 */
+        /* v15→v17: 개발자에게 의견 보내기 · Firestore 문의방 */
         if (feedbackBtn) {
           feedbackBtn.addEventListener('click', function () { openFeedback(false); });
         }
@@ -16537,10 +17268,10 @@
           feedbackFromSettingsBtn.addEventListener('click', function () { openFeedback(true); });
         }
         if (feedbackCloseBtn) {
-          feedbackCloseBtn.addEventListener('click', function () { closeOverlay(feedbackOverlay); });
+          feedbackCloseBtn.addEventListener('click', closeFeedback);
         }
         if (feedbackCloseFootBtn) {
-          feedbackCloseFootBtn.addEventListener('click', function () { closeOverlay(feedbackOverlay); });
+          feedbackCloseFootBtn.addEventListener('click', closeFeedback);
         }
         if (feedbackTypeChips) {
           feedbackTypeChips.addEventListener('click', function (e) {
@@ -16554,19 +17285,18 @@
           feedbackBody.addEventListener('input', function () {
             updateFeedbackCount();
             setFeedbackError('');
-            setFeedbackStatus(feedbackTruncNote, '');
           });
         }
         if (feedbackIncludeInfo) {
           feedbackIncludeInfo.addEventListener('change', renderFeedbackEnv);
         }
-        if (feedbackSendGithub) {
-          feedbackSendGithub.addEventListener('click', sendFeedbackGithub);
+        if (feedbackSendBtn) {
+          feedbackSendBtn.addEventListener('click', sendFeedback);
         }
         if (feedbackCopyBtn) {
           feedbackCopyBtn.addEventListener('click', copyFeedback);
         }
-        /* v15: 의견 보내기 / 개발자 문의방 탭 */
+        /* 의견 보내기 / 개발자 문의방 탭 */
         if (feedbackTabOpinion) {
           feedbackTabOpinion.addEventListener('click', function () { feedbackSetTab('opinion'); });
         }
@@ -16583,14 +17313,37 @@
           inquiryBody.addEventListener('input', function () {
             updateInquiryCount();
             setInquiryError('');
-            setFeedbackStatus(inquiryTruncNote, '');
           });
         }
-        if (inquirySendGithub) {
-          inquirySendGithub.addEventListener('click', sendInquiryGithub);
+        if (inquirySendBtn) {
+          inquirySendBtn.addEventListener('click', sendInquiry);
         }
         if (inquiryCopyBtn) {
           inquiryCopyBtn.addEventListener('click', copyInquiry);
+        }
+        if (inquiryThreadList) {
+          inquiryThreadList.addEventListener('click', function (e) {
+            var btn = closestAttr(e.target, 'data-inquiry-open');
+            if (!btn) return;
+            var tid = btn.getAttribute('data-inquiry-open') || '';
+            if (tid) inquiryOpenThread(tid);
+          });
+        }
+        if (inquiryRefreshBtn) {
+          inquiryRefreshBtn.addEventListener('click', function () { inquiryLoadThreads(); });
+        }
+        if (inquiryBackBtn) {
+          inquiryBackBtn.addEventListener('click', inquiryBackToList);
+        }
+        if (inquiryReplyBody) {
+          inquiryReplyBody.addEventListener('input', function () {
+            updateInquiryReplyCount();
+            setInquiryReplyError('');
+            setFeedbackStatus(inquiryReplyStatus, '');
+          });
+        }
+        if (inquiryReplySendBtn) {
+          inquiryReplySendBtn.addEventListener('click', inquirySendReply);
         }
 
         /* v16: 닉네임 모달 · Firebase 실시간 연결 */
@@ -16943,6 +17696,7 @@
             ov.addEventListener('click', function (e) {
               if (e.target === ov) {
                 if (ov === confirmOverlay) confirmCb = null;
+                if (ov === feedbackOverlay) inquiryUnsub();
                 ov.hidden = true;
               }
             });
@@ -16958,6 +17712,7 @@
             for (var j = overlays.length - 1; j >= 0; j--) {
               if (!overlays[j].hidden) {
                 if (overlays[j] === confirmOverlay) confirmCb = null;
+                if (overlays[j] === feedbackOverlay) inquiryUnsub();
                 overlays[j].hidden = true;
                 closedOverlay = true;
                 break;
@@ -16993,9 +17748,15 @@
         renderFeedbackEnv();
         updateFeedbackCount();
         updateInquiryCount();
+        updateInquiryReplyCount();
+        feedbackSetSending(false);
+        inquirySetSending(false);
         updateInquiryConsent();
+        updateInquiryReplyUi();
         feedbackSetTab('opinion');
         renderFeedbackRecent();
+        renderInquiryThreads();
+        renderInquiryRoom();
         if (micBtn) micBtn.hidden = !sttSupported();
         updateMicUi();
         if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
